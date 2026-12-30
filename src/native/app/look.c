@@ -151,7 +151,7 @@ static int wide(int size, int gap, const char *label) {
 
 static void letters(Surface s, int x, int y, int size, int gap, int color, const char *label) {
     for (; *label; label++, x += 6 * size + gap)
-        for (int i = 0; i < 35; i++)
+        for (int i = 0; i < 5 * SMALL_ROWS; i++)
             if (small_dot(*label, i % 5, i / 5))
                 box(s, (Rect){x + i % 5 * size, y + i / 5 * size, size, size}, color);
 }
@@ -185,8 +185,8 @@ static const char *const *card(const Menu *m, MenuItem item) {
                                           NULL};
     static const char *const unlinked[] = {"The game as Westwood made it",
                                            "First link the folder of your copy", NULL};
-    static const char *const enhanced[] = {"In preparation", NULL};
-    return item == TOP_ENHANCED  ? enhanced
+    static const char *const skirmish[] = {"Skirmish against the computer", "In development", NULL};
+    return item == TOP_ENHANCED  ? skirmish
            : item != TOP_CLASSIC ? NULL
            : menu_ready(m, item) ? classic
                                  : unlinked;

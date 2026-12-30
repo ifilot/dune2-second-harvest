@@ -1,5 +1,6 @@
 // The engines of the launcher: the releases of the original, each translated
-// whole (dos/) and linked in with one entry (dos/host/embed.h).
+// whole (dos/) and linked in with one entry (dos/host/embed.h), and Enhanced
+// (enhanced/play.h), which is entered the same way.
 #pragma once
 #include "dos/host/embed.h"
 #include "store.h"
@@ -12,11 +13,13 @@ typedef struct {
     // at the end; or NULL.
     const char *const *words;
     // For the panel beside it: a heading, lines with NULL at the end, a note.
+    // Only the versions of Classic have it.
     const char *heading, *const *lines, *note;
 } Engine;
-extern const Engine engines[];
+extern const Engine engines[]; // the versions of Classic
 extern const int engine_count;
-const Engine *find_engine(const char *id); // or NULL
+extern const Engine enhanced;
+const Engine *find_engine(const char *id); // of all of them, or NULL
 // Why an engine cannot be started, or "".
 const char *engine_missing(const Engine *engine);
 

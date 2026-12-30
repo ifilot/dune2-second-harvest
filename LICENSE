@@ -1,0 +1,37 @@
+Dune 2: Second Harvest
+
+The MIT License below covers the author's own work in this repository. It does
+not cover the following, and grants no rights to it:
+
+- src/dune2 and src/dune2-v107, a reconstruction of the original program, what
+  the build translates from them, also inside a finished program, and what is
+  quoted from or closely follows the original elsewhere, as in src/native/dos
+  and in the tests: they belong to the copyright holders of the original;
+- src/native/patches/*.bin, which hold pieces of the original game's files:
+  likewise;
+- src/native/vendor and src/native/licenses, which are the work of others and
+  have licences of their own.
+
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 ifilot
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -268,7 +268,7 @@ static void banner(Surface s, const char *text) {
     const int w = 6 * scale * letters + 4 * scale, h = 13 * scale, x = (s.width - w) / 2, y = s.height / 3 - h / 2;
     panel_box(s, (Rect){x, y, w, h}, INSIDE);
     for (int i = 0; i < letters; i++)
-        for (int k = 0; k < 35; k++)
+        for (int k = 0; k < 5 * SMALL_ROWS; k++)
             if (small_dot(text[i], k % 5, k / 5))
                 box(s, (Rect){x + (6 * i + 2 + k % 5) * scale + scale / 2, y + (3 + k / 5) * scale, scale, scale}, WHITE);
 }
@@ -482,7 +482,7 @@ void panel_paint(View *v) {
         "Ctrl+1..9 keeps a group   1..9 selects it, twice goes there   Space goes to where you were hit last",
         "N new match   H your house   O number of opponents   M size of the map   P pause   + and - speed",
         "You win when no other player has a building left",
-        "F1 hides this   F11 full screen"};
+        "F1 hides this   F10 leaves the match   F11 full screen"};
     const Surface s = v->layers[LAYER_PANEL].picture;
     char text[256];
     panel_colors(v);

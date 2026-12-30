@@ -27,7 +27,9 @@ static const struct {
                        [ASK_WINDOW] = {PAGE_SCREEN, "WINDOW", NULL}};
 
 const Engine *menu_engine(const Menu *m, MenuItem item) {
-    return item == CLASSIC_PLAY ? m->version : find_engine(items[item].engine);
+    return item == CLASSIC_PLAY   ? m->version
+           : item == TOP_ENHANCED ? &enhanced
+                                  : find_engine(items[item].engine);
 }
 
 MenuPage menu_page(MenuItem item) { return items[item].page; }
@@ -45,7 +47,7 @@ static bool any_game(void) {
 
 bool menu_ready(const Menu *m, MenuItem item) {
     const Engine *e = menu_engine(m, item);
-    return e ? !*engine_missing(e) : item == TOP_CLASSIC ? any_game() : item != TOP_ENHANCED;
+    return e ? !*engine_missing(e) : item != TOP_CLASSIC || any_game();
 }
 
 bool menu_choice(MenuItem item) {
@@ -147,6 +149,12 @@ static void choose(Menu *m) {
         else
             files_open(m, "");
         break;
+    case TOP_ENHANCED:
+        if (*engine_missing(&enhanced))
+            files_open(m, "");
+        else
+            m->launch = &enhanced;
+        break;
     case TOP_SETTINGS: turn(m, PAGE_SETTINGS, m->full_screen ? FULL_ON : FULL_OFF); break;
     case TOP_EXIT: m->quit = true; break;
     case CLASSIC_100:
@@ -214,7 +222,7 @@ void menu_point(Menu *m, MenuItem item, bool click) {
 
 void menu_open(Menu *m, bool linked, const char *message) {
     const Engine *chosen = find_engine(choices.engine);
-    m->version = chosen && chosen->play ? chosen : engines;
+    m->version = chosen && chosen->play && chosen != &enhanced ? chosen : engines;
     turn(m, PAGE_TOP, TOP_CLASSIC);
     if (!linked)
         files_open(m, message);

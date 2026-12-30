@@ -1,15 +1,18 @@
 # The launcher
 
 `src/native` builds one program, `dune2`. Its launcher finds the player's files,
-shows the menu and starts one of three engines:
+shows the menu and starts one of four engines:
 
 | Engine | In the menu | What it is |
 |---|---|---|
 | `classic100` | 1.0.0 | the program of version 1.0 |
 | `classic107` | 1.0.7 | the program of version 1.07 |
 | `classic107plus` | 1.0.7+ | `classic107` with corrected files and two options, see [classic107plus.md](classic107plus.md) |
+| `enhanced` | Enhanced | a match against the computer, see [ENHANCED.md](../ENHANCED.md) |
 
-Enhanced is in the menu but cannot be started from it yet.
+Enhanced starts at once, with Atreides against one opponent on a small map; the
+keys H, O, M and N change that in the match, and F10 goes back to the menu. The
+build also makes it as a program of its own, `enhanced`, with options for tests.
 
     dune2                       asks for the folder of the game once, then the menu
     dune2 --link DIR            name the folder and remember it
@@ -30,6 +33,11 @@ a second run starts like the first. The end of the game is a jump out of the
 engine.
 
 There is one window. The launcher gives it to the engine and takes it back.
+Whoever takes it sets all callbacks, or clears those it has no use for: one that
+is left over would run with the data of the other.
+
+Enhanced (`enhanced/play.c`) is written for this. It has no prefix and no fences,
+and only its pictures stay in memory from one match to the next.
 
 An engine that needs other code is a further tree of source, a table of
 adaptations, one line `add_translated_engine` in `CMakeLists.txt` and a row in
@@ -98,6 +106,10 @@ The same `CMakeLists.txt` builds in the UCRT64 shell of MSYS2 (tried with GCC 15
 From WSL this builds, tests and leaves a folder that can be copied to a player:
 
     python3 tests/native/dos/windows_launcher_check.py --install DIR
+
+`make package` does the same and leaves in `build/package` the archive
+`dune2-second-harvest-vVERSION-windows-x64.zip`, with the licences of the libraries and a `.sha256`
+beside it. The version is the one in `src/native/CMakeLists.txt`.
 
 The folder holds the program and six libraries of MSYS2 beside it; no Python is
 needed. Names of folders with any letters work from Windows 10 version 1903 on.

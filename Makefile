@@ -1,10 +1,12 @@
 # Dune 2: Second Harvest. See README.md.
 #
-#   make            build build/app/dune2 (the launcher with Classic) and
-#                   build/app/enhanced (Enhanced)
+#   make            build build/app/dune2 (the launcher with Classic and
+#                   Enhanced) and build/app/enhanced (Enhanced by itself)
 #   make run        build and start the launcher; make run-enhanced the other
 #   make test       the quick checks: ctest and the regression kind, some minutes
 #   make test-all   every check, before a push
+#   make package    the Windows program, checked, as a .zip with its licences in
+#                   build/package. From WSL, with MSYS2 (tools/make_package.py)
 #   make original   what the checks against the original need: both versions of
 #                   DUNE2.EXE built from src/ with their link maps, and the
 #                   game folder of v1.07. Needs binaries/, DOSBox and Borland C++
@@ -19,7 +21,7 @@ DOSBOX ?= $(or $(shell command -v dosbox),dosbox)
 export DOS_TOOLCHAIN DOSBOX
 export PYTHONPATH := $(CURDIR)/tools$(if $(PYTHONPATH),:$(PYTHONPATH))
 
-.PHONY: all configure run run-enhanced test test-all original game-files listings clean
+.PHONY: all configure run run-enhanced test test-all package original game-files listings clean
 
 all: configure
 	cmake --build $(BUILD)
@@ -40,6 +42,9 @@ test: all
 test-all: all original
 	ctest --test-dir $(BUILD) --output-on-failure -j 8
 	$(PYTHON) tests/native/dos/run_all.py
+
+package:
+	$(PYTHON) tools/make_package.py
 
 ORIGINAL_SOURCES := $(shell find src/dune2 src/dune2-v107 -type f)
 

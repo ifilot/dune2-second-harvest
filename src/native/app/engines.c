@@ -11,7 +11,7 @@
 #define make_folder(path) mkdir(path, 0777)
 #endif
 
-HostPlay classic100_host_play, classic107_host_play;
+HostPlay classic100_host_play, classic107_host_play, enhanced_host_play;
 #include "fixes.inc" // classic107plus_fixes
 
 // 1.0.7+ is classic107 with corrections of ours: the same code with other
@@ -43,12 +43,15 @@ const Engine engines[] = {
      classic107plus_words, "WHAT 1.0.7+ REPAIRS", classic107plus_fixes,
      "The list is that of a known patch; the repairs are our own."}};
 const int engine_count = sizeof engines / sizeof *engines;
+// Its pictures are those of 1.0.7.
+const Engine enhanced = {.id = "enhanced", .name = "Enhanced", .about = "Skirmish against the computer",
+                         .files = FILES_V107, .play = enhanced_host_play};
 
 const Engine *find_engine(const char *id) {
     for (int i = 0; id && i < engine_count; i++)
         if (!strcmp(engines[i].id, id))
             return engines + i;
-    return NULL;
+    return id && !strcmp(enhanced.id, id) ? &enhanced : NULL;
 }
 
 const char *engine_missing(const Engine *engine) {

@@ -58,6 +58,10 @@ WORDS = struct.Struct('<%dH' % (SIZE // 2)).unpack
 ALLOWED = {
     b'Creative Voice File\x1a\0': 'the beginning of every VOC file, looked for by assets/decode.c',
     b'Creative Labs Sound Blaster(TM) Digital Sound': 'the name of the driver in src/native/dos/sound/sbdig.c',
+    b'Concrete 2x2\0Palace\0Light Factory\0Heavy Factory\0Hi-Tech\0IX\0'
+    b'WOR\0Construction Yard\0Windtrap\0Barracks\0Starport\0Refinery\0'
+    b'Repair Facility\0Wall\0Turret\0Rocket Turret\0Silo\0Outpost\0':
+        'the names of the buildings in src/native/enhanced/rules.c, in the order of their numbers, as in DUNE.ENG',
 }
 PROGRAMS = ('DUNE2.EXE', 'SETUP.EXE')
 

@@ -19,8 +19,10 @@ void dot(Surface s, int x, int y, int c);
 void box(Surface s, Rect b, int c);
 void frame(Surface s, Rect b, int light, int dark);
 bool in_rect(Rect r, Point p);
-// Letters of 5 by 7 dots, 6 by 8 with the space between. At most columns of
-// them, of a text in UTF-8.
+// Letters of 5 by 7 dots, 6 wide with the space between, and two rows below the
+// line for what hangs down, as of a g: 10 rows or more from line to line. At
+// most columns of them, of a text in UTF-8.
+enum { SMALL_ROWS = 9 };
 void small_text(Surface s, int x, int y, int columns, int color, const char *label);
 int small_columns(const char *label);
 bool small_dot(char c, int column, int row); // of the shape of an ASCII letter

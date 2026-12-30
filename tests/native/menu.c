@@ -24,6 +24,7 @@ static int play(const HostCall *call) {
 }
 int classic100_host_play(const HostCall *call) { return play(call); }
 int classic107_host_play(const HostCall *call) { return play(call); }
+int enhanced_host_play(const HostCall *call) { return play(call); }
 static bool was_given(const char *word) {
     for (int i = 0; given[i]; i++)
         if (!strcmp(given[i], word))
@@ -189,6 +190,10 @@ int main(void) {
     static const uint8_t red[] = {150, 0, 0}, own[] = {190, 24, 16};
     CHECK(drawn(&m) && covered(own) > 1500 && !covered(red));
     CHECK(!menu_ready(&m, TOP_CLASSIC) && !menu_ready(&m, TOP_ENHANCED));
+    press(&m, TOP_ENHANCED); // and so does Enhanced
+    CHECK(m.page == PAGE_FILES && !m.launch);
+    files_type(&m, 27);
+    CHECK(m.page == PAGE_TOP && m.item == TOP_ENHANCED);
     press(&m, TOP_CLASSIC);
     CHECK(m.page == PAGE_FILES && !m.launch && drawn(&m));
     menu_key(&m, KEY_ACCEPT);
@@ -254,9 +259,16 @@ int main(void) {
     menu_key(&asked, KEY_BACK);
     CHECK(asked.page == PAGE_TOP && !asked.ask_screen && !asked.full_screen && !asked.quit);
 
-    // Enhanced is shown and does nothing.
+    // Enhanced starts at once, and is no version of Classic.
+    CHECK(menu_ready(&m, TOP_ENHANCED) && !menu_choice(TOP_ENHANCED));
+    const Engine *version = m.version;
     press(&m, TOP_ENHANCED);
-    CHECK(m.page == PAGE_TOP && !m.launch && m.item == TOP_ENHANCED);
+    CHECK(m.page == PAGE_TOP && m.launch == find_engine("enhanced") && m.launch == &enhanced &&
+          m.item == TOP_ENHANCED && m.version == version && drawn(&m));
+    m.launch = NULL;
+    snprintf(choices.engine, sizeof choices.engine, "enhanced");
+    menu_open(&m, true, "");
+    CHECK(m.version == engines);
     press(&m, TOP_CLASSIC);
     CHECK(m.page == PAGE_CLASSIC && m.item == CLASSIC_PLAY && menu_ready(&m, CLASSIC_107));
 

@@ -37,7 +37,7 @@ there yet. What does not depend on another runs side by side. Then:
            keeps stock100/, stock100.cfg and stock100.hof beside its program
   menu     --rehearse, in a hidden window under Xvfb: every page of the menu,
            with the folder refused and then dropped, the question about the full
-           screen, the switches and all versions played; the battle moves behind
+           screen, the switches, Enhanced and all versions played; the battle moves behind
            it, and what was chosen is remembered and holds at the next start
   window   under Xvfb with the real clock and no sound device: the first start
            asks for the folder, refuses a wrong one, takes the right one from the
@@ -190,7 +190,7 @@ def check_translations():
 def check_build(exe, nm='nm'):
     link_map = (exe.parent / 'dune2.map').read_text(errors='replace')
     groups = objects(link_map)
-    groups['launcher'] += ['libdune_core.a', 'libdune_files.a']
+    groups['launcher'] += ['lib%s.a' % name for name in ('dune_core', 'dune_files', 'enhanced_play', 'enhanced_view', 'enhanced_rules')]
     first = [line for line in link_map.splitlines() if re.search(r'\b(first|classic)/\w+\.c|assets/|blaster|libopl3', line)]
     check(not first, 'something of the first port is linked: %s' % first[:3])
     sides = {group: symbols(nm, exe.parent, files) for group, files in groups.items()}
@@ -419,7 +419,7 @@ def check_folder(exe):
         status, text = start(name)
         check(status == 0, 'settings with old words: exit %d, %s' % (status, text))
     status, text = start('stock100')
-    check(status == 2 and 'Unknown engine: stock100. There are classic100 classic107 classic107plus\n' in text, 'an old engine: %s' % text)
+    check(status == 2 and 'Unknown engine: stock100. There are classic100 classic107 classic107plus enhanced\n' in text, 'an old engine: %s' % text)
     settings.write_text('v1.0 = %s\n' % (WORK / 'gone'))
     status, text = start('classic100')
     check(status == 2 and 'no such folder' in text, 'a folder that is gone: exit %d, %s' % (status, text))
@@ -457,6 +457,13 @@ picture linked.ppm
 window battle-1.ppm
 wait 60
 window battle-2.ppm
+key Down
+wait 2
+picture ready.ppm
+key Enter
+wait 30
+picture back-0.ppm
+key Up
 key Enter
 wait 2
 picture classic.ppm
@@ -508,7 +515,7 @@ picture settings.ppm
 key Escape
 wait 2
 """
-PICTURES = ('asked', 'refused', 'before', 'enhanced', 'question', 'linked', 'classic', 'plus', 'chosen', 'play-plus')
+PICTURES = ('asked', 'refused', 'before', 'enhanced', 'question', 'linked', 'ready', 'classic', 'plus', 'chosen', 'play-plus')
 BAR = 16                        # rows of the menu at its lower edge
 
 
@@ -551,7 +558,8 @@ def check_rehearsed(side, place, exe, game, *before, **environment):
     picture = lambda name: pictures.get(name + '.ppm')
     check(None not in map(picture, PICTURES) and len(set(map(picture, PICTURES))) == len(PICTURES),
           'menu, %s: the pages do not differ' % side)
-    for name, same in ('back-1', 'classic'), ('back-2', 'chosen'), ('back-3', 'chosen'), ('back-4', 'play-plus'):
+    check(text.count('the window is off by') == 4, 'menu, %s: Enhanced was not in the window\n%s' % (side, text[-1500:]))
+    for name, same in ('back-0', 'ready'), ('back-1', 'classic'), ('back-2', 'chosen'), ('back-3', 'chosen'), ('back-4', 'play-plus'):
         check(picture(name) == picture(same), 'menu, %s: %s is not %s' % (side, name, same))
     played = sorted(p.name for p in (place / 'saves').iterdir()) if (place / 'saves').is_dir() else []
     check(played == ['classic100', 'classic107', 'classic107plus'], 'menu, %s: played %s' % (side, played))
@@ -571,7 +579,7 @@ def check_rehearsed(side, place, exe, game, *before, **environment):
     check(after.get('again.ppm') == pictures.get('linked.ppm'), 'menu, %s: the next start has another first page' % side)
     check(after.get('chosen-again.ppm') == pictures.get('play-plus.ppm'), 'menu, %s: the choices are forgotten' % side)
     check((place / 'second-harvest.cfg').read_text(encoding='utf-8').splitlines() == settings, 'menu, %s: F11 is remembered' % side)
-    print('menu, %s: every page, folder refused and dropped, 4 runs of the engines and back, titles %s; '
+    print('menu, %s: every page, folder refused and dropped, 4 runs of Classic and one of Enhanced and back, titles %s; '
           '%.0f%% of the window moves; the choices hold at the next start' % (
               side, ' '.join(f[f.index('pixels') + 1] for f in frames), 100 * moved))
     return text + more, pictures

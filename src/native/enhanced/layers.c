@@ -126,6 +126,7 @@ bool layers_right(const View *v) {
 }
 
 void layers_shutdown(void) {
+    glDisable(GL_BLEND); // the launcher goes on in the same window
     glDeleteTextures(LAYERS, pictures);
     glDeleteTextures(LAYERS, colors);
     glDeleteVertexArrays(1, &vao);

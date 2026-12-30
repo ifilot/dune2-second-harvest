@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(dune2_native VERSION 0.4.0 LANGUAGES C)
+project(dune2_native VERSION 0.1.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -75,7 +75,7 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     # Some 30 pictures a second.
     set_source_files_properties(app/blur.c PROPERTIES COMPILE_OPTIONS -O3)
 endif()
-target_link_libraries(dune2 PRIVATE dune_core glfw GLEW::GLEW OpenGL::GL OpenAL::OpenAL Threads::Threads)
+target_link_libraries(dune2 PRIVATE dune_core enhanced_play glfw GLEW::GLEW OpenGL::GL OpenAL::OpenAL Threads::Threads)
 # The map shows that the data of an engine lies in one piece (dos/engines.cmake).
 target_link_options(dune2 PRIVATE "LINKER:-Map=dune2.map")
 
@@ -100,7 +100,7 @@ if(BACKDROP_CHECKS)
             app/backdrop.c ${window_files})
         # It sums every picture: slower than the battle without this.
         target_compile_options(${target} PRIVATE -O2 -Wall -Wextra)
-        target_link_libraries(${target} PRIVATE dune_core glfw GLEW::GLEW OpenGL::GL OpenAL::OpenAL Threads::Threads)
+        target_link_libraries(${target} PRIVATE dune_core enhanced_play glfw GLEW::GLEW OpenGL::GL OpenAL::OpenAL Threads::Threads)
         link_engine(${target} classic100 ${ARGN})
         link_engine(${target} classic107)
     endfunction()
@@ -110,7 +110,7 @@ if(BACKDROP_CHECKS)
     add_backdrop_checks(backdrop_checks_race race backdrop BACKDROP_RACE)
     add_executable(dune2_whole EXCLUDE_FROM_ALL app/main.c app/rehearse.c app/screen.c app/backdrop.c ${window_files})
     target_compile_definitions(dune2_whole PRIVATE CAMERA_WHOLE)
-    target_link_libraries(dune2_whole PRIVATE dune_core glfw GLEW::GLEW OpenGL::GL OpenAL::OpenAL Threads::Threads)
+    target_link_libraries(dune2_whole PRIVATE dune_core enhanced_play glfw GLEW::GLEW OpenGL::GL OpenAL::OpenAL Threads::Threads)
     link_engine(dune2_whole classic100)
     link_engine(dune2_whole classic107)
 endif()
@@ -134,7 +134,8 @@ add_custom_command(OUTPUT text_tables.inc
     VERBATIM)
 
 # Enhanced, the engine of Second Harvest itself (ENHANCED.md): the rules without
-# a screen, what the player sees of them, and a program to try both.
+# a screen, what the player sees of them, the match in a window, which the
+# launcher starts too, and a program of its own to work on it.
 add_library(enhanced_rules STATIC enhanced/build.c enhanced/fight.c enhanced/harvest.c enhanced/match.c enhanced/move.c
     enhanced/path.c enhanced/rules.c enhanced/terrain.c enhanced/computer.c enhanced/skirmish.c)
 target_include_directories(enhanced_rules PUBLIC enhanced)
@@ -145,13 +146,16 @@ target_link_libraries(enhanced_view PUBLIC enhanced_rules dune_files)
 if(UNIX)
     target_link_libraries(enhanced_view PUBLIC m)
 endif()
-add_executable(enhanced enhanced/main.c enhanced/layers.c ${window_files})
-target_link_libraries(enhanced PRIVATE enhanced_view glfw GLEW::GLEW OpenGL::GL)
+# The program has the window_files.
+add_library(enhanced_play STATIC enhanced/play.c enhanced/layers.c)
+target_link_libraries(enhanced_play PUBLIC enhanced_view glfw GLEW::GLEW OpenGL::GL)
+add_executable(enhanced enhanced/main.c ${window_files})
+target_link_libraries(enhanced PRIVATE enhanced_play)
 if(WIN32)
     target_sources(enhanced PRIVATE app/icon.rc)
 endif()
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    foreach(target enhanced_rules enhanced_view enhanced)
+    foreach(target enhanced_rules enhanced_view enhanced_play enhanced)
         target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:C>:-Wall;-Wextra;-Wpedantic>")
     endforeach()
 endif()

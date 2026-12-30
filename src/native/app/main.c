@@ -124,6 +124,7 @@ static void take_window(GLFWwindow *window, App *app, bool menu) {
     glfwSetCursorPosCallback(window, motion);
     glfwSetCursorEnterCallback(window, NULL);
     glfwSetMouseButtonCallback(window, mouse);
+    glfwSetScrollCallback(window, NULL);
     glfwSetDropCallback(window, drop);
     glfwSetWindowRefreshCallback(window, NULL);
     glfwSetInputMode(window, GLFW_LOCK_KEY_MODS, GLFW_FALSE);
@@ -239,8 +240,8 @@ static bool run(GLFWwindow *window, Options *options) {
             if (!rehearse_active())
                 m->full_screen = is_full(window); // F11 works in the game too
             if (options->status)
-                snprintf(m->message, sizeof m->message, "Classic %s ended with an error (%d).",
-                         engine->name, options->status);
+                snprintf(m->message, sizeof m->message, "%s%s ended with an error (%d).",
+                         engine == &enhanced ? "" : "Classic ", engine->name, options->status);
             m->entered = m->tick;
             origin = glfwGetTime() - m->tick / 60.0;
             continue;
@@ -297,8 +298,8 @@ static bool run(GLFWwindow *window, Options *options) {
 
 static const char usage[] =
     "dune2 [--engine ID]...\n"
-    "  The engines are classic100 (Classic 1.0.0), classic107 (Classic 1.0.7) and\n"
-    "  classic107plus (1.0.7+, with corrections of ours).\n"
+    "  The engines are classic100 (Classic 1.0.0), classic107 (Classic 1.0.7),\n"
+    "  classic107plus (1.0.7+, with corrections of ours) and enhanced.\n"
     "  Several play one after another. Without --engine there is a menu.\n"
     "  --link DIR      use the game in this folder and remember it\n"
     "  --game DIR      use it this time only\n"
@@ -354,7 +355,7 @@ int main(int argc, char **argv) {
                 for (int e = 0; e < engine_count; e++)
                     if (engines[e].play)
                         fprintf(stderr, " %s", engines[e].id);
-                fputc('\n', stderr);
+                fprintf(stderr, " %s\n", enhanced.id);
                 return 2;
             }
             if (options.count == sizeof options.engines / sizeof *options.engines)
