@@ -93,8 +93,7 @@ def add_licences(folder):
         sys.exit('No licence known for %s; not there: %s' % (sorted(beside - known), sorted(known - beside)))
     (folder / 'LICENSE-Nuked-OPL3.txt').unlink()        # goes with the others
     shutil.copyfile(ROOT / 'LICENSE', folder / 'LICENSE.txt')
-    shutil.copyfile(ROOT / 'NOTICE.md', folder / 'NOTICE.txt')
-    said = ['The licence of Second Harvest itself is in LICENSE.txt, and what it does not cover in NOTICE.txt.', '',
+    said = ['The licence of Second Harvest itself is in LICENSE.txt.', '',
             'Software of others in this package, not changed by us, and where its source is.',
             'The full texts of the licences are in the folder licenses.', '']
     rows = [(' '.join(names), *row) for names, row in LIBRARIES.items()] + [('in dune2.exe', *row) for row in INSIDE]

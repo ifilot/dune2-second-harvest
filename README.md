@@ -59,7 +59,7 @@ has the details. `make package` makes the `.zip` for players, from WSL.
 ## Legal
 
 The author's own work here is under the [MIT License](LICENSE). It does not cover
-the original program and game, or the software of others: see [NOTICE.md](NOTICE.md).
+the original program and game, or the software of others.
 
 Dune II and its code belong to their copyright holders. This is an unofficial
 project with no connection to them. `src/dune2`, `src/dune2-v107` and what is
