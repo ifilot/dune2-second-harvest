@@ -1,0 +1,142 @@
+{
+  "note": "Capture stock Dune II v1.0 factory screens with the explicit tests/dune2/play_session/win.ini scenario. This differs from native_factory.json: it begins with an Atreides Windtrap and 1,200 credits, so Refinery and Windtrap are both available.",
+  "clock": "1992-12-01 12:00:00",
+  "park": [
+    319,
+    199
+  ],
+  "files": {
+    "SCENA001.INI": "win.ini"
+  },
+  "checkpoints": [
+    {
+      "use": "westwood_logo"
+    },
+    {
+      "use": "main_menu"
+    },
+    {
+      "use": "house_select"
+    },
+    {
+      "use": "house_info"
+    },
+    {
+      "use": "join_question"
+    },
+    {
+      "use": "briefing"
+    },
+    {
+      "use": "briefing_end"
+    },
+    {
+      "use": "mission_start"
+    },
+    {
+      "name": "factory_open",
+      "proves": "Clicking the Atreides construction yard icon opens the product window. The explicit win.ini scenario starts with 1,200 credits and an existing Windtrap.",
+      "actions": [
+        [
+          "click",
+          274,
+          62
+        ]
+      ],
+      "regions": [
+        {
+          "name": "factory_main",
+          "box": [
+            0,
+            0,
+            320,
+            180
+          ],
+          "min": 0.99
+        },
+        {
+          "name": "factory_buttons",
+          "box": [
+            0,
+            180,
+            300,
+            200
+          ],
+          "min": 0.99
+        }
+      ],
+      "settle": 2,
+      "timeout": 20
+    },
+    {
+      "name": "factory_refinery",
+      "proves": "With the explicit win.ini scenario, selecting the second product shows the original Spice Refinery preview and 400-credit price.",
+      "actions": [
+        [
+          "click",
+          84,
+          64
+        ]
+      ],
+      "regions": [
+        {
+          "name": "refinery_main",
+          "box": [
+            0,
+            0,
+            320,
+            180
+          ],
+          "min": 0.99
+        },
+        {
+          "name": "refinery_buttons",
+          "box": [
+            0,
+            180,
+            300,
+            200
+          ],
+          "min": 0.99
+        }
+      ],
+      "settle": 2,
+      "timeout": 20
+    },
+    {
+      "name": "factory_windtrap",
+      "proves": "With the explicit win.ini scenario, selecting the third product shows the original Windtrap preview and 300-credit price.",
+      "actions": [
+        [
+          "click",
+          84,
+          96
+        ]
+      ],
+      "regions": [
+        {
+          "name": "windtrap_main",
+          "box": [
+            0,
+            0,
+            320,
+            180
+          ],
+          "min": 0.99
+        },
+        {
+          "name": "windtrap_buttons",
+          "box": [
+            0,
+            180,
+            300,
+            200
+          ],
+          "min": 0.99
+        }
+      ],
+      "settle": 2,
+      "timeout": 20
+    }
+  ]
+}

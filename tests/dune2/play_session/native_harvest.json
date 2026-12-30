@@ -1,0 +1,61 @@
+{
+  "note": "Control for the harvest and refinery callbacks on mission one.",
+  "clock": "1992-12-01 12:00:00",
+  "files": {
+    "SCENA001.INI": "native_harvest.ini"
+  },
+  "park": [
+    319,
+    199
+  ],
+  "checkpoints": [
+    {
+      "use": "westwood_logo"
+    },
+    {
+      "use": "main_menu"
+    },
+    {
+      "use": "house_select"
+    },
+    {
+      "use": "house_info"
+    },
+    {
+      "use": "join_question"
+    },
+    {
+      "use": "briefing"
+    },
+    {
+      "use": "briefing_end"
+    },
+    {
+      "use": "mission_start"
+    },
+    {
+      "name": "harvester",
+      "proves": "A harvester on the eastern field in a copied scenario.",
+      "actions": [
+        [
+          "wait",
+          15
+        ]
+      ],
+      "regions": [
+        {
+          "name": "east",
+          "box": [
+            178,
+            40,
+            240,
+            136
+          ],
+          "min": 0.8,
+          "unpinned": true
+        }
+      ],
+      "may_match_previous": true
+    }
+  ]
+}

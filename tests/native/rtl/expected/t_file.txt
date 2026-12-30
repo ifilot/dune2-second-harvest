@@ -1,0 +1,91 @@
+open missing=-1 errno=2 
+open missing rw=-1 errno=2 
+unlink missing=-1 errno=2 
+close bad=-1 errno=6 
+close bad=-1 errno=6 
+read bad=-1 errno=6 
+write bad=-1 errno=6 
+lseek bad=-1 errno=6 
+filelength bad=-1 errno=6 
+chsize bad=-1 errno=6 
+create=5 
+length=0 
+write 0=0 
+write ffff=0 
+length=0 
+write 26=26 
+tell=26 
+read wronly=-1 errno=5 
+seek past=40 
+length=26 
+write 3=3 
+length=43 
+seek end=41 
+write 4=4 
+seek cur=15 
+seek before=45 
+close=0 
+close twice=-1 errno=6 
+content.open=5 
+length=45 
+content.read=45 
+[abcdefghijklmnopqrstuvwxyz\00\00\00\00\00\00\00\00\00\00\00\00\00\00X1234]
+reopen=5 
+write rdonly=-1 errno=5 
+read 0=0 
+read ffff=0 
+tell=0 
+read 10=10 
+[abcdefghij]
+seek 40=40 
+read over end=5 
+read at end=0 
+seek past=1000 
+read past=0 
+lseek bad origin=-1 errno=6 
+second handle=6 
+its place=0 
+close=0 
+append=5 
+tell=0 
+seek 0=0 
+write 2=2 
+tell=47 
+seek 5=5 
+read 4=4 
+[fghi]
+content.open=5 
+length=47 
+content.read=47 
+[abcdefghijklmnopqrstuvwxyz\00\00\00\00\00\00\00\00\00\00\00\00\00\00X1234++]
+rw=5 
+seek 7=7 
+shrink=0 
+tell=7 
+length=10 
+grow=0 
+tell=7 
+length=30 
+content.open=5 
+length=30 
+content.read=30 
+[abcdefghij\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00]
+truncate=5 
+length=0 
+create rw=5 
+write 5=5 
+seek 0=0 
+read 5=5 
+[hello]
+opened=15 
+first=5 
+last=19 
+failed=-1 errno=4 
+freed slot=8 
+disk=1 
+unlink=0 
+unlink=0 
+open gone=-1 errno=2 
+cwd short=0 
+cwd=1 
+[:\5c]

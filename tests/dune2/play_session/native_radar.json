@@ -1,0 +1,154 @@
+{
+  "note": "Inspect the radar scan and windtrap panel with a powered outpost and two visible soldiers.",
+  "clock": "1992-12-01 12:00:00",
+  "files": {
+    "SCENA001.INI": "native_radar.ini",
+    "OPTIONS.CFG": {
+      "hex": "0100 0100 0200 0000 0000"
+    }
+  },
+  "park": [
+    319,
+    199
+  ],
+  "checkpoints": [
+    {
+      "use": "westwood_logo"
+    },
+    {
+      "use": "main_menu"
+    },
+    {
+      "use": "house_select"
+    },
+    {
+      "use": "house_info"
+    },
+    {
+      "use": "join_question"
+    },
+    {
+      "use": "briefing"
+    },
+    {
+      "use": "briefing_end"
+    },
+    {
+      "name": "mission_start",
+      "proves": "Confirm the yard panel after Proceed. The camera includes the eastern field.",
+      "actions": [
+        [
+          "click",
+          200,
+          181
+        ]
+      ],
+      "regions": [
+        {
+          "name": "panel_name",
+          "box": [
+            256,
+            40,
+            320,
+            84
+          ],
+          "min": 0.97
+        },
+        {
+          "name": "radar",
+          "box": [
+            256,
+            136,
+            320,
+            200
+          ],
+          "min": 0.98
+        }
+      ],
+      "settle": 4
+    },
+    {
+      "name": "windtrap",
+      "proves": "Select windtrap on the map and observe its sidebar.",
+      "actions": [
+        [
+          "click",
+          64,
+          102
+        ]
+      ],
+      "regions": [
+        {
+          "name": "panel",
+          "box": [
+            256,
+            40,
+            320,
+            126
+          ],
+          "min": 0.98
+        }
+      ],
+      "settle": 1
+    },
+    {
+      "name": "outpost",
+      "proves": "Select the outpost and read the counts for both houses.",
+      "actions": [
+        [
+          "click",
+          24,
+          88
+        ]
+      ],
+      "regions": [
+        {
+          "name": "panel",
+          "box": [
+            256,
+            40,
+            320,
+            126
+          ],
+          "min": 0.98
+        }
+      ],
+      "settle": 1
+    },
+    {
+      "name": "pan",
+      "proves": "Center the camera in the northwest using the powered minimap.",
+      "actions": [
+        [
+          "click",
+          258,
+          138
+        ]
+      ],
+      "regions": [
+        {
+          "name": "radar",
+          "box": [
+            256,
+            136,
+            320,
+            200
+          ],
+          "min": 0.98
+        },
+        {
+          "name": "changed",
+          "box": [
+            256,
+            136,
+            320,
+            200
+          ],
+          "min": 0.02,
+          "changed_from": "outpost"
+        }
+      ],
+      "settle": 1
+    }
+  ]
+}

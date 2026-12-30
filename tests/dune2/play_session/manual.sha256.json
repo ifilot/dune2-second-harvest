@@ -1,0 +1,85 @@
+{
+ "westwood_logo": {
+  "logo": "b4147512921ff5e8226afbca22f5bcb53bcae78bfcb7c18b37dfc995aa137449"
+ },
+ "main_menu": {
+  "title": "1c73b78ada087399786f71aa5f967b143b7e8b8e9c9686187a0e840b80483293",
+  "lines_2_3": "3e734b2bfbcc936f5c74f653b8f0f105cea3f765bf329ffd4df987034bc11300",
+  "version": "eb1cba8997d50ccb52dbf3cde580b491e5d904c8f2d178ae0614fba8739f8def"
+ },
+ "house_select": {
+  "houses": "3c3bebc16523a76a8686481e87af7eaea08c70f68d8a9308d19f14ef24e4681f"
+ },
+ "house_info": {
+  "crest": "d68aeb8dc94230ef51a6ea276f9b8822233de3428d686a4dff0f7280edb646db",
+  "no_buttons_yet": "bf60329614ace7cc6acd19b756ed6e989acf3e35913ad362288c121472292d09"
+ },
+ "join_question": {
+  "question": "01e1b7903ee86243f33e2df10227a1dbe40f647b2b40d3e99def8aeda7a03119",
+  "yes_no": "2de0fca5fd35e87b1b276735acbceb67c63b1a562239432ec91a3eb0b47318fe"
+ },
+ "briefing": {
+  "picture": "5115169cb1dff366cf62ea9969f557edabe90323732212a03cc7295933c98893",
+  "no_buttons_yet": "2212375356c5aa91d3607761a3ef2938afebe4538db00829837b78bbe79344ed"
+ },
+ "briefing_end": {
+  "picture": "5115169cb1dff366cf62ea9969f557edabe90323732212a03cc7295933c98893",
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "mission_start": {
+  "top_bar": "3fde350ad970ecb0b94c792619f12a1f63f77e3ea8e91ff339d3548f79d6ac9f",
+  "credits": "3eede3de5901d47dc3520099d9c3a32e10897b74b9c78292a65821db734ca2bf",
+  "panel": "e652b37f7672b0774eaac80d72d69a46a9c12d7978b21f928374b742e94e9969",
+  "label": "09477c642bda6a316389d2400c9e094ab17ebbc0d515a589d8d224f580483ed3",
+  "radar": "c13efc02399490d6d3cdeee1c6bea9fa7be9e8ecd1c5e69d71e3845173adf05c"
+ },
+ "won": {
+  "message": "8f0d99d371cf1bea1c653befe853eaf4f717ac4859b8cb2b854f60302bb47006",
+  "panel": "e652b37f7672b0774eaac80d72d69a46a9c12d7978b21f928374b742e94e9969"
+ },
+ "praise": {},
+ "praise_end": {
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "results": {
+  "score": "c7f4dfe440336edb6e7f3232e2035feaf1eefb5a205c84ac2ece2eb63270be20",
+  "score_number": "d3d72119a41348a89c242b44da67f4485d132dc69e4dd131f502215ee6568f9a",
+  "time_number": "3e75774a27f9c625d0a35a3ef5ee550e5c21794c53ba5e77a292ce59022c04f6",
+  "spice_numbers": "a269e856bfcad8a54344448af96abd6db71e7d8ebd27ae25cc4629579070df30",
+  "units_numbers": "a269e856bfcad8a54344448af96abd6db71e7d8ebd27ae25cc4629579070df30"
+ },
+ "fame_open": {
+  "table_head": "2e9ea8f03fe8e647bcdb00f0009f2ea078c6ebcc0f6fa05cfd6c2c032048ff13",
+  "battle_and_score": "66f3c44a7254baece0567d858c51114f49e4aef1672462f2889647addad873be"
+ },
+ "fame_table": {
+  "table": "2a5ed524962016a996fcafbdb6994c73f4561b7506dc6867367fa47b7f09891d",
+  "buttons": "11fe19495d7c1d12da8bee10ed615ea251e4a449a32c3a9ca1244d5f99b5647d"
+ },
+ "campaign_map": {
+  "caption": "2362ede7c4a21ce142154bb2f2660fb080006ce354fa084dc1a88703e92f7fc1",
+  "title": "ec4b264fcb1fe2a0cc939a6ace003095cbf80dbf69bc88b15b3365be181f4e95"
+ },
+ "question_asked": {
+  "mentat_talk": "590e4b76e6450ff8ed9f0dd37019695aecd4096727373ad786a86751fbbdd8e8",
+  "crest": "2bfb140e889e07f6ac26c6e0974062d2529f6d444f0d8fdadeb298da390e7eaf"
+ },
+ "wrong_1": {
+  "word": "00e4e0e6bbeeeefd549c3c9d5bd3344cf6e702c01f31d846bce326a344b13813"
+ },
+ "asked_twice": {
+  "box": "abc53654ef15507b52d728bbedf3ae25a571da2abf08d7f1a9e96f207b4e1e7c"
+ },
+ "wrong_2": {
+  "word": "00e4e0e6bbeeeefd549c3c9d5bd3344cf6e702c01f31d846bce326a344b13813"
+ },
+ "asked_thrice": {
+  "box": "abc53654ef15507b52d728bbedf3ae25a571da2abf08d7f1a9e96f207b4e1e7c"
+ },
+ "wrong_3": {
+  "word": "00e4e0e6bbeeeefd549c3c9d5bd3344cf6e702c01f31d846bce326a344b13813"
+ },
+ "thrown_out": {
+  "farewell": "6bd9eaf44d70bd5845c6b4235fb1a55b57d5e5fdf9ba899288af5f86af06b3b9"
+ }
+}

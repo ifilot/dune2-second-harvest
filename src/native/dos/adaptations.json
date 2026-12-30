@@ -1,0 +1,1846 @@
+{
+ "adaptations": [
+  {
+   "id": "U6",
+   "file": "engine/files/file.c",
+   "first_line": 195,
+   "last_line": 195,
+   "sha256": "672345393ef560f3e98631f5a18f9dcf4e929c19bed24d835c4696aaa91bf2ee",
+   "replacement": [
+    "    for (entry = file_catalogue; entry->name && *entry->name; entry++) {"
+   ],
+   "reason": "read through the null name of the last row",
+   "proof": "undefined_reads_check.py"
+  },
+  {
+   "id": "L6",
+   "file": "engine/files/file.c",
+   "first_line": 468,
+   "last_line": 468,
+   "sha256": "df64321423a371077cdf4c329bebf67c5686d468a1cc5e8a1780b5d9fb34b3ec",
+   "replacement": [
+    "    catalogue_size = catalogue == -1 ? 0 : ENTRY(catalogue).size;"
+   ],
+   "reason": "reads row -1 of the catalogue for a file that is not in it",
+   "proof": "none needed: the next line, the only user, is false for catalogue -1 whatever the size"
+  },
+  {
+   "id": "U21",
+   "file": "engine/files/resfile.c",
+   "first_line": 136,
+   "last_line": 136,
+   "sha256": "7c37c0593374cc8801e8a9909a3aab1155819f9c6b4a0af32d6a1b42946c11e1",
+   "replacement": [
+    "    unsigned long result = 0;"
+   ],
+   "reason": "result unset for an unknown packing",
+   "proof": "no proof (a choice)"
+  },
+  {
+   "id": "X1",
+   "file": "engine/files/utility.c",
+   "first_line": 36,
+   "last_line": 38,
+   "sha256": "04116776c7da3ff796f093ee4139770f1b9e56c1cafb2fed62c8777c93cad326",
+   "replacement": [
+    "#define RETURN_ZERO(label) return 0;",
+    "#define RETURN_FAR_ZERO(label) return 0;",
+    "#define RETURN_MINUS_ONE(label) return -1;"
+   ],
+   "reason": "the early returns set _AX and _DX and jump to the end",
+   "proof": "adaptations_utility_check.py (Borland against Borland)"
+  },
+  {
+   "id": "small-9b-3",
+   "file": "engine/files/utility.c",
+   "first_line": 109,
+   "last_line": 113,
+   "sha256": "2d7af289b7cd6adef66bcb0df59dc5aea6f53625d58d1271046192e97b1d2e4b",
+   "replacement": [
+    "        difference = utility_interpolate_half(interpolate_maximum);"
+   ],
+   "reason": "asm idiv and _AX",
+   "proof": "utility_check.py"
+  },
+  {
+   "id": "X2",
+   "file": "engine/files/utility.c",
+   "first_line": 149,
+   "last_line": 149,
+   "sha256": "0385eddec64416550c6763774237171b170f1acecb9b15633c77091718d5c882",
+   "replacement": [
+    "    unsigned index;"
+   ],
+   "reason": "the index of number_parse was the register DI (#define index _DI)",
+   "proof": "adaptations_utility_check.py (Borland against Borland)"
+  },
+  {
+   "id": "X3",
+   "file": "engine/files/utility.c",
+   "first_line": 155,
+   "last_line": 158,
+   "sha256": "996b3fa15926c1b2ee727d50a6e9a1b8fa61374c6a60bca52d60dd75cb619279",
+   "replacement": [
+    "            if (toupper(utility_text_char(text, index)) == number_digits[digit]) {"
+   ],
+   "reason": "asm load of text[index] and _AX (in place of port-small entry 4, which kept _AX)",
+   "proof": "utility_check.py, adaptations_utility_check.py"
+  },
+  {
+   "id": "U14",
+   "file": "engine/text/window.c",
+   "first_line": 57,
+   "last_line": 58,
+   "sha256": "460fe6b0a90cc09ba27f25e74d6341167889dac1bc29f10e0a8662cff3e7fce9",
+   "replacement": [
+    "static char window_lookahead_pair[2];         /* [DS:90F5] */",
+    "#define window_lookahead        window_lookahead_pair[0]",
+    "#define window_lookahead_second window_lookahead_pair[1]"
+   ],
+   "reason": "two bytes written into two variables that must be adjacent",
+   "proof": "no proof (none needed: same two bytes)"
+  },
+  {
+   "id": "A4",
+   "file": "engine/text/window.c",
+   "first_line": 369,
+   "last_line": 372,
+   "sha256": "52e92380e2c8b284f4cf10824baf15799cb1bb54770d8434cc338a45d0944b1a",
+   "replacement": [
+    "    window_ink = foreground;",
+    "    screen_windows[window_index].ink = foreground;",
+    "    window_paper = background;",
+    "    screen_windows[window_index].paper = background;"
+   ],
+   "reason": "_AX holds the value just stored",
+   "proof": "window_inline_check.py"
+  },
+  {
+   "id": "U24",
+   "file": "game/gameinit.c",
+   "first_line": 229,
+   "last_line": 229,
+   "sha256": "0888d289338f8d2081fc8553aca73026ce30b732320ebba55e9d64e87d01edef",
+   "replacement": [
+    "                        LAND(middle) = ((a < MAP_TILES ? LAND(a) : 0) +",
+    "                                        (b < MAP_TILES ? LAND(b) : 0) + 1) /",
+    "                                       2;"
+   ],
+   "reason": "map_generate reads tile row 64",
+   "proof": "undefined_bounds_check.py"
+  },
+  {
+   "id": "L2",
+   "file": "game/gameinit.c",
+   "first_line": 253,
+   "last_line": 254,
+   "sha256": "50735d58160bb73a836c3d501e1b6c1217b9beba76a113008df5a5b6691a8e21",
+   "replacement": [
+    "                ne = x == MAP_SIDE - 1 ? here : above[x + 1];",
+    "                e = x == MAP_SIDE - 1 ? here : row[x + 1];"
+   ],
+   "reason": "column 64 of a row of 64: GCC -O2 concludes that x stays below 63 and drops the end of the loop (seen: crash)",
+   "proof": "none needed: the value is replaced by here a few lines below"
+  },
+  {
+   "id": "L3",
+   "file": "game/gameinit.c",
+   "first_line": 258,
+   "last_line": 259,
+   "sha256": "e82f1d02243d3ec643fdf6542ac5c3f7f3d10c668d41ad0b021543f4e1a6255b",
+   "replacement": [
+    "                w = x == 0 ? here : row[x - 1];",
+    "                nw = x == 0 ? here : above[x - 1];"
+   ],
+   "reason": "column -1 of a row",
+   "proof": "none needed: the value is replaced by here a few lines below"
+  },
+  {
+   "id": "L4",
+   "file": "game/gameinit.c",
+   "first_line": 342,
+   "last_line": 342,
+   "sha256": "31c0bde2df61334abfd6f872b325798fdb0153d0e7aab2d9d2688eec618cf4c0",
+   "replacement": [
+    "                e = x == MAP_SIDE - 1 ? here : row[x + 1];"
+   ],
+   "reason": "column 64 of a row of 64: GCC -O2 concludes that x stays below 63 and drops the end of the loop (seen: crash)",
+   "proof": "none needed: the value is replaced by here a few lines below"
+  },
+  {
+   "id": "L5",
+   "file": "game/gameinit.c",
+   "first_line": 344,
+   "last_line": 344,
+   "sha256": "e6d2bd02acc8dac520cd62031129ddea9a9c2e7917cd237e9c08b79b762979c1",
+   "replacement": [
+    "                w = x == 0 ? here : row[x - 1];"
+   ],
+   "reason": "column -1 of a row",
+   "proof": "none needed: the value is replaced by here a few lines below"
+  },
+  {
+   "id": "small-8b",
+   "file": "game/gameinit.c",
+   "first_line": 921,
+   "last_line": 932,
+   "sha256": "a6f5806578271d95837f45a9c4370fd86909bac05574c9a3cc9be43199ac620a",
+   "replacement": [
+    "    gameinit_dac_load_palette(palette_active);"
+   ],
+   "reason": "INT 10h block of colour registers",
+   "proof": "gameinit_inline_check.py (BIOS service modelled)"
+  },
+  {
+   "id": "R1",
+   "file": "game/gameinit.c",
+   "first_line": 977,
+   "last_line": 978,
+   "sha256": "6cc2c6195d5b4c9aa367ac46c4d696412670361af750e8fc47e9d65db5c59a04",
+   "replacement": [
+    "        map_records = (Tile far *)dos_map_room();",
+    "        buffer += MAP_TILES * sizeof(Tile);"
+   ],
+   "reason": "explosions of a Death Hand above or below the map have tile numbers up to 16383: in DOS row 64 is the first 256 bytes of the unit pool (R3 keeps them equal), the others lie further behind. Here the map stands outside the slot with room for all of them, so that no pointer of a unit is damaged",
+   "proof": "save_chunks_check.py, save_program_check.py; death_hand.script"
+  },
+  {
+   "id": "R3",
+   "file": "game/gameloop.c",
+   "first_line": 176,
+   "last_line": 176,
+   "sha256": "03dc25e0e644313dd63e86ed2b2e1dd2ecb5490f00f20de72986ac81a05f3369",
+   "replacement": [
+    "            row64_sync(map_records, unit_get(0), unit_get(1));",
+    "            team_update_all();"
+   ],
+   "reason": "tile row 64 and units 0, 1: once a pass",
+   "proof": "save_chunks_check.py, save_program_check.py"
+  },
+  {
+   "id": "D4",
+   "file": "game/gameloop.c",
+   "first_line": 187,
+   "last_line": 187,
+   "sha256": "a40f3fcea4add0bf930f6418660dd0a3384bb8b97703b9baf05c6e16809c07fe",
+   "replacement": [
+    "        dos_pass_time(unit_list_count, structure_count);",
+    "    } while (game_running);"
+   ],
+   "reason": "the main loop runs freely and draws random numbers in every pass; its price is the one measured under DOSBox (services.c)",
+   "proof": "passes per tick against dos_probe.py"
+  },
+  {
+   "id": "P1",
+   "file": "game/gameloop.c",
+   "first_line": 314,
+   "last_line": 314,
+   "sha256": "724b6c3dae8215e0e6fab38fd20f803ac931c93d8e19285a356450ec52a68b26",
+   "replacement": [
+    "    strncpy(language_file_name_buffer, source, 14);"
+   ],
+   "reason": "14 bytes are copied of names that are shorter (AddressSanitizer)",
+   "proof": "none needed: the bytes behind the end of the name are not read: strcat ends at it"
+  },
+  {
+   "id": "P8",
+   "file": "game/gameloop.c",
+   "first_line": 346,
+   "last_line": 346,
+   "sha256": "04a5bc45ec03a84c663d7c4810e7074ae6ad40740d32fc516297f46b91ac22ea",
+   "replacement": [
+    "        if (building && In_Tactical(position_tile(building->position)))"
+   ],
+   "reason": "the cycle key (TAB) with no unit selected and a tile without a structure reads through the null pointer: the interrupt vectors on DOS, a fault on the host. The pointer read through is what would be selected, so selected stays null whatever the vectors say (found twice: P8 of the play by scripts, N1 of the function comparison)",
+   "proof": "tests/native/dos/function_diff.py --screen selection_cycle"
+  },
+  {
+   "id": "D9",
+   "file": "game/house.c",
+   "first_line": 188,
+   "last_line": 188,
+   "sha256": "a1537eda73a668bf9e067679136336e76e122159097c2313e58d860c65b3d076",
+   "replacement": [
+    "                    if (created) created->flags |= UNIT_FLAG_NOT_BUILT;"
+   ],
+   "reason": "without a free carryall the result is null and was written through, into the interrupt vectors on DOS; the test below then lets the entry wait, as here. unit_set_goal takes null and Calculated_Cell, called for its argument, draws random numbers, so that call stays",
+   "proof": "no_carryall.script (play_check.py): twelve carryalls, then reinforcements by air"
+  },
+  {
+   "id": "D3",
+   "file": "game/houspool.c",
+   "first_line": 109,
+   "last_line": 109,
+   "sha256": "eadc75d29d1ff652bbb611041b036fe3fd66bd86eda046eb3d52b763247acf2c",
+   "replacement": [
+    "    {",
+    "        /* The interrupt vectors at 0000:0000, as DOSBox sets them. */",
+    "        static House absent = {0x0174, 0x01A2, 0x0008, 0x0070, 0x0008,",
+    "                               0x0070, 0x0008, 0x00080070UL, 0x0070,",
+    "                               0x1060, -0x1000, 0x1060, -0x1000, 0x1060,",
+    "                               0x0519F000UL};",
+    "",
+    "        absent.unit_maximum = 0x0008;",
+    "        return &absent;",
+    "    }"
+   ],
+   "reason": "a house without a record is a null pointer that nearly every caller reads and writes through; in DOS that is the table of interrupt vectors, where the limit of units is reached. A record outside the pool stands for it. Only house_pool_initialize tests for null, and its write is undone here",
+   "proof": "dos_compare_check.py: late (a sandworm of the Fremen, who have no record); the values from a dump of dos_probe.py"
+  },
+  {
+   "id": "L1",
+   "file": "game/ini.c",
+   "first_line": 292,
+   "last_line": 292,
+   "sha256": "76efa1e0c94d34b10c062ae0a889abd483f2d1f23352816cff7302be2ea9b795",
+   "replacement": [
+    "    while (*text && isspace(text[strlen(text) - 1]))"
+   ],
+   "reason": "an empty text: the unsigned index 65535 is text[-1] in DOS and 64 KB behind text on the host, where it crashed scenario_load",
+   "proof": "none: equal for every text that is not empty; for an empty one DOS clears a white space byte in front of it"
+  },
+  {
+   "id": "H1",
+   "file": "game/level.c",
+   "first_line": 252,
+   "last_line": 252,
+   "sha256": "af83dcfd6b41b97bd7bde505913f9c9db7abdf3dfd7c92c132079fe03775b92e",
+   "replacement": [
+    "                if ((campaign_level == 1 || campaign_level == 7) &&",
+    "                    dos_manual_questions()) {"
+   ],
+   "reason": "NOT a correction but a choice of the player: with --no-manual-questions the questions about the printed manual are left out, as in a program built with NO_MANUAL_QUESTIONS. Without that option dos_manual_questions gives 1 and nothing is changed",
+   "proof": "questions_check.py: play_check, pin_check, dos_compare and function_diff run without the option"
+  },
+  {
+   "id": "U10",
+   "file": "game/level.c",
+   "first_line": 566,
+   "last_line": 567,
+   "sha256": "281451dc99e6f3f302676b4b24a4b96dee2c37ec0f97ea6a7f6104a8794590e8",
+   "replacement": [
+    "                if (best == -1 ||",
+    "                    (i < 27 ? unit_types[i].build_priority : 0) >",
+    "                        (best < 27 ? unit_types[best].build_priority : 0))"
+   ],
+   "reason": "unit_types rows 27..31 lie behind the array",
+   "proof": "undefined_reads_check.py, undefined_bounds_check.py"
+  },
+  {
+   "id": "X4",
+   "file": "game/main.c",
+   "first_line": 103,
+   "last_line": 107,
+   "sha256": "77a4b73c76152a951cbd1f2834807d564534d93e54d15f23d0a36785f4d2337e",
+   "replacement": [
+    "        void far *probe = memory_allocate(1, MEMORY_EXTENDED);",
+    "        if (!probe)",
+    "            game_config.voice = 0;",
+    "        else",
+    "            memory_release(probe);"
+   ],
+   "reason": "a pointer was kept in the long \"value\"; a pool pointer cannot be converted",
+   "proof": "adaptations_utility_check.py (Borland against Borland)"
+  },
+  {
+   "id": "small-8a",
+   "file": "game/map.c",
+   "first_line": 135,
+   "last_line": 163,
+   "sha256": "7f12056784ca209e81ae86da08163337a7194aaef5a626f20a53f82d3a8b2d21",
+   "replacement": [
+    "            map_refresh_mark_neighbors(index);"
+   ],
+   "reason": "asm loop over tile_neighbors",
+   "proof": "map_inline_check.py"
+  },
+  {
+   "id": "S1",
+   "file": "game/map.c",
+   "first_line": 426,
+   "last_line": 426,
+   "sha256": "52957908cf2414a82bfd5039705935ac30ba6ff3ecb6672797c3d5b8bbf16309",
+   "replacement": [
+    "    sample = (Position far *)area_offsets[size];"
+   ],
+   "reason": "reaches area_offsets through the array in front of it: DOS has the two without a gap, a host linker places them as it likes, and map_area then took its points from other data (other tiles uncovered on Linux and on Windows)",
+   "proof": "map_area_check.py"
+  },
+  {
+   "id": "P12",
+   "file": "game/mapview.c",
+   "first_line": 417,
+   "last_line": 417,
+   "sha256": "da203246993a18f9787afde14d1026a893b601190cdd259655749246248e19ae",
+   "replacement": [
+    "                !dos_tile_dirty(position_tile(unit->position)))"
+   ],
+   "reason": "an explosion or unit above or below the map: DOS reads the bit sets that follow tile_dirty (UBSan: index 516)",
+   "proof": "undefined_reads_check.py: the four sets lie one behind the other"
+  },
+  {
+   "id": "P12b",
+   "file": "game/mapview.c",
+   "first_line": 549,
+   "last_line": 549,
+   "sha256": "cb01b424e23a7dd51c6a98e67ab0ad0765edbcc7d2737c9be387c6b2e933d00f",
+   "replacement": [
+    "        if (dos_tile_dirty(position_tile(effect->position)))"
+   ],
+   "reason": "as P12",
+   "proof": "as P12"
+  },
+  {
+   "id": "P12c",
+   "file": "game/mapview.c",
+   "first_line": 578,
+   "last_line": 578,
+   "sha256": "da203246993a18f9787afde14d1026a893b601190cdd259655749246248e19ae",
+   "replacement": [
+    "                !dos_tile_dirty(position_tile(unit->position)))"
+   ],
+   "reason": "as P12",
+   "proof": "as P12"
+  },
+  {
+   "id": "U13",
+   "file": "game/mapview.c",
+   "first_line": 860,
+   "last_line": 860,
+   "sha256": "70ff31dc03f597b9daf529b13ce4f955ad8ad514bd34be5ee10f92c2eb1fafd1",
+   "replacement": [
+    "    if (number > 353) return 0;"
+   ],
+   "reason": "sprites[354] is padding",
+   "proof": "undefined_reads_check.py"
+  },
+  {
+   "id": "A1",
+   "file": "game/mapview.c",
+   "first_line": 870,
+   "last_line": 900,
+   "sha256": "abe3a4e1e2bd8f9277ec87de5455b82546513f6c13f359e6416f47841a8174b8",
+   "replacement": [
+    "        mapview_copy_house_colors(from, to, shift);"
+   ],
+   "reason": "asm block with labels: helper",
+   "proof": "mapview_inline_check.py"
+  },
+  {
+   "id": "A2",
+   "file": "game/mapview.c",
+   "first_line": 918,
+   "last_line": 934,
+   "sha256": "c5e63f96cb09b2c95dee7af79b9325f4d2de04816b390257952febe02d20158e",
+   "replacement": [
+    "    x = ((unsigned)position >> 4) - ((view_wanted & 0x3f) << 4);",
+    "    y = ((unsigned)(position >> 16) >> 4) - ((view_wanted & 0xfc0) >> 2);"
+   ],
+   "reason": "asm: two logical shifts and subtractions",
+   "proof": "mapview_inline_check.py"
+  },
+  {
+   "id": "L7",
+   "file": "game/math.c",
+   "first_line": 73,
+   "last_line": 73,
+   "sha256": "b5506186f828aee7e857c9c1c8fbbb3458a6be0343fbdc3e767d78a4bd83e3d5",
+   "replacement": [
+    "    for (i = 0; i < 32 && slopes[i] > ratio; i++)"
+   ],
+   "reason": "reads slopes[32]; a compiler may conclude that i stays below 32 and drop the test",
+   "proof": "none needed: neither test has an effect, so their order does not matter"
+  },
+  {
+   "id": "small-9a-1",
+   "file": "game/math.c",
+   "first_line": 85,
+   "last_line": 108,
+   "sha256": "100853e293cd627f30cc69be3683e815a9bca80d213921c827a09da819a991fe",
+   "replacement": [
+    "unsigned far Fixed_To_Cardinal(unsigned left, unsigned right)",
+    "{",
+    "    unsigned long p = (unsigned long)left * right + 128UL;",
+    "    if ((p >> 24) & 0xff) return 0xffff;",
+    "    return (unsigned)(p >> 8);",
+    "}"
+   ],
+   "reason": "the function is assembly throughout",
+   "proof": "adaptations_math_check.py (Borland against Borland)"
+  },
+  {
+   "id": "small-9a-2",
+   "file": "game/math.c",
+   "first_line": 117,
+   "last_line": 155,
+   "sha256": "53ff0acdc78b7e3481e9a3defd52e9dd3c83b2fed55d4aaf0d83cf68ad37fe1f",
+   "replacement": [
+    "unsigned far Cardinal_To_Fixed(unsigned divisor, unsigned numerator)",
+    "{",
+    "    unsigned long v = (unsigned long)numerator << 8;",
+    "    unsigned b = divisor;",
+    "    while ((v >> 16) != 0) {",
+    "        v = (v + 1UL) >> 1;",
+    "        b = (unsigned)(b + 1) >> 1;",
+    "    }",
+    "    if (b == 0) return 0xffff;",
+    "    return (unsigned)(v / b);",
+    "}"
+   ],
+   "reason": "the function is assembly throughout",
+   "proof": "adaptations_math_check.py (Borland against Borland)"
+  },
+  {
+   "id": "R4",
+   "file": "game/mission.c",
+   "first_line": 161,
+   "last_line": 161,
+   "sha256": "4aca9a748151935667cab1e6e1aa81133c9fcba374b9c0b1d8052beb065fd685",
+   "replacement": [
+    "    row64_sync(map_records, unit_get(0), unit_get(1));",
+    "    for (i = 0; i < MAP_TILES; i++) {"
+   ],
+   "reason": "tile row 64 before the tiles are looked at",
+   "proof": "save_chunks_check.py, save_program_check.py"
+  },
+  {
+   "id": "U17",
+   "file": "game/refer.c",
+   "first_line": 109,
+   "last_line": 109,
+   "sha256": "607f938b042c72fd1cb758218d9cdfae92dfb3e072a992e7f760d1a43309dd05",
+   "replacement": [
+    "        if (unit_get(index) && unit_get(index)->flags & OBJECT_ALLOCATED)"
+   ],
+   "reason": "null unit read; \"not allocated\" is chosen",
+   "proof": "no proof (a choice)"
+  },
+  {
+   "id": "U2",
+   "file": "game/scenload.c",
+   "first_line": 236,
+   "last_line": 236,
+   "sha256": "48e13030b432917a726e4385cd9f1c222f12980db3d36023ae918e329c6fee1a",
+   "replacement": [
+    "        field.coord[2] = field.coord[3] = 0;"
+   ],
+   "reason": "third byte of the text was the low byte of a segment",
+   "proof": "undefined_scenload_check.py"
+  },
+  {
+   "id": "D7",
+   "file": "game/scenname.c",
+   "first_line": 60,
+   "last_line": 60,
+   "sha256": "3ac21ab897dbe382802762262dcf44d35f065c7195b4597babe10e93e113f0e2",
+   "replacement": [
+    "    register int i;",
+    "    if (!name) return -1;"
+   ],
+   "reason": "no test for null in DOS either, where the interrupt vectors are compared and match no name",
+   "proof": "session native_save_waves of tests/dune2/play_session starts its mission"
+  },
+  {
+   "id": "D8",
+   "file": "game/scenname.c",
+   "first_line": 72,
+   "last_line": 72,
+   "sha256": "3ac21ab897dbe382802762262dcf44d35f065c7195b4597babe10e93e113f0e2",
+   "replacement": [
+    "    register int i;",
+    "    if (!name) return -1;"
+   ],
+   "reason": "as D7; a scenario with reinforcements and without teams comes here with null: the list of keys and the first word are left over from the section before (scenload.c:320)",
+   "proof": "session native_save_waves of tests/dune2/play_session starts its mission"
+  },
+  {
+   "id": "A5",
+   "file": "game/script.c",
+   "first_line": 96,
+   "last_line": 113,
+   "sha256": "d36d8b85dea605601393a05bc2f080bd4bd2bff04d6a75ac714b752df18b03a3",
+   "replacement": [
+    "    image->owns_storage = !storage;"
+   ],
+   "reason": "asm writes the owns_storage word of ScriptImage",
+   "proof": "script_inline_check.py"
+  },
+  {
+   "id": "A6",
+   "file": "game/script.c",
+   "first_line": 212,
+   "last_line": 213,
+   "sha256": "51a62f0ba6dd8358e520cebdbb8244446101227d954620a40135355c0ebc3b80",
+   "replacement": [
+    "    if (state->detour) return;"
+   ],
+   "reason": "_AX test of state->detour",
+   "proof": "script_inline_check.py"
+  },
+  {
+   "id": "X5",
+   "file": "game/startup.c",
+   "first_line": 66,
+   "last_line": 73,
+   "sha256": "00b5203b8edfb9f5b01d06958bc9c3a2905c04187aac5b8af249591af0a66538",
+   "replacement": [
+    "    /* host: no overlay manager to patch, INT 3Fh is not taken over */"
+   ],
+   "reason": "patches the overlay manager and installs overlay_interrupt (ovrint.c is left out)",
+   "proof": "no proof (dropped by design)"
+  },
+  {
+   "id": "X6",
+   "file": "game/startup.c",
+   "first_line": 81,
+   "last_line": 91,
+   "sha256": "06148fd8035022e32c252f7016597e58dbc1a8be76a326ffd61fa03f57e41cd4",
+   "replacement": [
+    "        /* host: no overlay manager: no handle to close, no EMS or XMS for it */"
+   ],
+   "reason": "closes the overlay manager's handle (DOS handle 1 in the library's stand-in) and starts its swapping",
+   "proof": "no proof (dropped by design)"
+  },
+  {
+   "id": "U11",
+   "file": "game/structur.c",
+   "first_line": 1267,
+   "last_line": 1268,
+   "sha256": "a583313f12553215b3a4e650b015a1fce091ce20b0446ea7b5def5fb86b5306b",
+   "replacement": [
+    "        if (i < 16 ? offset[i] : 1) {",
+    "            tile = center + (i < 16 ? offset[i] : 1);"
+   ],
+   "reason": "offset[16] behind the table",
+   "proof": "undefined_reads_check.py, undefined_bounds_check.py"
+  },
+  {
+   "id": "U12",
+   "file": "game/structur.c",
+   "first_line": 1322,
+   "last_line": 1324,
+   "sha256": "a333262cc2afcc9181262f483f499f69e8a3c22e053c97c4c0f3c9c74d5701fb",
+   "replacement": [
+    "        if (building->upgrade_level < 3 &&",
+    "            info->upgrade_campaign[(unsigned char)building->upgrade_level] &&",
+    "            info->upgrade_campaign[(unsigned char)building->upgrade_level] <=",
+    "                campaign_level + 1) {"
+   ],
+   "reason": "upgrade_campaign[3]",
+   "proof": "undefined_reads_check.py, undefined_bounds_check.py"
+  },
+  {
+   "id": "A3",
+   "file": "game/team.c",
+   "first_line": 368,
+   "last_line": 374,
+   "sha256": "41a48434acfb139cf4bc2a7e723cdcb8924556c68f3acc584a7787e95e0334c3",
+   "replacement": [
+    "                angle = (int)position_heading(goal, unit->position) - 64;",
+    "                angle += random_range(0, 127);"
+   ],
+   "reason": "_AX/_DX and a value kept on the stack over a call",
+   "proof": "team_inline_check.py"
+  },
+  {
+   "id": "P9c",
+   "file": "game/uimode.c",
+   "first_line": 176,
+   "last_line": 176,
+   "sha256": "cadbfe7d3267a6b701916b5ac25c4f6592fd28873a751f824432732f960a2a17",
+   "replacement": [
+    "            selection_resize(placement_type == -1",
+    "                                 ? 0",
+    "                                 : structure_types[placement_type].layout);"
+   ],
+   "reason": "after loading a game while a structure was to be placed the type is -1",
+   "proof": "undefined_reads_check.py: row -1 lies in dialog_text behind any text, so it is zero"
+  },
+  {
+   "id": "U7",
+   "file": "scenes/credits.c",
+   "first_line": 289,
+   "last_line": 289,
+   "sha256": "07aacf5e270d529833daa19f71795f77140a801b86efe788ed32cfe019d27f04",
+   "replacement": [
+    "            if (count && lines[count - 1].end == CREDITS_SAME_ROW)"
+   ],
+   "reason": "lines[-1] with count 0",
+   "proof": "undefined_reads_check.py, undefined_bounds_check.py"
+  },
+  {
+   "id": "U8",
+   "file": "scenes/credits.c",
+   "first_line": 424,
+   "last_line": 424,
+   "sha256": "c07cbaaa2d16da1823c36da812aa69e0a25a24ea4615bd7f14bdf03a9a33ddcd",
+   "replacement": [
+    "    glyph_colors_set((Bytes) \"\\0\\0\\14\\0\\0\\0\\0\\0\\0\\0\\0\\0IBM.\");"
+   ],
+   "reason": "16 bytes read of a shorter literal",
+   "proof": "undefined_reads_check.py"
+  },
+  {
+   "id": "D5",
+   "file": "scenes/dissolve.c",
+   "first_line": 96,
+   "last_line": 96,
+   "sha256": "69a31715e20734185dd5ef38fa4fa0cdc06afaa54debd3a0ee4f9ea58eb04896",
+   "replacement": [
+    "        dos_work_time(384L * width);",
+    "        end = clock_ticks + delay;"
+   ],
+   "reason": "without a delay the processor sets the pace, and with none the picture would be there at once; 384 cycles a pixel, measured under DOSBox",
+   "proof": "700 ms for 304 x 120 pixels on the strategic map"
+  },
+  {
+   "id": "U22",
+   "file": "scenes/sequence.c",
+   "first_line": 116,
+   "last_line": 116,
+   "sha256": "ef7701049e65b7aabaf8814b95aaba2e74f5f5ddc3242f20bc47f6422b9aa18d",
+   "replacement": [
+    "    unsigned char codes[16] = {0};"
+   ],
+   "reason": "9 of 16 colour codes unset",
+   "proof": "no proof (a choice)"
+  },
+  {
+   "id": "U23",
+   "file": "scenes/sequence.c",
+   "first_line": 359,
+   "last_line": 359,
+   "sha256": "ef7701049e65b7aabaf8814b95aaba2e74f5f5ddc3242f20bc47f6422b9aa18d",
+   "replacement": [
+    "    unsigned char codes[16] = {0};"
+   ],
+   "reason": "9 of 16 colour codes unset",
+   "proof": "no proof (a choice)"
+  },
+  {
+   "id": "D6",
+   "file": "scenes/shuffle.c",
+   "first_line": 75,
+   "last_line": 75,
+   "sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+   "replacement": [
+    "        }",
+    "        dos_work_time(2150L * width);"
+   ],
+   "reason": "as D5: the processor sets the pace; 2290 cycles a piece of 8 x 2 pixels, measured under DOSBox, of which rectangle_copy charges 140 itself",
+   "proof": "275 ms for 30 x 80 pieces at the start of a mission"
+  },
+  {
+   "id": "W1",
+   "file": "scenes/wsa.c",
+   "first_line": 57,
+   "last_line": 58,
+   "sha256": "624c020c1244a1e1711b21f97286a59a45980a75b7e0d77c2b3d8b7f4e8e9451",
+   "replacement": [
+    "    unsigned long frame_data;   /* +0A from the start of the record */",
+    "    unsigned long offset_table; /* +0E likewise */"
+   ],
+   "reason": "the record stays 32 bytes: offsets in place of far pointers",
+   "proof": "wsa_inline_check.py (Borland against Borland, and the animation run)"
+  },
+  {
+   "id": "W2",
+   "file": "scenes/wsa.c",
+   "first_line": 183,
+   "last_line": 183,
+   "sha256": "7f3afb2e93045764d690b9d7d567b62a063cc46eb1653ec39107e470dbc68711",
+   "replacement": [
+    "    record->frame_data = wsa_record_field(record, frame_data);"
+   ],
+   "reason": "write of frame_data",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W3",
+   "file": "scenes/wsa.c",
+   "first_line": 193,
+   "last_line": 194,
+   "sha256": "269a626790105b160d1dae0761c0736a8c059e9fe8f5c21a50f5894f57f5e7c2",
+   "replacement": [
+    "        record->offset_table = wsa_record_field(",
+    "            record, wsa_add_far_offset(frame_data, record->data_size));"
+   ],
+   "reason": "write of offset_table",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W4",
+   "file": "scenes/wsa.c",
+   "first_line": 196,
+   "last_line": 196,
+   "sha256": "b77dc2bc1e4df6da992140348c46a950159c9054dcc6aba117bf0f17f36a17f9",
+   "replacement": [
+    "        file_read(handle, wsa_record_pointer(record, record->offset_table),",
+    "                  frame_table_size);"
+   ],
+   "reason": "read of offset_table",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W5",
+   "file": "scenes/wsa.c",
+   "first_line": 202,
+   "last_line": 202,
+   "sha256": "f9d1e7a575efbfa7354c3163e6591616c9f195be2959eff81765049ee8195f3a",
+   "replacement": [
+    "                  (char far *)wsa_record_pointer(record, record->offset_table) +",
+    "                      frame_table_size,"
+   ],
+   "reason": "read of offset_table",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W6",
+   "file": "scenes/wsa.c",
+   "first_line": 206,
+   "last_line": 206,
+   "sha256": "780aaccc92f6eb4cf13a6851684139c7066f56163f33da626a89d28868250779",
+   "replacement": [
+    "        if (wsa_frame_offset(wsa_record_pointer(record, record->offset_table),",
+    "                             record->frame_count + 1U) !="
+   ],
+   "reason": "read of offset_table",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W7,U15",
+   "file": "scenes/wsa.c",
+   "first_line": 268,
+   "last_line": 268,
+   "sha256": "ab02a1ec059f6e853d5919188745c3f018108dce6187d379cc38d37cedbb4cfc",
+   "replacement": [
+    "    count = opaque_record ? record->frame_count : 0;"
+   ],
+   "reason": "the frame count of a null handle is read before the test (also U15)",
+   "proof": "wsa_inline_check.py (Borland against Borland, and the animation run)"
+  },
+  {
+   "id": "W8",
+   "file": "scenes/wsa.c",
+   "first_line": 277,
+   "last_line": 277,
+   "sha256": "44513cdf5c3bd225ded21bd738fb85d3f5d4da408ff85fa7555c69b5ab6fc710",
+   "replacement": [
+    "        destination = (char far *)destination + (unsigned int)(y * 320 + x);"
+   ],
+   "reason": "addition to the offset word of a far pointer",
+   "proof": "wsa_inline_check.py (Borland against Borland, and the animation run)"
+  },
+  {
+   "id": "W9",
+   "file": "scenes/wsa.c",
+   "first_line": 287,
+   "last_line": 287,
+   "sha256": "f7506071087b99d63bc3f5aa89c240a44b4a5f09209cac5adf25e24407effe7c",
+   "replacement": [
+    "                wsa_delta_page(destination,",
+    "                               wsa_record_pointer(record, record->frame_data),",
+    "                               record->width,"
+   ],
+   "reason": "read of frame_data",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W10",
+   "file": "scenes/wsa.c",
+   "first_line": 290,
+   "last_line": 290,
+   "sha256": "f8c1a807fede09f0ae03610bfe01a8465ae6c3e2d1cb62963a3576c96f7419b4",
+   "replacement": [
+    "                wsa_delta_xor(destination,",
+    "                              wsa_record_pointer(record, record->frame_data));"
+   ],
+   "reason": "read of frame_data",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W12",
+   "file": "scenes/wsa.c",
+   "first_line": 365,
+   "last_line": 366,
+   "sha256": "fac75a5e04f5d94f6483f8b69865744dcac42c58a6fe5d62a5af6833235658c9",
+   "replacement": [
+    "    return wsa_far_add(pointer, amount);"
+   ],
+   "reason": "segment arithmetic",
+   "proof": "wsa_inline_check.py (helper wsa_far_add against the routine, and the animation run)"
+  },
+  {
+   "id": "W13",
+   "file": "scenes/wsa.c",
+   "first_line": 418,
+   "last_line": 418,
+   "sha256": "9f0c3a5bcb355911159995ec5b6c66f182417bf80a1f0468717bc7755f881d76",
+   "replacement": [
+    "    frame_data = wsa_record_pointer(record, record->frame_data);"
+   ],
+   "reason": "read of frame_data",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W14",
+   "file": "scenes/wsa.c",
+   "first_line": 421,
+   "last_line": 423,
+   "sha256": "9cc8678517352d8c9219392cd205e1ae678f7b1f88124bd0a1ac5b7ad86da27c",
+   "replacement": [
+    "        first = wsa_frame_offset(",
+    "            wsa_record_pointer(record, record->offset_table), frame);",
+    "        length = wsa_frame_offset(",
+    "            wsa_record_pointer(record, record->offset_table), frame + 1) - first;",
+    "        copy_source = wsa_add_far_offset(",
+    "            wsa_record_pointer(record, record->offset_table), (long)first);"
+   ],
+   "reason": "reads of offset_table",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W15",
+   "file": "scenes/wsa.c",
+   "first_line": 445,
+   "last_line": 445,
+   "sha256": "2e6f458de4b091e43c865a14acfc1a8b121cc1823bb32f8929bf98c5f4fa1260",
+   "replacement": [
+    "    resource_decode4(frame_data, wsa_record_pointer(record, record->frame_data),",
+    "                     record->data_size);"
+   ],
+   "reason": "read of frame_data",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W16",
+   "file": "scenes/wsa.c",
+   "first_line": 447,
+   "last_line": 447,
+   "sha256": "150dc2642e76f1019d895d05e59e15efec798fe47b5410f7a87f6349f16a3744",
+   "replacement": [
+    "        wsa_delta_xor(destination,",
+    "                      wsa_record_pointer(record, record->frame_data));"
+   ],
+   "reason": "read of frame_data",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "W17",
+   "file": "scenes/wsa.c",
+   "first_line": 449,
+   "last_line": 449,
+   "sha256": "0ea38cb22418431e772819dc34447b7084e658977f15a807f61767d5640b1d57",
+   "replacement": [
+    "        wsa_delta_page(destination,",
+    "                       wsa_record_pointer(record, record->frame_data),",
+    "                       record->width, 0);"
+   ],
+   "reason": "read of frame_data",
+   "proof": "wsa_inline_check.py (animation run with a gcc stand-in only)"
+  },
+  {
+   "id": "P4",
+   "file": "sound/audio.c",
+   "first_line": 443,
+   "last_line": 443,
+   "sha256": "53fe8930c3f26fed46b58fc05f53e868676cd3e7f4575e223c857e73da4d1cb7",
+   "replacement": [
+    "                player_house == -1 ? 700",
+    "                                   : house_info[player_house].voice_letter);"
+   ],
+   "reason": "house_info[-1] during the introduction",
+   "proof": "undefined_reads_check.py"
+  },
+  {
+   "id": "U9",
+   "file": "sound/audio.c",
+   "first_line": 596,
+   "last_line": 596,
+   "sha256": "c5dfb25778b9a0f59644b8629bb4758d0e53917c1c4f5885527a74f2530336fb",
+   "replacement": [
+    "                            owner == VOICE_SET_FINALE",
+    "                                ? STR_SAND_SNAKE",
+    "                                : house_info[owner].voice_letter);"
+   ],
+   "reason": "house_info[-2]",
+   "proof": "undefined_reads_check.py"
+  },
+  {
+   "id": "X7",
+   "file": "ui/factory.c",
+   "first_line": 41,
+   "last_line": 41,
+   "sha256": "7c7dfb862fbd4063378bb2086e49db0857322c3de8cb9d570f175da1d253a682",
+   "replacement": [
+    "#include <string.h>",
+    "#include <dos.h> /* FP_SEG, FP_OFF of U3 and U4 */"
+   ],
+   "reason": "U3 and U4 use FP_SEG and FP_OFF; factory.c does not include dos.h",
+   "proof": "the translator run of adaptations_check.py"
+  },
+  {
+   "id": "U16",
+   "file": "ui/factory.c",
+   "first_line": 623,
+   "last_line": 623,
+   "sha256": "1ebf7f51280b50bee67a4fe6f41e1027ffa234de191b4cc400f0d762a4947b10",
+   "replacement": [
+    "    if (message && *message) {"
+   ],
+   "reason": "null message read before it is tested",
+   "proof": "no proof (by the source)"
+  },
+  {
+   "id": "U3",
+   "file": "ui/factory.c",
+   "first_line": 1060,
+   "last_line": 1061,
+   "sha256": "3a0a189f13032dffe7f27d75e2cc5232860312933b74cd73777b2ea5ecac44c3",
+   "replacement": [
+    "            sprintf(text, \"%04x:%04x \", FP_SEG(ptr),",
+    "                    FP_OFF(ptr)); /* segment and offset */"
+   ],
+   "reason": "segment and offset of a pointer",
+   "proof": "undefined_console_check.py"
+  },
+  {
+   "id": "U4",
+   "file": "ui/factory.c",
+   "first_line": 1064,
+   "last_line": 1064,
+   "sha256": "d72c51e8e07d5165c776e54e126bd21fe6af7ec1db243e7aae1070f13b834d55",
+   "replacement": [
+    "            sprintf(text, \"%04x-%04x \", rowbase, FP_OFF(ptr));"
+   ],
+   "reason": "offset of a pointer",
+   "proof": "undefined_console_check.py"
+  },
+  {
+   "id": "P9",
+   "file": "ui/gui.c",
+   "first_line": 698,
+   "last_line": 698,
+   "sha256": "c2bf108e816b933d1bbc4ed935cc708d7759427ac2b0cb737d162258361d8b6a",
+   "replacement": [
+    "        definition = placement_type == -1 ? dos_zero_record()",
+    "                                          : &structure_types[placement_type];"
+   ],
+   "reason": "after loading a game while a structure was to be placed the type is -1",
+   "proof": "undefined_reads_check.py: row -1 lies in dialog_text behind any text, so it is zero"
+  },
+  {
+   "id": "U18",
+   "file": "ui/score.c",
+   "first_line": 443,
+   "last_line": 443,
+   "sha256": "a91f970082478883471f375ec8af0eb15d3d9d18c4ff70013ad5a86575e88578",
+   "replacement": [
+    "    int page, color = 149, channel = 0;"
+   ],
+   "reason": "colour and channel unset for house -1",
+   "proof": "no proof (a choice)"
+  },
+  {
+   "id": "U19",
+   "file": "ui/score.c",
+   "first_line": 499,
+   "last_line": 499,
+   "sha256": "8d94982f3a8697f49dcaa3bd504b4eeb907948a21f12684c041faed99ee44fe7",
+   "replacement": [
+    "    if (fame_channel)",
+    "        memcpy(fame_old, fame_channel, 3);",
+    "    else",
+    "        memcpy(fame_old, \"\\x74\\x01\\xa2\", 3);"
+   ],
+   "reason": "saved colour read through a null pointer: the first three bytes of the interrupt vectors, 0174h and the low byte of 01A2h as DOSBox sets them (D3)",
+   "proof": "tests/native/dos/function_diff.py --screen fame_heading"
+  },
+  {
+   "id": "U20",
+   "file": "ui/score.c",
+   "first_line": 623,
+   "last_line": 623,
+   "sha256": "8c077fb19a2481ca2b76e84fffca15b7bfc2d3940b11a574db3a41833a62d313",
+   "replacement": [
+    "    int space = 0, stage, score, page;"
+   ],
+   "reason": "space unset on a path that does not use it",
+   "proof": "no proof"
+  },
+  {
+   "id": "P6c",
+   "file": "ui/stratmap.c",
+   "first_line": 460,
+   "last_line": 462,
+   "sha256": "9989ddf9ecc36dcbc2caa56465bc00066a011fec91b6472f589155079cc6303b",
+   "replacement": [
+    "        cursor = list;",
+    "        do {"
+   ],
+   "reason": "as P6",
+   "proof": "none needed, as P6"
+  },
+  {
+   "id": "P6d",
+   "file": "ui/stratmap.c",
+   "first_line": 467,
+   "last_line": 467,
+   "sha256": "204f082bb3bf4bbcba99cf459a1d208d4d4fe153163e475b228b139a1fbb1095",
+   "replacement": [
+    "        } while (*cursor++ == ',');"
+   ],
+   "reason": "as P6",
+   "proof": "none needed, as P6"
+  },
+  {
+   "id": "P6",
+   "file": "ui/stratmap.c",
+   "first_line": 489,
+   "last_line": 491,
+   "sha256": "1027f75d045b8aabbf91303d1edd52b6f6fd78b18ff327cc0818cf8293318ffa",
+   "replacement": [
+    "        cursor = list;",
+    "        do {"
+   ],
+   "reason": "pointer one in front of the array: UBSan stops at the read through it",
+   "proof": "none needed: the same places are read; after a comma at the end atol gives 0"
+  },
+  {
+   "id": "P6b",
+   "file": "ui/stratmap.c",
+   "first_line": 501,
+   "last_line": 501,
+   "sha256": "204f082bb3bf4bbcba99cf459a1d208d4d4fe153163e475b228b139a1fbb1095",
+   "replacement": [
+    "        } while (*cursor++ == ',');"
+   ],
+   "reason": "as P6",
+   "proof": "none needed, as P6"
+  },
+  {
+   "id": "D2",
+   "file": "ui/stratmap.c",
+   "first_line": 662,
+   "last_line": 663,
+   "sha256": "dd873b2d64c91af6fd664b4860aa90d40ad5437335d4bf6ea4185c1f136bcf66",
+   "replacement": [
+    "        memcpy(palette_active + 3 * CYCLE_FIRST,",
+    "               region_colors + 3 * region_phase,",
+    "               3 * (CYCLE_COLORS - region_phase));",
+    "        memcpy(palette_active + 3 * (CYCLE_FIRST + CYCLE_COLORS - region_phase),",
+    "               region_colors2, 3 * region_phase);"
+   ],
+   "reason": "reads on from region_colors into region_colors2, which follows it in DOS only",
+   "proof": "tests/native/lower/region_cycle_check.py"
+  },
+  {
+   "id": "U1",
+   "file": "ui/widget.c",
+   "first_line": 484,
+   "last_line": 484,
+   "sha256": "e2cb84099a015fe1b1e1d605330d67db24aec9d9066ad7bbd2de9d26184684a3",
+   "replacement": [
+    "        tile_draw((int)data, x >> 3, y, 0);"
+   ],
+   "reason": "tile_draw read an argument that was not passed; 0 is chosen",
+   "proof": "undefined_widget_check.py (the DOS behaviour only)"
+  },
+  {
+   "id": "P9b",
+   "file": "ui/widggame.c",
+   "first_line": 270,
+   "last_line": 270,
+   "sha256": "94cda5de03d2bf90ccba5d1d48f52d8ed2b0e0ae76fd75a6dbacb97f3f294eb2",
+   "replacement": [
+    "        type = placement_type == -1 ? dos_zero_record()",
+    "                                    : &structure_types[placement_type];"
+   ],
+   "reason": "after loading a game while a structure was to be placed the type is -1",
+   "proof": "undefined_reads_check.py: row -1 lies in dialog_text behind any text, so it is zero"
+  },
+  {
+   "id": "D30",
+   "file": "game/mapview.c",
+   "first_line": 781,
+   "last_line": 781,
+   "sha256": "966d10522cb69cced838e6dace09d7876f731a1bde0fe13f5b56928bb40dfd55",
+   "replacement": [
+    "    dos_charge(60);",
+    "    if (!In_Radar(tile)) return;",
+    "    dos_charge(scale > 1 ? 330 : 190);"
+   ],
+   "reason": "the C code of a tile of the radar takes as long as its drawing: 60 cycles for a tile outside the scenario, then 330 for a sprite or 190 for a pixel",
+   "proof": "time_probe.py: a scroll in DOS, split by routine"
+  },
+  {
+   "id": "D31",
+   "file": "game/mapview.c",
+   "first_line": 303,
+   "last_line": 303,
+   "sha256": "25e0b9cab7b17cc7ddbd7f3eeb28568f77483420eea9dfa294a7fed5b6b72c2a",
+   "replacement": [
+    "    if (tile_updates || force) {",
+    "        dos_charge(VIEW_ROWS * (VIEW_COLUMNS + 1) * 45);"
+   ],
+   "reason": "the C code of the loop over the tiles in view, 45 cycles a tile",
+   "proof": "time_probe.py: a scroll in DOS, split by routine"
+  },
+  {
+   "id": "D32",
+   "file": "game/mapview.c",
+   "first_line": 317,
+   "last_line": 317,
+   "sha256": "fd80077d8ab40ea80c79d212aab34de55559fbfeb00b122c6e72cbc515fcee6f",
+   "replacement": [
+    "                SET(tile_dirty, tile);",
+    "                dos_charge(70);"
+   ],
+   "reason": "the C code for a tile that is painted, 70 cycles",
+   "proof": "time_probe.py: a scroll in DOS, split by routine"
+  },
+  {
+   "id": "D33",
+   "file": "game/mapview.c",
+   "first_line": 405,
+   "last_line": 405,
+   "sha256": "a3e4b153ee2741f5090062e58e11325673fc97de7480d6cfbd561a48861b6494",
+   "replacement": [
+    "    if (map_ground_updates || force || redraw)",
+    "        dos_charge(55 * unit_list_count);",
+    "    if (map_ground_updates || force || redraw) {"
+   ],
+   "reason": "the C code of the loop over all units, 55 cycles a unit",
+   "proof": "time_probe.py: a scroll in DOS, split by routine"
+  },
+  {
+   "id": "D34",
+   "file": "game/mapview.c",
+   "first_line": 567,
+   "last_line": 567,
+   "sha256": "fd3126734c5557185dde84fb7120ec2c08704838f13e412b29d8638314590a8f",
+   "replacement": [
+    "    if (map_air_updates || force || redraw)",
+    "        dos_charge(55 * unit_list_count);",
+    "    if (map_air_updates || force || redraw) {"
+   ],
+   "reason": "as D33, for the aircraft",
+   "proof": "time_probe.py: a scroll in DOS, split by routine"
+  }
+ ],
+ "omit": {
+  "game/tile.c": {
+   "position_make": "replaced by src/native/dos/replace/game/tile.c",
+   "position_swap_bytes": "replaced by src/native/dos/replace/game/tile.c",
+   "position_tile_x": "replaced by src/native/dos/replace/game/tile.c",
+   "position_tile_y": "replaced by src/native/dos/replace/game/tile.c",
+   "position_pixel_x": "replaced by src/native/dos/replace/game/tile.c",
+   "position_pixel_y": "replaced by src/native/dos/replace/game/tile.c",
+   "position_x": "replaced by src/native/dos/replace/game/tile.c",
+   "position_y": "replaced by src/native/dos/replace/game/tile.c",
+   "position_tile": "replaced by src/native/dos/replace/game/tile.c",
+   "tile_center": "replaced by src/native/dos/replace/game/tile.c",
+   "position_distance": "replaced by src/native/dos/replace/game/tile.c",
+   "position_midpoint": "replaced by src/native/dos/replace/game/tile.c",
+   "position_add": "replaced by src/native/dos/replace/game/tile.c",
+   "position_center": "replaced by src/native/dos/replace/game/tile.c",
+   "tile_distance": "replaced by src/native/dos/replace/game/tile.c"
+  },
+  "game/savegame.c": {
+   "save_pc": "replaced by src/native/dos/replace/game/savegame.c",
+   "save_units": "replaced by src/native/dos/replace/game/savegame.c",
+   "save_structures": "replaced by src/native/dos/replace/game/savegame.c",
+   "save_teams": "replaced by src/native/dos/replace/game/savegame.c"
+  },
+  "game/loadgame.c": {
+   "load_pc": "replaced by src/native/dos/replace/game/loadgame.c",
+   "load_units": "replaced by src/native/dos/replace/game/loadgame.c",
+   "load_structures": "replaced by src/native/dos/replace/game/loadgame.c",
+   "load_teams": "replaced by src/native/dos/replace/game/loadgame.c"
+  }
+ },
+ "skip_files": {
+  "engine/memory/xmspool.c": "replaced by the host pool (xms.c with -DDOS_HOST_POOL)",
+  "engine/memory/ovrint.c": "the overlay manager's interrupt handler; no overlays on the host",
+  "sound/sounddrv.c": "replaced by src/native/dos/sound/sounddrv.c"
+ },
+ "service_reads": [
+  "clock_ticks",
+  "clock_ui_ticks",
+  "clock_game_ticks",
+  "clock_countdown",
+  "mouse_x",
+  "mouse_y"
+ ],
+ "order_sites": [
+  {
+   "file": "engine/files/file.c",
+   "line": 294,
+   "kind": "-",
+   "sha256": "38bfb7ad4afb430664d457ed45061214bfc46fa1963fc6d8dc4c32528c92c28f",
+   "order": "left",
+   "evidence": "spot check of the rules: the call of the left operand stands before the read of the right one"
+  },
+  {
+   "file": "engine/files/file.c",
+   "line": 390,
+   "kind": ">=",
+   "sha256": "9bb2ebb076e210fef5f729ef6e00ea178196eb21c966e3c793a7be9bfdfe61ef",
+   "order": "left",
+   "evidence": "spot check of the rules: the call of the left operand stands before the read of the right one"
+  },
+  {
+   "file": "engine/files/resfile.c",
+   "line": 148,
+   "kind": "arguments",
+   "sha256": "2f59b25348b98c1e31d49a25fb082cb6572e4040c1bf766d5745821502929a4a",
+   "order": "right",
+   "evidence": "spot check of the rules: the arguments are computed and pushed from the last to the first"
+  },
+  {
+   "file": "engine/files/utility.c",
+   "line": 129,
+   "kind": ">",
+   "sha256": "882048ffadb7ca081187b91efa0b41509e5f161990eed5e57d778d4350c15fb4",
+   "order": "left",
+   "evidence": "the add to interpolate_errors[index] and its reload stand before the cmp with interpolate_maximum"
+  },
+  {
+   "file": "engine/files/utility.c",
+   "line": 155,
+   "kind": "==",
+   "sha256": "662e81460e381f8d6fd64cf4f4b2f07d45c4481018ae57978e5059d3cf7e247e",
+   "order": "left",
+   "evidence": "spot check of the rules: the call of the left operand stands before the read of the right one"
+  },
+  {
+   "file": "engine/text/window.c",
+   "line": 351,
+   "kind": "+=",
+   "sha256": "0131b8e32d09072c457c23988a9c221c8af136f95e3b2a3c2664f4838c062111",
+   "order": "value",
+   "evidence": "spot check of the rules: the value is computed before the place of the target is found or read"
+  },
+  {
+   "file": "game/explosn.c",
+   "line": 483,
+   "kind": "[]",
+   "sha256": "bc77482c91d4b1ef073120d9b7986a17accea2219971454060746ff51d10b23a",
+   "order": "index",
+   "evidence": "cursor (+9) is read and incremented, then the pointer stream (+12) is loaded; two members of the record"
+  },
+  {
+   "file": "game/explosn.c",
+   "line": 578,
+   "kind": "[]",
+   "sha256": "a9d62032593cbf8c6f62f3fa5a70ad8a93463f23d089051b3d30b9bff3dd13c5",
+   "order": "index",
+   "evidence": "spot check of the rules: the call in the index stands before the load of the pointer map_records"
+  },
+  {
+   "file": "game/gameinit.c",
+   "line": 189,
+   "kind": "+",
+   "sha256": "7f6151a6859d9503c6bbb3813009bdab8b2c952f64fd98bc6dac6497bf76e8d6",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "game/gameinit.c",
+   "line": 206,
+   "kind": "=",
+   "sha256": "f98c53e0348200af2e7971a3c663bfcc5a99460662cab43ce8b7f8b5d957861a",
+   "order": "value",
+   "evidence": "*heights is read and pushed, tile_pack is called, the store follows; heights, a local on the stack whose address is not taken, is incremented last"
+  },
+  {
+   "file": "game/gameinit.c",
+   "line": 206,
+   "kind": "[]",
+   "sha256": "f98c53e0348200af2e7971a3c663bfcc5a99460662cab43ce8b7f8b5d957861a",
+   "order": "index",
+   "evidence": "spot check of the rules: the call in the index stands before the load of the pointer map_records"
+  },
+  {
+   "file": "game/gameinit.c",
+   "line": 790,
+   "kind": "arguments",
+   "sha256": "96c7f1c6e0a608163be2e45a8d18352d1069caacd490096fd94b674e03abbff2",
+   "order": "right",
+   "evidence": "spot check of the rules: the arguments are computed and pushed from the last to the first"
+  },
+  {
+   "file": "game/loadgame.c",
+   "line": 89,
+   "kind": "-",
+   "sha256": "f8bd2cac00bf56c48daddaf4a29f1fa1ec1ff81d5614d28071a2ba359466d4ea",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "game/main.c",
+   "line": 68,
+   "kind": "+",
+   "sha256": "d0119e25a9114d09e76c21de7b8b540b0201090ced050c059dfff61f52f0d322",
+   "order": "left",
+   "evidence": "spot check of the rules: the call of the left operand stands before the read of the right one"
+  },
+  {
+   "file": "game/map.c",
+   "line": 278,
+   "kind": "[]",
+   "sha256": "68e234375cf0519d5832079b4cc3cc484d07a7ab171e639a73e69f1a08d23b20",
+   "order": "index",
+   "evidence": "spot check of the rules: the call in the index stands before the load of the pointer map_records"
+  },
+  {
+   "file": "game/map.c",
+   "line": 631,
+   "kind": "|=",
+   "sha256": "155748efdbb5d17a6a62b316ba8268ca67d475aa7cb55de9be88cd96dd75c0d9",
+   "order": "target",
+   "evidence": "bx = tile * 2 first, then the store to map_records[tile].ground, then or to ground_images[bx]; the place reads only the parameter tile"
+  },
+  {
+   "file": "game/map.c",
+   "line": 679,
+   "kind": "|=",
+   "sha256": "b3aeb757e615ceb5423ea471ecaa3db7616ca9b2732f4bf09ce048843b85a4a3",
+   "order": "value",
+   "evidence": "the value and the store to map_records[tile].ground first, then bx = tile * 2 (tile in DI), then or to ground_images[bx]"
+  },
+  {
+   "file": "game/map.c",
+   "line": 935,
+   "kind": "arguments",
+   "sha256": "146592f1fe999db9f01947ceb471027aa90f9fdb5fff24cbc8190fff38420434",
+   "order": "right",
+   "evidence": "spot check of the rules: the arguments are computed and pushed from the last to the first"
+  },
+  {
+   "file": "game/mission.c",
+   "line": 180,
+   "kind": "=",
+   "sha256": "2e44c672144143bc6beb6f06cd3e18d06f9b7aa464a230fbb0322a93b988dd7a",
+   "order": "target",
+   "evidence": "spot check of the rules: house_get is called before the value is read"
+  },
+  {
+   "file": "game/mission.c",
+   "line": 182,
+   "kind": "=",
+   "sha256": "2e44c672144143bc6beb6f06cd3e18d06f9b7aa464a230fbb0322a93b988dd7a",
+   "order": "target",
+   "evidence": "spot check of the rules: house_get is called before the value is read"
+  },
+  {
+   "file": "game/scenload.c",
+   "line": 141,
+   "kind": "=",
+   "sha256": "5770d7fbc38dd9de80854c27737f0d477a573828868dc730f88f816e4d19dc60",
+   "order": "value",
+   "evidence": "spot check of the rules: the value is computed before the place of the target is found or read"
+  },
+  {
+   "file": "game/scenload.c",
+   "line": 170,
+   "kind": "arguments",
+   "sha256": "d3b1f2fcbfc857b863b2d3fabac83ed7d18df65d01a99c120e09fc5be38d6a0d",
+   "order": "right",
+   "evidence": "spot check of the rules: the arguments are computed and pushed from the last to the first"
+  },
+  {
+   "file": "game/scenload.c",
+   "line": 174,
+   "kind": "=",
+   "sha256": "f01b4a7018a92ab5d6b0809a3308711a1171298cf26866b3c833fa34c812c784",
+   "order": "value",
+   "evidence": "spot check of the rules: the value is computed before the place of the target is found or read"
+  },
+  {
+   "file": "game/scenload.c",
+   "line": 323,
+   "kind": "+=",
+   "sha256": "a6c2b2201d6e2c0eb288b1ac9cde554bff98bd85eb5a2eb09a8f82c84b14092b",
+   "order": "value",
+   "evidence": "spot check of the rules: the value is computed before the place of the target is found or read"
+  },
+  {
+   "file": "game/script.c",
+   "line": 218,
+   "kind": "=",
+   "sha256": "f18780e3ebff9155aa348c7579d3bf2d4952d98b3addd02e624653d0e182fde8",
+   "order": "value",
+   "evidence": "F_LDIV@ is called before stack_index (+11) is decremented"
+  },
+  {
+   "file": "game/script.c",
+   "line": 220,
+   "kind": "=",
+   "sha256": "b7d9de62745b289d50162328bf7a04ee6cf302a8d642cbfc50978e18e8c23cd2",
+   "order": "target",
+   "evidence": "stack_index (+11) is decremented and the slot found, ES pushed, then result (+8) is read"
+  },
+  {
+   "file": "game/script.c",
+   "line": 335,
+   "kind": "=",
+   "sha256": "2dc9de4f95e01241314ac193b427b37276c606f65a56c769bf91b6c008aa3091",
+   "order": "target",
+   "evidence": "stack_index (+11) is decremented and the slot found, ES pushed, then result (+8) is read"
+  },
+  {
+   "file": "game/script.c",
+   "line": 337,
+   "kind": "=",
+   "sha256": "767e5bbadf2544106bbf288683854e3b9cc4523132552d3175421f9aaca45c99",
+   "order": "value",
+   "evidence": "F_LDIV@ is called before stack_index (+11) is decremented"
+  },
+  {
+   "file": "game/script.c",
+   "line": 338,
+   "kind": "=",
+   "sha256": "de2e1b4707216296e07a1723449c1c40f7e0daeb3787220f357f95322b2673a0",
+   "order": "value",
+   "evidence": "entry_marker (+10) is read and widened, then stack_index (+11) is decremented"
+  },
+  {
+   "file": "game/script.c",
+   "line": 347,
+   "kind": "=",
+   "sha256": "3ce0a4fef5148ff5c578792abcfe57f2727405c0179ac100900245f25c860ac5",
+   "order": "target",
+   "evidence": "stack_index (+11) is decremented and the slot found, ES pushed, then variables[arg] (+12) is read"
+  },
+  {
+   "file": "game/script.c",
+   "line": 349,
+   "kind": "=",
+   "sha256": "6b901c25a75dfad9dfecc1e96f98f7564101941f80f125452df942867b704ca1",
+   "order": "value",
+   "evidence": "the local slot is read through entry_marker (+10), then stack_index (+11) is decremented"
+  },
+  {
+   "file": "game/script.c",
+   "line": 350,
+   "kind": "=",
+   "sha256": "4087a824ad67069449787481a9d945c0c230a7f9237d69b3c812fb3f4eab118e",
+   "order": "value",
+   "evidence": "the parameter slot is found, then the code jumps into the tail of line 349: read, then decrement of stack_index"
+  },
+  {
+   "file": "game/script.c",
+   "line": 354,
+   "kind": "=",
+   "sha256": "6515de4d78bc081bd3d5da5dbd035a5436be1fad3817a4432b8391f4c806d480",
+   "order": "value",
+   "evidence": "stack_index (+11) is read and incremented at once and the slot read, then the place of the target is found"
+  },
+  {
+   "file": "game/script.c",
+   "line": 357,
+   "kind": "=",
+   "sha256": "d66be938856ff8b478aff4d70afeba18e07f47d8ba5ecee1418dadbfb4e472a3",
+   "order": "value",
+   "evidence": "stack_index (+11) is read and incremented at once and the slot read, then the place of the target is found"
+  },
+  {
+   "file": "game/script.c",
+   "line": 364,
+   "kind": "=",
+   "sha256": "6f25bb7b9359559c428f598888f57fe20a9ca33b4fc438651fba33dabbe1c831",
+   "order": "value",
+   "evidence": "stack_index (+11) is read and incremented at once and the slot read, then the place of the target is found"
+  },
+  {
+   "file": "game/script.c",
+   "line": 365,
+   "kind": "=",
+   "sha256": "599b2f6d04653b23325de15f9ed0382997abe6924ec40830e1c14e3b82af11cf",
+   "order": "target",
+   "evidence": "the local slot is found through entry_marker (+10) and ES pushed, then stack_index (+11) is read and incremented"
+  },
+  {
+   "file": "game/script.c",
+   "line": 366,
+   "kind": "=",
+   "sha256": "cca40e3fc30f908e84a0a51cb79e42eb1e33e4255440affd1cd0b115606e58bd",
+   "order": "value",
+   "evidence": "stack_index (+11) is read and incremented and the slot read and pushed, then the parameter slot is found"
+  },
+  {
+   "file": "game/script.c",
+   "line": 430,
+   "kind": "=",
+   "sha256": "5c3e856e4557cd90ade0689a1a22e6fd530fabd1d2fc44fe260080ffaa76acd2",
+   "order": "value",
+   "evidence": "stack_index (+11) is read and incremented at once and the slot read, then the place of the target is found"
+  },
+  {
+   "file": "game/scriptfn.c",
+   "line": 63,
+   "kind": "pointer +",
+   "sha256": "414b6b5f49e0eaccc93fe9fee4505689dc6768538642f51dc1276d43391207e2",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "game/scriptfn.c",
+   "line": 164,
+   "kind": "[]",
+   "sha256": "5fd6ebbe26ea50627361d7cfc5ba0a4ceb33f8addac0d55c6d1daac19187d9be",
+   "order": "base",
+   "evidence": "layout_edges[structure_types[building->type].layout] is found and pushed before position_heading and Facing_To_8 are called"
+  },
+  {
+   "file": "game/stamp.c",
+   "line": 129,
+   "kind": "[]",
+   "sha256": "bc77482c91d4b1ef073120d9b7986a17accea2219971454060746ff51d10b23a",
+   "order": "index",
+   "evidence": "cursor (+7) is read and incremented, then the pointer stream (+9) is loaded; two members of the record"
+  },
+  {
+   "file": "game/structur.c",
+   "line": 1080,
+   "kind": "+=",
+   "sha256": "c95c9d43d8333146aef2249953f651d4ad5ebb14e11b9bc7328a60c467400b90",
+   "order": "value",
+   "evidence": "spot check of the rules: the value is computed before the place of the target is found or read"
+  },
+  {
+   "file": "game/struscr.c",
+   "line": 130,
+   "kind": "+",
+   "sha256": "c8f947072ab60a817c9247ea0c8cf6185d87a0d2e7820970cb714f56791db49a",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "game/team.c",
+   "line": 87,
+   "kind": "+",
+   "sha256": "4701e2cdfa7c07697906c996469a783948222a391512556511bf50b6aaf158a8",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "game/team.c",
+   "line": 135,
+   "kind": "pointer +",
+   "sha256": "326480a739d5e667c668a97d4d4747590bb42f5ae29fbf905cebd001ef05d41a",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "game/teampool.c",
+   "line": 153,
+   "kind": "=",
+   "sha256": "78c4142cf7959990836c51e2312532acf9f36e4291b96b596a2d3788ecf83144",
+   "order": "value",
+   "evidence": "the store to action (+12) stands before the store to initial_action (+14)"
+  },
+  {
+   "file": "game/tile.c",
+   "line": 205,
+   "kind": "arguments",
+   "sha256": "24e310bfacc8fbdf37008ef2a6af46344a4a268d11b24c64ca6397e2a8bd90ef",
+   "order": "right",
+   "evidence": "spot check of the rules: the arguments are computed and pushed from the last to the first"
+  },
+  {
+   "file": "game/unit.c",
+   "line": 205,
+   "kind": "[]",
+   "sha256": "a913592e5e143b676fdceda2e9baea6ca77767e178c099dd8b1097c6509bfb1f",
+   "order": "index",
+   "evidence": "spot check of the rules: the call in the index stands before the load of the pointer map_records"
+  },
+  {
+   "file": "game/unit.c",
+   "line": 283,
+   "kind": "==",
+   "sha256": "9f5fe1cef6a190d220a1e75f9cee07f9213f3abf4a6fc6ae44a12e41e1ef0d83",
+   "order": "left",
+   "evidence": "spot check of the rules: the call of the left operand stands before the read of the right one"
+  },
+  {
+   "file": "game/unit.c",
+   "line": 451,
+   "kind": "!=",
+   "sha256": "24cc37c65d5caef6467600d0978c759aa945f4b93ae576c53341c165c38c9c99",
+   "order": "left",
+   "evidence": "spot check of the rules: the call of the left operand stands before the read of the right one"
+  },
+  {
+   "file": "game/unit.c",
+   "line": 501,
+   "kind": "[]",
+   "sha256": "05a385c3664c596fded9773fa2eaf0f009a74d1e7bcf8b4655b5866238895026",
+   "order": "base",
+   "evidence": "Terrain_Type is called and its product pushed before unit->type is read"
+  },
+  {
+   "file": "game/unit.c",
+   "line": 1012,
+   "kind": "!=",
+   "sha256": "dd08c0f488c5ed34c378b80dbbb52a2e82fd654515848fbada7a7c45d4217aa3",
+   "order": "left",
+   "evidence": "spot check of the rules: the call of the left operand stands before the read of the right one"
+  },
+  {
+   "file": "game/unit.c",
+   "line": 1478,
+   "kind": "=",
+   "sha256": "14d919473e419613bc562b8351ec0ece64c6bfb4a6db6e61e7110568f990af81",
+   "order": "value",
+   "evidence": "spot check of the rules: the value is computed before the place of the target is found or read"
+  },
+  {
+   "file": "game/unitscr.c",
+   "line": 229,
+   "kind": "+",
+   "sha256": "fcf7120d748e0479f504a6002a71c2bf244ad3ad65ef8d05696f6d4db7216448",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "game/unitscr.c",
+   "line": 263,
+   "kind": "arguments",
+   "sha256": "25136656ba5dd4d54054aaa310dee632f6ccddf661de4d5d39cf255d15ee59ac",
+   "order": "right",
+   "evidence": "spot check of the rules: the arguments are computed and pushed from the last to the first"
+  },
+  {
+   "file": "game/unitscr.c",
+   "line": 920,
+   "kind": "=",
+   "sha256": "59d64c961a35e02147a2aca98a9d76c368726c7faf9e33c352a8842f90d1e373",
+   "order": "value",
+   "evidence": "speed_scale is called and delay stored before script_unit is loaded for the store to fire_delay"
+  },
+  {
+   "file": "game/unitscr.c",
+   "line": 929,
+   "kind": "+=",
+   "sha256": "c97d0633bc2ed0826d23f933fdc048233dfc0e757f3fe337782f7c47420cec4b",
+   "order": "value",
+   "evidence": "spot check of the rules: the value is computed before the place of the target is found or read"
+  },
+  {
+   "file": "game/unitscr.c",
+   "line": 969,
+   "kind": "arguments",
+   "sha256": "1e71298331ffeb8f0cbd4391fd7872dddef492c82c4a0c81844ef88bab00244b",
+   "order": "right",
+   "evidence": "spot check of the rules: the arguments are computed and pushed from the last to the first"
+  },
+  {
+   "file": "game/unitscr.c",
+   "line": 1033,
+   "kind": "=",
+   "sha256": "18b3cc140bd5763f96ddcc279806e72c76f1dcc987754dd94592be9cee58ded3",
+   "order": "value",
+   "evidence": "the store to target_move (+86) stands before the store to target_attack (+84)"
+  },
+  {
+   "file": "game/unitscr.c",
+   "line": 1351,
+   "kind": "<",
+   "sha256": "15919b5e8b01e4a234263698cb0511f32d3e6c37bd64196e1f521cfb7c973f59",
+   "order": "left",
+   "evidence": "spot check of the rules: the call of the left operand stands before the read of the right one"
+  },
+  {
+   "file": "scenes/credits.c",
+   "line": 211,
+   "kind": "-",
+   "sha256": "6331e55b3c4b89b8b1ceeb2df1972ea192b4f177791b409ec54cb3d0806af068",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "scenes/credits.c",
+   "line": 362,
+   "kind": "+=",
+   "sha256": "37f53d14d355d518b1806ff28b2236d076381eb213eac3bc8d04d2713a27881d",
+   "order": "value",
+   "evidence": "spot check of the rules: the value is computed before the place of the target is found or read"
+  },
+  {
+   "file": "scenes/titles.c",
+   "line": 207,
+   "kind": "arguments",
+   "sha256": "ceadf481530a4996c4b0f00dad37b95f74dd91936138c1de4a957fd0dd4af736",
+   "order": "right",
+   "evidence": "spot check of the rules: the arguments are computed and pushed from the last to the first"
+  },
+  {
+   "file": "ui/gui.c",
+   "line": 822,
+   "kind": "arguments",
+   "sha256": "ce78c6fab1853ec6cd5e339ee2b3f0f569a09e4120a178c2ffd6ab76a031f0e8",
+   "order": "right",
+   "evidence": "spot check of the rules: the arguments are computed and pushed from the last to the first"
+  },
+  {
+   "file": "ui/mentscrn.c",
+   "line": 273,
+   "kind": "+",
+   "sha256": "e5f8203ac57b5e4bc1448cb4a25a1c97b55783d0671c9f5c7dffe48f7b88ac06",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "ui/mentscrn.c",
+   "line": 450,
+   "kind": "arguments",
+   "sha256": "aeceacc230c4b60abc898e03f1b16f0981945ea61456b5463deae2dcf63c0e86",
+   "order": "right",
+   "evidence": "spot check of the rules: the arguments are computed and pushed from the last to the first"
+  },
+  {
+   "file": "ui/score.c",
+   "line": 180,
+   "kind": ">",
+   "sha256": "cc6efbb63390a157168c1533d4a0ce24c414ccfa79b1d10ed70fbb78263ce3e2",
+   "order": "left",
+   "evidence": "spot check of the rules: the call of the left operand stands before the read of the right one"
+  },
+  {
+   "file": "ui/score.c",
+   "line": 337,
+   "kind": "pointer +",
+   "sha256": "1644e7aae989f2a569fa6f3b6d04d0e75016b877a9af70e8fbe00893bfb64e23",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "ui/textedit.c",
+   "line": 78,
+   "kind": "-",
+   "sha256": "81c3dcee619e8a98a7b731042dbcdedd8cda36f76936ac34d9489031f68a375e",
+   "order": "right",
+   "evidence": "spot check of the rules: the call of the right operand stands before the read of the left one"
+  },
+  {
+   "file": "ui/widggame.c",
+   "line": 274,
+   "kind": "=",
+   "sha256": "e66dd68c4929a398100607d303b4c177406d72b1d77adbba55fdd1d056f4c93a",
+   "order": "target",
+   "evidence": "spot check of the rules: house_get is called before the value is read"
+  }
+ ],
+ "pointer_dimensions": {
+  "map_records": "MAP_TILES",
+  "unit_pool": "UNIT_POOL",
+  "team_pool": "TEAM_POOL",
+  "house_pool": 6,
+  "structure_pool": "STRUCTURE_POOL",
+  "image_stamp_records": "STAMP_POOL",
+  "effect_records": "EXPLOSION_POOL"
+ }
+}

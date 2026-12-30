@@ -1,0 +1,218 @@
+{
+ "note": "Save while the Fremen sandworm approaches the Trike.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {
+  "SCENA001.INI": "native_worm.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [
+  319,
+  199
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "use": "house_info"
+  },
+  {
+   "use": "join_question"
+  },
+  {
+   "use": "briefing"
+  },
+  {
+   "use": "briefing_end"
+  },
+  {
+   "name": "mission_start",
+   "proves": "The Atreides yard is selected while the worm moves.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel_name",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 4
+  },
+  {
+   "name": "empty_slot",
+   "proves": "Save This Game opens with one available slot.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     160,
+     95
+    ]
+   ],
+   "regions": [
+    {
+     "name": "files",
+     "box": [
+      25,
+      37,
+      311,
+      183
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "name_typed",
+   "proves": "Save this game lists one empty slot; letters, a space, a point and a digit are typed into the description.",
+   "actions": [
+    [
+     "click",
+     168,
+     82
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "key",
+     "D"
+    ],
+    [
+     "key",
+     "U"
+    ],
+    [
+     "key",
+     "N"
+    ],
+    [
+     "key",
+     "E"
+    ],
+    [
+     "key",
+     "space"
+    ],
+    [
+     "key",
+     "t"
+    ],
+    [
+     "key",
+     "e"
+    ],
+    [
+     "key",
+     "s"
+    ],
+    [
+     "key",
+     "t"
+    ],
+    [
+     "key",
+     "period"
+    ],
+    [
+     "key",
+     "1"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "name",
+     "box": [
+      33,
+      90,
+      287,
+      148
+     ],
+     "min": 0.98,
+     "blinks": true
+    }
+   ]
+  },
+  {
+   "name": "saved",
+   "proves": "The game is written to _SAVE000.DAT and goes on; the settings are written to OPTIONS.CFG.",
+   "actions": [
+    [
+     "click",
+     76,
+     134
+    ],
+    [
+     "wait",
+     3
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    }
+   ],
+   "files": [
+    {
+     "name": "_SAVE000.DAT",
+     "rule": "saved_game"
+    }
+   ]
+  }
+ ]
+}

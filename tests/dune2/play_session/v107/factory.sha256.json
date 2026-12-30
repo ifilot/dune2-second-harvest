@@ -1,0 +1,112 @@
+{
+ "westwood_logo": {
+  "logo": "b4147512921ff5e8226afbca22f5bcb53bcae78bfcb7c18b37dfc995aa137449"
+ },
+ "main_menu": {
+  "title": "1c73b78ada087399786f71aa5f967b143b7e8b8e9c9686187a0e840b80483293",
+  "lines_2_3": "3e734b2bfbcc936f5c74f653b8f0f105cea3f765bf329ffd4df987034bc11300",
+  "version": "a1462d59a20256dd599d002280e3c353a4e91839e1b1ba9567daf6d09e6e5cbe"
+ },
+ "house_select": {
+  "houses": "3558e6809a47e9425a27b05456f0f6c98ad1b2aec0a744954c680291dbfef997"
+ },
+ "ordos_info": {
+  "house_name": "35bd5a22c7c50e1e7d758e83f4a3cfaaa87ee691f4796556a077cd9404870869",
+  "crest": "f1fd0e554f812dfe16f88cb675ad164d99eee18ee76fd20e09896efa57ecb996"
+ },
+ "ordos_question": {
+  "question_line": "aa6721d30beb8fc9628fdb1e0c37c907488f445897260ea217bfc917e0b5c715",
+  "yes_no": "2de0fca5fd35e87b1b276735acbceb67c63b1a562239432ec91a3eb0b47318fe"
+ },
+ "ordos_briefing": {
+  "greeting": "13e6c5999aec633c8095b65b53235cee55770ec9462921381a59f2d614b3630c"
+ },
+ "ordos_briefing_end": {
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "mission_start": {
+  "top_bar": "7c73bc0d6b2174d88fbac4ca40e5ce64e3024712d098f05427b7b0b591ba5442",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "label": "e292ca1264ff7d7f1f15f8d98b101dea3a451c9fa0f54bddc40b557fee604bd6"
+ },
+ "saved": {
+  "top_bar": "7c73bc0d6b2174d88fbac4ca40e5ce64e3024712d098f05427b7b0b591ba5442",
+  "panel_name": "963369e299df2221b979868db111d36e429ce2cf79696d1b2cdc5a0aa0c802ae"
+ },
+ "first_end": {
+  "farewell": "986c7fe9cbccbe44610d3af7bbbf54ce49fd456efa1a830922b48d8bc16a68f9"
+ },
+ "logo_again": {
+  "logo": "828005d169ae8e74394fb7c4c9fdd983656108520527fd5d140ee6aadf44448f"
+ },
+ "loaded": {
+  "top_bar": "7c73bc0d6b2174d88fbac4ca40e5ce64e3024712d098f05427b7b0b591ba5442",
+  "panel": "6c553d8e719a108b49f4fa726fe8a31270359fa098e5d77d7fe688c76b9e46da"
+ },
+ "yard_open": {
+  "title": "6260f1999bb5481a7b1f016ec2fafe9a9f328ac9d193c98711a825a001bf935a",
+  "picture": "3650feb1af444c5b1e99fc4f78386e42d7ac27b1624f5522be1db106294fcd87",
+  "buttons": "14f84d00681d44693948c802ae17454b1074f583bbb1a3675cfcab1bbc523607"
+ },
+ "gray_refused": {
+  "title": "6260f1999bb5481a7b1f016ec2fafe9a9f328ac9d193c98711a825a001bf935a",
+  "picture": "3650feb1af444c5b1e99fc4f78386e42d7ac27b1624f5522be1db106294fcd87",
+  "buttons": "14f84d00681d44693948c802ae17454b1074f583bbb1a3675cfcab1bbc523607"
+ },
+ "list_middle": {
+  "title": "fbab74990027691627f56549a9b58f9e3e47b01305de049affaba84f7621c4dc",
+  "picture": "b5c9d281fed1eb3999599a09e2f97ea5d8d09301ae1fc2885921ac7c53fd5497",
+  "buttons": "14f84d00681d44693948c802ae17454b1074f583bbb1a3675cfcab1bbc523607"
+ },
+ "list_end": {
+  "title": "73e3477fbeb288767b2be582649386466cc12be17323ddf78fdbce1b2913e9c4",
+  "picture": "a75f981c7a18f1f39bd8775428e9f59097eee0ee35bd3eb3af62ac3c15ef0a7d",
+  "buttons": "14f84d00681d44693948c802ae17454b1074f583bbb1a3675cfcab1bbc523607"
+ },
+ "list_back": {
+  "title": "fbab74990027691627f56549a9b58f9e3e47b01305de049affaba84f7621c4dc",
+  "picture": "b5c9d281fed1eb3999599a09e2f97ea5d8d09301ae1fc2885921ac7c53fd5497",
+  "buttons": "14f84d00681d44693948c802ae17454b1074f583bbb1a3675cfcab1bbc523607"
+ },
+ "upgrading": {
+  "panel": "8abb18d3064e039e43286854aa0c7268317209729a96b55b559701c95f93d434"
+ },
+ "light_open": {
+  "title": "8cde3c732967b7f7fe2301ed97d85d4c69b4b8f6ea64734f786fcdd36024dcfb",
+  "picture": "a4d45cd5f02c1699b713d7f74fefbc8d162cb0f9bffce12c9bbcebfa012f7ee1",
+  "buttons": "14f84d00681d44693948c802ae17454b1074f583bbb1a3675cfcab1bbc523607"
+ },
+ "light_second": {
+  "title": "ad93062be80e34e07a2b35b193e4fd653f5fa33595cc60fd4f15363be0a4c44c",
+  "picture": "c8aba3a1a1b824c68044d10dc5cebda515a62f0e626cb496fb8aade9c88795fa",
+  "buttons": "14f84d00681d44693948c802ae17454b1074f583bbb1a3675cfcab1bbc523607"
+ },
+ "light_escape": {
+  "panel": "de84204c62750342d49aaa4f84fe04d4c5cebfbae5045d40b23995406e1b73b3"
+ },
+ "heavy_open": {
+  "title": "3941591b43d083a490f6494470c3ed6b8034a6d639c14eadc3c2197e6ec45dff",
+  "picture": "debc4caf21013abccae71313c4ac9d3dbb28b819bd1b3ba76cc2c543e711f8aa",
+  "buttons": "14f84d00681d44693948c802ae17454b1074f583bbb1a3675cfcab1bbc523607"
+ },
+ "heavy_end": {
+  "title": "8e22340f41ccc93e766bfd6c9b2ed695770149dd882e9b06b6a8837bcf2ca4ef",
+  "picture": "24d64e954c89c2adcb97fcdd92c0d806e583ccb71e8da071bca32f016ea1cb02",
+  "buttons": "14f84d00681d44693948c802ae17454b1074f583bbb1a3675cfcab1bbc523607"
+ },
+ "heavy_ordered": {
+  "panel": "7743eb76bb2db6cd6efbbe929f7c0179e7c664d560a6215b448c2cc2a4b556b5"
+ },
+ "yard_upgraded": {
+  "panel": "2fc8f044d53c6992c647701e4a8b3a975f7a1eff36cbc8986ac5bbd8252b0f89",
+  "text": "fd8024d44f370682ae07c865b5a28c78902ffff225cdb059df89f520fc27957c"
+ },
+ "slab4": {
+  "title": "6260f1999bb5481a7b1f016ec2fafe9a9f328ac9d193c98711a825a001bf935a",
+  "picture": "d7959277cae8318e6db5b163182c7574c1d40303feac0dbee9d7bbb9d426b227",
+  "buttons": "14f84d00681d44693948c802ae17454b1074f583bbb1a3675cfcab1bbc523607"
+ },
+ "slab4_ordered": {
+  "panel": "2fc8f044d53c6992c647701e4a8b3a975f7a1eff36cbc8986ac5bbd8252b0f89"
+ }
+}

@@ -1,0 +1,268 @@
+{
+ "note": "Late game: a saved game is raised to the ninth campaign; upgrade, repair, starport, missile, construction vehicle, carryall, devastator. The program runs twice.",
+ "clock": "1992-12-01 12:00:00",
+ "runs": 2,
+ "files": {
+  "SCENH001.INI": "late.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [40, 190],
+ "checkpoints": [
+  {"use": "westwood_logo"},
+  {"use": "main_menu"},
+  {"use": "house_select"},
+  {
+   "name": "harkonnen_info",
+   "proves": "The right crest is House Harkonnen.",
+   "actions": [["click", 256, 100]],
+   "regions": [
+    {"name": "house_name", "box": [4, 1, 120, 12], "min": 0.98},
+    {"name": "crest", "box": [134, 80, 218, 146], "min": 0.97}
+   ],
+   "settle": 3
+  },
+  {
+   "name": "harkonnen_question",
+   "proves": "The question names House Harkonnen.",
+   "actions": [["repeat", 8, [["click", 61, 150], ["wait", 0.5]]]],
+   "regions": [
+    {"name": "question_line", "box": [0, 2, 260, 22], "min": 0.98},
+    {"name": "yes_no", "box": [166, 166, 276, 194], "min": 0.98}
+   ]
+  },
+  {
+   "name": "harkonnen_briefing",
+   "proves": "The mentat of House Harkonnen greets the player.",
+   "actions": [["click", 184, 179]],
+   "regions": [
+    {"name": "greeting", "box": [4, 1, 300, 22], "min": 0.98}
+   ],
+   "settle": 3
+  },
+  {
+   "name": "harkonnen_briefing_end",
+   "proves": "The end of the briefing.",
+   "actions": [["repeat", 8, [["click", 61, 150], ["wait", 0.5]]]],
+   "regions": [
+    {"name": "proceed_repeat", "box": [208, 170, 316, 198], "min": 0.98}
+   ]
+  },
+  {
+   "name": "mission_start",
+   "proves": "A base with every building of the late game stands on the map.",
+   "actions": [["click", 200, 181]],
+   "regions": [
+    {"name": "top_bar", "box": [0, 0, 284, 17], "min": 0.98},
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "label", "box": [258, 113, 318, 124], "min": 0.95}
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "saved",
+   "proves": "The game is saved under a name.",
+   "actions": [["click", 142, 8], ["wait", 1], ["click", 160, 95], ["wait", 1], ["click", 168, 82], ["wait", 1], ["key", "l"], ["key", "a"], ["key", "t"], ["key", "e"], ["click", 76, 134], ["wait", 3]],
+   "regions": [
+    {"name": "top_bar", "box": [0, 0, 284, 17], "min": 0.98},
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97}
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "first_end",
+   "proves": "The program ends; the batch file waits before it starts it again.",
+   "actions": [["click", 142, 8], ["wait", 1], ["click", 112, 165], ["wait", 1], ["click", 60, 109]],
+   "regions": [
+    {"name": "farewell", "box": [0, 0, 240, 16], "min": 0.99}
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "logo_again",
+   "proves": "In the saved game the campaign level is raised to 8 and the outpost is damaged; the program starts a second time.",
+   "actions": [["patch_saved", "_SAVE000.DAT", "INFO", 254, "0800"], ["patch_saved", "_SAVE000.DAT", "BLDG", 982, "C800"], ["key", "space"]],
+   "regions": [
+    {"name": "logo", "box": [8, 45, 318, 110], "min": 0.95}
+   ],
+   "settle": 1,
+   "timeout": 25,
+   "min_drawn": 0.4
+  },
+  {
+   "name": "loaded",
+   "proves": "The game is loaded; in the ninth campaign the yard can be upgraded.",
+   "actions": [["key", "Escape"], ["wait", 4], ["click", 125, 172], ["wait", 2], ["click", 168, 82]],
+   "regions": [
+    {"name": "top_bar", "box": [0, 0, 284, 17], "min": 0.98},
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "upgrade_button", "box": [258, 76, 318, 86], "min": 0.3, "changed_from": "mission_start"}
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "upgrading",
+   "proves": "The upgrade runs.",
+   "actions": [["click", 288, 81]],
+   "regions": [
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "button", "box": [258, 76, 318, 86], "min": 0.97},
+    {"name": "word", "box": [258, 103, 318, 111], "min": 0.97}
+   ]
+  },
+  {
+   "name": "damaged",
+   "proves": "The outpost is damaged and offers its repair.",
+   "actions": [["click", 72, 104]],
+   "regions": [
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "button", "box": [258, 76, 318, 86], "min": 0.97}
+   ]
+  },
+  {
+   "name": "repairing",
+   "proves": "The repair runs.",
+   "actions": [["click", 288, 81]],
+   "regions": [
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "button", "box": [258, 76, 318, 86], "min": 0.97},
+    {"name": "radar_scan", "box": [256, 86, 320, 98], "min": 0.97}
+   ]
+  },
+  {
+   "name": "starport_window",
+   "proves": "The starport shows what CHOAM can deliver; the third line, the combat tank.",
+   "actions": [["click", 40, 80], ["wait", 1], ["click", 276, 62], ["wait", 3], ["click", 84, 100]],
+   "regions": [
+    {"name": "name", "box": [124, 20, 226, 36], "min": 0.98},
+    {"name": "picture", "box": [130, 50, 310, 158], "min": 0.95},
+    {"name": "buttons", "box": [160, 168, 280, 198], "min": 0.98}
+   ]
+  },
+  {
+   "name": "invoice",
+   "proves": "Two are ordered; the invoice lists them.",
+   "actions": [["click", 24, 88], ["wait", 1], ["click", 24, 88], ["wait", 1], ["click", 172, 8]],
+   "regions": [
+    {"name": "title", "box": [124, 20, 312, 36], "min": 0.98},
+    {"name": "line", "box": [126, 60, 280, 68], "min": 0.98}
+   ]
+  },
+  {
+   "name": "order_sent",
+   "proves": "The order is sent; the panel of the starport counts down to the frigate.",
+   "actions": [["click", 160, 100], ["wait", 1], ["click", 220, 176]],
+   "regions": [
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "arrival", "box": [256, 86, 320, 104], "min": 0.97}
+   ],
+   "settle": 1
+  },
+  {
+   "name": "palace",
+   "proves": "The palace offers the missile.",
+   "actions": [["click", 24, 130]],
+   "regions": [
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97}
+   ]
+  },
+  {
+   "name": "launched",
+   "proves": "A target is asked for; a click on the radar gives the base of the enemy; the palace offers no missile until it has waited.",
+   "actions": [["click", 288, 104], ["wait", 1], ["click", 283, 181]],
+   "regions": [
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "button_gone", "box": [258, 87, 318, 122], "min": 0.3, "changed_from": "palace"}
+   ]
+  },
+  {
+   "name": "deployed",
+   "proves": "The construction vehicle unfolds: another yard is selected in its place.",
+   "actions": [["click", 135, 190], ["wait", 1], ["click", 288, 82]],
+   "regions": [
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "button", "box": [258, 76, 318, 86], "min": 0.97},
+    {"name": "label", "box": [258, 113, 318, 124], "min": 0.95}
+   ],
+   "settle": 4
+  },
+  {
+   "name": "carryall_ordered",
+   "proves": "The hi-tech factory builds a carryall.",
+   "actions": [["click", 152, 72], ["wait", 1], ["click", 276, 62], ["wait", 3], ["click", 220, 176]],
+   "regions": [
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "picture", "box": [260, 90, 290, 112], "min": 0.95}
+   ]
+  },
+  {
+   "name": "delivered",
+   "proves": "The frigate has landed and left: the starport awaits an order again.",
+   "actions": [["click", 40, 80]],
+   "regions": [
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "text", "box": [256, 86, 320, 122], "min": 0.97},
+    {"name": "text_changed", "box": [256, 86, 320, 122], "min": 0.05, "changed_from": "order_sent"}
+   ],
+   "settle": 30,
+   "timeout": 120
+  },
+  {
+   "name": "repaired",
+   "proves": "The outpost is repaired: the button is gone.",
+   "actions": [["click", 72, 104]],
+   "regions": [
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "no_button", "box": [258, 76, 318, 86], "min": 0.97},
+    {"name": "button_gone", "box": [258, 76, 318, 86], "min": 0.3, "changed_from": "repairing"}
+   ],
+   "settle": 3,
+   "timeout": 60
+  },
+  {
+   "name": "devastator",
+   "proves": "The orders of a devastator.",
+   "actions": [["click", 184, 190]],
+   "regions": [
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97}
+   ]
+  },
+  {
+   "name": "destruct",
+   "proves": "Destruct: it blows itself up, the panel is empty.",
+   "actions": [["click", 288, 104]],
+   "regions": [
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "panel_emptied", "box": [256, 40, 320, 126], "min": 0.2, "changed_from": "devastator"}
+   ],
+   "settle": 3,
+   "timeout": 30
+  },
+  {
+   "name": "quit_question",
+   "proves": "Quit asks.",
+   "actions": [["click", 142, 8], ["wait", 1], ["click", 112, 165]],
+   "regions": [
+    {"name": "question", "box": [17, 73, 306, 123], "min": 0.98}
+   ]
+  },
+  {
+   "name": "dos",
+   "proves": "The program ends without an error.",
+   "actions": [["click", 60, 109]],
+   "regions": [
+    {"name": "farewell", "box": [0, 0, 240, 16], "min": 0.99}
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "westwood_logo": {
+  "logo": "b4147512921ff5e8226afbca22f5bcb53bcae78bfcb7c18b37dfc995aa137449"
+ },
+ "main_menu": {
+  "title": "1c73b78ada087399786f71aa5f967b143b7e8b8e9c9686187a0e840b80483293",
+  "lines_2_3": "3e734b2bfbcc936f5c74f653b8f0f105cea3f765bf329ffd4df987034bc11300",
+  "version": "a1462d59a20256dd599d002280e3c353a4e91839e1b1ba9567daf6d09e6e5cbe"
+ },
+ "house_select": {
+  "houses": "3558e6809a47e9425a27b05456f0f6c98ad1b2aec0a744954c680291dbfef997"
+ },
+ "house_info": {
+  "crest": "d68aeb8dc94230ef51a6ea276f9b8822233de3428d686a4dff0f7280edb646db",
+  "no_buttons_yet": "bf60329614ace7cc6acd19b756ed6e989acf3e35913ad362288c121472292d09"
+ },
+ "join_question": {
+  "question": "01e1b7903ee86243f33e2df10227a1dbe40f647b2b40d3e99def8aeda7a03119",
+  "yes_no": "2de0fca5fd35e87b1b276735acbceb67c63b1a562239432ec91a3eb0b47318fe"
+ },
+ "briefing": {
+  "picture": "5115169cb1dff366cf62ea9969f557edabe90323732212a03cc7295933c98893",
+  "no_buttons_yet": "2212375356c5aa91d3607761a3ef2938afebe4538db00829837b78bbe79344ed"
+ },
+ "briefing_end": {
+  "picture": "5115169cb1dff366cf62ea9969f557edabe90323732212a03cc7295933c98893",
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "mission_start": {
+  "top_bar": "c0e85f7014b16c3918ce4abf6ba3f4932e41596f5f28bfdbc934c6ea66e86f5a",
+  "credits": "b604981665e2bc258fe22c91d53fb34a219748a2d72e079802aaeb24b981acbf",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "label": "e292ca1264ff7d7f1f15f8d98b101dea3a451c9fa0f54bddc40b557fee604bd6",
+  "radar": "c13efc02399490d6d3cdeee1c6bea9fa7be9e8ecd1c5e69d71e3845173adf05c"
+ },
+ "help_list": {
+  "topics": "5d0722ce2e89037e6616faabd822b6135f2d6de8353097404325991f7fc2eda9",
+  "exit": "10e2a978b0b21ab77a067a5006444ad9b4fc68555fd68a9d445261fa7c254ab0"
+ },
+ "help_text": {
+  "text": "cd39c2711173e2b44bb6468bf3409ad16090609b5402ae651045052ba9324e42",
+  "exit": "10e2a978b0b21ab77a067a5006444ad9b4fc68555fd68a9d445261fa7c254ab0"
+ },
+ "help_scrolled": {
+  "topics": "fcf3ab93661aedb56972879a6862bec6495da2e318641eda619fbaa2dd157d72"
+ },
+ "help_left": {
+  "top_bar": "c0e85f7014b16c3918ce4abf6ba3f4932e41596f5f28bfdbc934c6ea66e86f5a",
+  "credits": "b604981665e2bc258fe22c91d53fb34a219748a2d72e079802aaeb24b981acbf",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "radar": "c13efc02399490d6d3cdeee1c6bea9fa7be9e8ecd1c5e69d71e3845173adf05c"
+ },
+ "attack_order": {
+  "panel": "4c6e34d28709780784b9480bdce7441a81164a4432ea891b47fa284f4e1ddb07"
+ },
+ "attack": {
+  "panel_name": "713967e9945beb7ddcaabc51f3660a10235d8686268acf147f51be636d7d1563"
+ },
+ "tank_moved": {
+  "panel_name": "3359b845e732c9d7962b2740b859e35623dbaf4023ad36cb6ba8b40d40b80176"
+ },
+ "won": {
+  "message": "1eee7dbee8a4dd6016d2b1075bb37598f5ed9cfa155582da5e50c3c410eeccd9"
+ },
+ "win_message": {
+  "mentat_crest": "d4c8e1d72b06cb432099f5d98e386bea6185b569fc265c9e5917cb26e372c7d4"
+ },
+ "win_message_end": {
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "results": {
+  "score": "533cdc86461ec5725b07fc86a60d4f842b8ab72b83cc3b272bf7ffa64d72be53",
+  "score_number": "2325cd486321e78e6c12608fcb4ad1e986e4c426fb5c897816d7ac80fdebfaf6",
+  "time_number": "3e75774a27f9c625d0a35a3ef5ee550e5c21794c53ba5e77a292ce59022c04f6",
+  "spice": "332837181c2fae2eaaca1e59d5212a17f170a938d00ecc0183797e6012a732b7",
+  "units": "f6bc9c3a38d9f57c1a348d2ff795d1cb6b6a8a8bef2b68794a5c9fa0a12623c4",
+  "spice_numbers": "a269e856bfcad8a54344448af96abd6db71e7d8ebd27ae25cc4629579070df30",
+  "units_numbers": "ae85b382199ca26d44de24360415b50e082bfbd6d9c8898cff82f7e673243174"
+ },
+ "fame_open": {
+  "table_head": "5260b92a423cc1291ddbda9b44a535840cfae4ff4c5e580ab860928dfadfcb85"
+ },
+ "fame_name": {},
+ "fame_table": {
+  "table": "ba085d73942a14449727ec7e987e6eee73e1cb1f2edeac18004cba3b26607a4a",
+  "buttons": "f3dd6264ef3255d064fdfeb76315d0c1da255e8fa544b24022c982084fa06690"
+ },
+ "campaign_map": {
+  "caption": "2362ede7c4a21ce142154bb2f2660fb080006ce354fa084dc1a88703e92f7fc1",
+  "title": "ec4b264fcb1fe2a0cc939a6ace003095cbf80dbf69bc88b15b3365be181f4e95"
+ },
+ "question_asked": {
+  "mentat_talk": "590e4b76e6450ff8ed9f0dd37019695aecd4096727373ad786a86751fbbdd8e8",
+  "crest": "ccfbec3d279d8e70d4b5756dcbcc6b5843711da0c12bc0ee72baaff2d9995396"
+ },
+ "wrong_typed": {
+  "word": "00e4e0e6bbeeeefd549c3c9d5bd3344cf6e702c01f31d846bce326a344b13813"
+ },
+ "asked_again": {
+  "box": "abc53654ef15507b52d728bbedf3ae25a571da2abf08d7f1a9e96f207b4e1e7c"
+ },
+ "right_typed": {},
+ "approved": {
+  "mentat_talk": "27a114d2a7a8124b44d73fbd74128b3cc27bcac5e7ece514159b75d476c94245"
+ },
+ "next_briefing": {
+  "greeting": "34ac8053e54b029a8c43b3f6992d7a36941bcfd981a723a7282433468f43141d"
+ },
+ "next_briefing_end": {
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "second_mission": {
+  "top_bar": "c0e85f7014b16c3918ce4abf6ba3f4932e41596f5f28bfdbc934c6ea66e86f5a",
+  "credits": "8a364a19067adc8ae30aa9a27f100d154b97dbd504fb25021cde51f59d774925",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "label": "e292ca1264ff7d7f1f15f8d98b101dea3a451c9fa0f54bddc40b557fee604bd6",
+  "radar": "b5d62911c41b30770631b2001b50c46b84037fb264bcfbf0a7534eaae58d037b"
+ },
+ "quit_question": {
+  "question": "b4d81f6711d3dd04d110bbb1875c92f060d0a67110915b5edd78a47d01f6d2e0"
+ },
+ "first_end": {
+  "farewell": "986c7fe9cbccbe44610d3af7bbbf54ce49fd456efa1a830922b48d8bc16a68f9"
+ },
+ "logo_again": {
+  "logo": "828005d169ae8e74394fb7c4c9fdd983656108520527fd5d140ee6aadf44448f"
+ },
+ "menu_with_fame": {
+  "title": "1c73b78ada087399786f71aa5f967b143b7e8b8e9c9686187a0e840b80483293",
+  "lines_2_4": "df36cd7457aa6e35fde2795fecbe6e673667fb75b44d5b663743b5400e75260e"
+ },
+ "fame_from_menu": {
+  "table": "ba085d73942a14449727ec7e987e6eee73e1cb1f2edeac18004cba3b26607a4a",
+  "buttons": "f3dd6264ef3255d064fdfeb76315d0c1da255e8fa544b24022c982084fa06690",
+  "heading": "9ab90a9029ac01d4634a7042117ced9e28496fce6e903a0821eb2b4225ac228a"
+ },
+ "fame_clear": {
+  "question": "6145ffa44fb9f77ef279b2b054e2716a5d286e13086c389bdfe962d5c3ee1cd6"
+ },
+ "menu_without_fame": {
+  "title": "76e628b9c54741b534bb3416ec860d6e4aac6e7f5497ff93261640abdd8b5e06",
+  "lines_2_3": "3e734b2bfbcc936f5c74f653b8f0f105cea3f765bf329ffd4df987034bc11300"
+ },
+ "menu_exit": {
+  "farewell": "14f05c54dbbfc58d813eb6ebd5e965f5635edb6b5ef399fe2ec606092ad8d4dc"
+ }
+}

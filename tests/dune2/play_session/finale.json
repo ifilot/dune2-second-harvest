@@ -1,0 +1,178 @@
+{
+ "note": "The end of the game: a saved game raised to the ninth campaign is won; results, Hall of Fame, the finale of House Atreides, credits. The program runs twice.",
+ "clock": "1992-12-01 12:00:00",
+ "runs": 2,
+ "files": {
+  "SCENA001.INI": "finale.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [40, 190],
+ "checkpoints": [
+  {"use": "westwood_logo"},
+  {"use": "main_menu"},
+  {"use": "house_select"},
+  {"use": "house_info"},
+  {"use": "join_question"},
+  {"use": "briefing"},
+  {"use": "briefing_end"},
+  {
+   "name": "mission_start",
+   "proves": "A mission whose quota is reached from the start.",
+   "actions": [["click", 200, 181]],
+   "regions": [
+    {"name": "top_bar", "box": [0, 0, 284, 17], "min": 0.98},
+    {"name": "credits", "box": [288, 4, 318, 16], "min": 0.99},
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "label", "box": [258, 113, 318, 124], "min": 0.95},
+    {"name": "radar", "box": [262, 136, 318, 196], "min": 0.98}
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "saved",
+   "proves": "The game is saved.",
+   "actions": [["click", 142, 8], ["wait", 1], ["click", 160, 95], ["wait", 1], ["click", 168, 82], ["wait", 1], ["key", "e"], ["key", "n"], ["key", "d"], ["click", 76, 134], ["wait", 3]],
+   "regions": [
+    {"name": "top_bar", "box": [0, 0, 284, 17], "min": 0.98},
+    {"name": "credits", "box": [288, 4, 318, 16], "min": 0.99},
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "radar", "box": [262, 136, 318, 196], "min": 0.98}
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "first_end",
+   "proves": "The program ends; the batch file waits before it starts it again.",
+   "actions": [["click", 142, 8], ["wait", 1], ["click", 112, 165], ["wait", 1], ["click", 60, 109]],
+   "regions": [
+    {"name": "farewell", "box": [0, 0, 240, 16], "min": 0.99}
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "logo_again",
+   "proves": "In the saved game the campaign level is raised to 8 and the time to 6900 ticks; the program starts a second time.",
+   "actions": [["patch_saved", "_SAVE000.DAT", "INFO", 254, "0800"], ["patch_saved", "_SAVE000.DAT", "INFO", 264, "F41A0000"], ["key", "space"]],
+   "regions": [
+    {"name": "logo", "box": [8, 45, 318, 110], "min": 0.95}
+   ],
+   "settle": 1,
+   "timeout": 25,
+   "min_drawn": 0.4
+  },
+  {
+   "name": "won",
+   "proves": "The saved game is loaded; when 7200 ticks are over the mission is won.",
+   "actions": [["key", "Escape"], ["wait", 4], ["click", 125, 172], ["wait", 2], ["click", 168, 82]],
+   "regions": [
+    {"name": "message", "box": [10, 78, 238, 122], "min": 0.98},
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "box_opened", "box": [10, 78, 238, 122], "min": 0.8, "changed_from": "mission_start"}
+   ],
+   "settle": 14,
+   "timeout": 60
+  },
+  {
+   "name": "last_praise",
+   "proves": "The mentat praises the player for the last mission.",
+   "actions": [["wait", 1], ["click", 40, 190], ["wait", 2]],
+   "regions": [
+    {"name": "picture_edge", "box": [126, 46, 314, 60], "min": 0.9, "unpinned": true}
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "last_praise_end",
+   "proves": "The text ends with Proceed and Repeat.",
+   "actions": [["repeat", 8, [["click", 61, 150], ["wait", 0.5]]]],
+   "regions": [
+    {"name": "proceed_repeat", "box": [208, 170, 316, 198], "min": 0.98}
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "results",
+   "proves": "Score 373 and the rank of the ninth campaign; nothing harvested, nobody destroyed.",
+   "actions": [["click", 200, 181]],
+   "regions": [
+    {"name": "score", "box": [60, 8, 254, 60], "min": 0.98},
+    {"name": "score_number", "box": [108, 14, 136, 26], "min": 1.0},
+    {"name": "time_number", "box": [228, 14, 250, 26], "min": 1.0},
+    {"name": "spice_numbers", "box": [269, 91, 304, 109], "min": 0.985},
+    {"name": "units_numbers", "box": [269, 127, 304, 145], "min": 0.985}
+   ],
+   "settle": 9,
+   "timeout": 30
+  },
+  {
+   "name": "fame_open",
+   "proves": "A key leads to the Hall of Fame; the score of battle 9 has the first place.",
+   "actions": [["wait", 4], ["click", 40, 190]],
+   "regions": [
+    {"name": "table_head", "box": [8, 80, 312, 92], "min": 0.98},
+    {"name": "battle_and_score", "box": [230, 92, 312, 104], "min": 0.98}
+   ],
+   "settle": 3
+  },
+  {
+   "name": "fame_table",
+   "proves": "A name is typed.",
+   "actions": [["key", "L"], ["key", "e"], ["key", "t"], ["key", "o"], ["key", "Return"]],
+   "regions": [
+    {"name": "table", "box": [8, 80, 312, 140], "min": 0.98},
+    {"name": "buttons", "box": [60, 178, 256, 192], "min": 0.98}
+   ]
+  },
+  {
+   "name": "finale_first",
+   "proves": "No strategic map: the finale of House Atreides begins in the palace of the Emperor; his first words stand under the picture.",
+   "actions": [["click", 245, 189]],
+   "regions": [
+    {"name": "words", "box": [0, 146, 320, 198], "min": 0.98}
+   ],
+   "settle": 6,
+   "timeout": 30
+  },
+  {
+   "name": "finale_words",
+   "proves": "The pictures go on by themselves: the words of the charge.",
+   "actions": [],
+   "regions": [
+    {"name": "words", "box": [0, 146, 320, 198], "min": 0.98},
+    {"name": "other_words", "box": [0, 146, 320, 198], "min": 0.03, "changed_from": "finale_first"}
+   ],
+   "settle": 10,
+   "timeout": 60
+  },
+  {
+   "name": "credits",
+   "proves": "The credits roll after the finale over pictures that come and go: the picture of the soldiers. The moving names are not compared.",
+   "actions": [],
+   "regions": [
+    {"name": "picture_edge", "box": [17, 70, 45, 170], "min": 0.95, "unpinned": true},
+    {"name": "no_finale", "box": [17, 70, 45, 170], "min": 0.8, "changed_from": "finale_words"}
+   ],
+   "settle": 45,
+   "timeout": 150
+  },
+  {
+   "name": "dos",
+   "proves": "A key ends the credits and the program.",
+   "actions": [["key", "space"]],
+   "regions": [
+    {"name": "farewell", "box": [0, 0, 240, 16], "min": 0.99}
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 30
+  }
+ ]
+}

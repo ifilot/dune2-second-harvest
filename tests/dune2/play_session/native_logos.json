@@ -1,0 +1,13 @@
+{
+ "note": "Record the three title pictures and the start of the opening without input.",
+ "clock": "1992-12-01 12:00:00",
+ "park": [319, 199],
+ "checkpoints": [
+  {"use": "westwood_logo"},
+  {"use": "virgin_logo"},
+  {"name":"after_logos", "proves":"The first film caption is displayed.",
+   "actions":[], "settle":3, "timeout":12,
+   "regions":[{"name":"caption","box":[0,0,320,200],"min":0.95,"blinks":true}],
+   "min_drawn":0.001}
+ ]
+}

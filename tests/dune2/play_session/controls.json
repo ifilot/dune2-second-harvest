@@ -1,0 +1,30 @@
+{
+ "note": "Rejection controls of the play sessions: programs with one small fault each, built by tools/dune2_play_all.py --controls from a copy of the sources (old is replaced by new in file; a control with a program in place of these is not built). The session named must fail, and at the checkpoint fails_at.",
+ "controls": [
+  {"name": "save-level", "session": "save_load", "file": "game/savegame.c",
+   "old": "    PUT16(campaign_level);", "new": "    PUT16(campaign_level + 1);",
+   "what": "a saved game holds a wrong campaign level; no screen shows it, only the comparison of the file", "fails_at": "saved"},
+  {"name": "load-units", "session": "save_load", "file": "game/loadgame.c",
+   "old": "        item = unit_get(copy.index);\n        memcpy(item, &copy, sizeof(copy));", "new": "        item = unit_get(copy.index);",
+   "what": "the units of a saved game are read but not stored", "fails_at": "loaded"},
+  {"name": "fame-time", "session": "win", "file": "ui/score.c",
+   "old": "    target = (campaign_level + 1) * 36;", "new": "    target = campaign_level * 36;",
+   "what": "the points for a short mission are counted for the wrong level", "fails_at": "results"},
+  {"name": "lost-level", "session": "lose", "file": "game/level.c",
+   "old": "                brief_lose();", "new": "                campaign_level++;\n                brief_lose();",
+   "what": "a lost mission raises the level: the strategic map comes instead of the briefing", "fails_at": "briefing_again"},
+  {"name": "no-spice-money", "session": "harvest", "file": "game/struscr.c",
+   "old": "            house_get(BUILDING->owner)->credits += credits;", "new": "            house_get(BUILDING->owner)->credits += 0;",
+   "what": "the refinery empties the harvester but pays nothing", "fails_at": "won"},
+  {"name": "second-missile", "session": "late", "file": "game/level.c",
+   "old": "        if (!missile_unit) return 0;\n        palace->countdown = FACTION.palace_delay;", "new": "        if (!missile_unit) return 0;",
+   "what": "a palace that launched has its next missile at once", "fails_at": "launched"},
+  {"name": "no-finale", "session": "finale", "file": "game/level.c",
+   "old": "                if (campaign_level == 9) {", "new": "                if (campaign_level == 10) {",
+   "what": "after the ninth campaign the game goes on instead of ending", "fails_at": "finale_first"},
+  {"name": "any-answer", "session": "win", "program": "supplied",
+   "what": "the supplied DUNE2.EXE, in which one byte was changed (EBh at file offset 4DF5Bh): the wrong answer is approved and no other question comes", "fails_at": "asked_again"},
+  {"name": "any-answer-3", "session": "manual", "program": "supplied",
+   "what": "the same program: the first wrong answer is approved, the program does not end", "fails_at": "asked_twice"}
+ ]
+}

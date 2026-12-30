@@ -1,0 +1,144 @@
+<< char char: 2 s 0f269202
+<< char unsigned char: 2 s c86b0362
+<< char int: 2 s f9af1ae4
+<< char unsigned: 2 s 0246d586
+<< char long: 2 s 4565a36b
+<< char unsigned long: 2 s 1e39bbe7
+<< unsigned char char: 2 s e76488c2
+<< unsigned char unsigned char: 2 s 6bfea162
+<< unsigned char int: 2 s 0cf6c424
+<< unsigned char unsigned: 2 s 707ba486
+<< unsigned char long: 2 s 612d480b
+<< unsigned char unsigned long: 2 s 5a9e7747
+<< int char: 2 s 74aa6eba
+<< int unsigned char: 2 s aa6ef55a
+<< int int: 2 s b352fd94
+<< int unsigned: 2 s 9dae6f4e
+<< int long: 2 s 3311232f
+<< int unsigned long: 2 s a72818b3
+<< unsigned char: 2 u f19dc386
+<< unsigned unsigned char: 2 u 2beea8e6
+<< unsigned int: 2 u 7be9b76c
+<< unsigned unsigned: 2 u 35a7a40a
+<< unsigned long: 2 u 41929f7d
+<< unsigned unsigned long: 2 u 1159eae9
+<< long char: 4 s 0635ece6
+<< long unsigned char: 4 s 6b64be66
+<< long int: 4 s 6eee4a88
+<< long unsigned: 4 s 9755eb0c
+<< long long: 4 s 1576f876
+<< long unsigned long: 4 s d8cadb2e
+<< unsigned long char: 4 u de607d45
+<< unsigned long unsigned char: 4 u f874e285
+<< unsigned long int: 4 u aa7ac76c
+<< unsigned long unsigned: 4 u c0969a0a
+<< unsigned long long: 4 u e90636fd
+<< unsigned long unsigned long: 4 u 707ed569
+>> char char: 2 s 338bae60
+>> char unsigned char: 2 s 97fcf500
+>> char int: 2 s 6fe02fe0
+>> char unsigned: 2 s be063080
+>> char long: 2 s f7beec21
+>> char unsigned long: 2 s f18f60e1
+>> unsigned char char: 2 s 17166680
+>> unsigned char unsigned char: 2 s 5d1bce20
+>> unsigned char int: 2 s e11ce960
+>> unsigned char unsigned: 2 s a23ce0c0
+>> unsigned char long: 2 s de2272c1
+>> unsigned char unsigned long: 2 s 6fa7b241
+>> int char: 2 s 7a61379e
+>> int unsigned char: 2 s e978ff1e
+>> int int: 2 s e43d2d20
+>> int unsigned: 2 s f2420361
+>> int long: 2 s be47ebdc
+>> int unsigned long: 2 s 5b04c55c
+>> unsigned char: 2 u 491f5c01
+>> unsigned unsigned char: 2 u 4c940ca1
+>> unsigned int: 2 u 9e25a780
+>> unsigned unsigned: 2 u 8fcf2101
+>> unsigned long: 2 u 67e553a2
+>> unsigned unsigned long: 2 u 024a5922
+>> long char: 4 s 37857a43
+>> long unsigned char: 4 s 38004703
+>> long int: 4 s fedd8fe0
+>> long unsigned: 4 s 94db6d01
+>> long long: 4 s 60732443
+>> long unsigned long: 4 s 897bd943
+>> unsigned long char: 4 u 3cd40b42
+>> unsigned long unsigned char: 4 u 10808f82
+>> unsigned long int: 4 u 8cf90980
+>> unsigned long unsigned: 4 u be269d41
+>> unsigned long long: 4 u c12b6c82
+>> unsigned long unsigned long: 4 u 919c3082
+< char char: 2 s e1d8bd80
+< char unsigned char: 2 s 17f861a0
+< char int: 2 s 57241e60
+< char unsigned: 2 s 9ce315a1
+< char long: 2 s 89485ea0
+< char unsigned long: 2 s cf3f1640
+< unsigned char char: 2 s 49cc7520
+< unsigned char unsigned char: 2 s e1d8bd80
+< unsigned char int: 2 s 93b5df20
+< unsigned char unsigned: 2 s c4d12220
+< unsigned char long: 2 s d9962b61
+< unsigned char unsigned long: 2 s b1c32a81
+< int char: 2 s ac950321
+< int unsigned char: 2 s 2c8e0721
+< int int: 2 s 5a060c00
+< int unsigned: 2 s d75ec2e1
+< int long: 2 s daaa1901
+< int unsigned long: 2 s 55f81761
+< unsigned char: 2 s a6231120
+< unsigned unsigned char: 2 s 76fb38e0
+< unsigned int: 2 s 824fabe1
+< unsigned unsigned: 2 s 8f944241
+< unsigned long: 2 s 975bddc0
+< unsigned unsigned long: 2 s 927c2b40
+< long char: 2 s 57920220
+< long unsigned char: 2 s d798fe20
+< long int: 2 s f4171780
+< long unsigned: 2 s 0d6afee0
+< long long: 2 s a76dfd00
+< long unsigned long: 2 s 5a915360
+< unsigned long char: 2 s 75e8e540
+< unsigned long unsigned char: 2 s b741c4e0
+< unsigned long int: 2 s 62812001
+< unsigned long unsigned: 2 s 931b5d60
+< unsigned long long: 2 s fd4216a0
+< unsigned long unsigned long: 2 s dcb48b01
+> char char: 2 s e8619580
+> char unsigned char: 2 s 2ae26da0
+> char int: 2 s 5a401a61
+> char unsigned: 2 s 9bf875a0
+> char long: 2 s 59e28aa0
+> char unsigned long: 2 s ce7721c0
+> unsigned char char: 2 s 2e1fc9a0
+> unsigned char unsigned char: 2 s e8619580
+> unsigned char int: 2 s 9dff6b61
+> unsigned char unsigned: 2 s 14d5ada0
+> unsigned char long: 2 s ea50d6a0
+> unsigned char unsigned long: 2 s 1ef92de0
+> int char: 2 s 6a93c620
+> int unsigned char: 2 s 3538b1c0
+> int int: 2 s bf77fc00
+> int unsigned: 2 s 9ded5701
+> int long: 2 s 12c1a0c0
+> int unsigned long: 2 s 9875a781
+> unsigned char: 2 s 6abba9a1
+> unsigned unsigned char: 2 s b6154600
+> unsigned int: 2 s 9f80c741
+> unsigned unsigned: 2 s 68dc7e21
+> unsigned long: 2 s 98aa5360
+> unsigned unsigned long: 2 s 6b730ea0
+> long char: 2 s 6a93c620
+> long unsigned char: 2 s 3306a9a1
+> long int: 2 s 27378341
+> long unsigned: 2 s 442809a0
+> long long: 2 s 5fef6d00
+> long unsigned long: 2 s 27731ca0
+> unsigned long char: 2 s c7defa40
+> unsigned long unsigned char: 2 s 14629641
+> unsigned long int: 2 s 85d6f781
+> unsigned long unsigned: 2 s da152ac0
+> unsigned long long: 2 s 01af2420
+> unsigned long unsigned long: 2 s 6e668b01

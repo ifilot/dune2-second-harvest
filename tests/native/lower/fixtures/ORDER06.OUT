@@ -1,0 +1,40 @@
+(unsigned char)g - setv: X first
+setv + (unsigned char)g: call first
+setv - (unsigned char)g: call first
+(int)c + setv: X first
+(int)c - setv: X first
+setv + (int)c: call first
+setv - (int)c: call first
+(unsigned)uc + setv: X first
+(unsigned)uc - setv: neither
+setv + (unsigned)uc: call first
+setv - (unsigned)uc: call first
+c + 1 + setv: X first
+c + 1 - setv: X first
+setv + c + 1: X first
+setv - c + 1: call first
+uc + 1 + setv: X first
+uc + 1 - setv: X first
+setv + uc + 1: X first
+setv - uc + 1: call first
+c * 2 + setv: X first
+c * 2 - setv: X first
+setv + c * 2: call first
+setv - c * 2: call first
+uc & 3 + setv: same
+uc & 3 - setv: same
+setv + uc & 3: same
+setv - uc & 3: same
+rq->b + setv: X first
+rq->b - setv: X first
+setv + rq->b: call first
+setv - rq->b: call first
+rq->sc + setv: X first
+rq->sc - setv: X first
+setv + rq->sc: call first
+setv - rq->sc: call first
+rq->x + setv: call first
+rq->x - setv: call first
+setv + rq->x: call first
+setv - rq->x: call first
+cb[g] + setv: X first

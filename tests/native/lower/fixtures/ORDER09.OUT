@@ -1,0 +1,40 @@
+(char)lg - setv: X first
+setv + (char)lg: call first
+setv - (char)lg: call first
+g + g2 + setv: call first
+g + g2 - setv: call first
+setv + g + g2: call first
+setv - g + g2: call first
+(g + 1) * 2 + setv: call first
+(g + 1) * 2 - setv: call first
+setv + (g + 1) * 2: call first
+setv - (g + 1) * 2: call first
+ga[g + 1] + setv: call first
+ga[g + 1] - setv: call first
+setv + ga[g + 1]: call first
+setv - ga[g + 1]: call first
+ga[g] + 1 + setv: call first
+ga[g] + 1 - setv: call first
+setv + ga[g] + 1: call first
+setv - ga[g] + 1: call first
+rs[g].x + setv: call first
+rs[g].x - setv: call first
+setv + rs[g].x: call first
+setv - rs[g].x: call first
+rs[g].b + setv: X first
+rs[g].b - setv: X first
+setv + rs[g].b: call first
+setv - rs[g].b: call first
+rs[c].sc + setv: X first
+rs[c].sc - setv: X first
+setv + rs[c].sc: call first
+setv - rs[c].sc: call first
+c + uc + setv: X first
+c + uc - setv: X first
+setv + c + uc: X first
+setv - c + uc: X first
+(c & uc) + setv: X first
+(c & uc) - setv: X first
+setv + (c & uc): call first
+setv - (c & uc): call first
+~uc + setv: X first

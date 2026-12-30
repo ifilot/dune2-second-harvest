@@ -1,0 +1,25 @@
+setlv < (lg | 4): same
+(lg + la[1]) + setlv: call first
+setlv + (lg + la[1]): call first
+(lg + la[1]) - setlv: call first
+setlv - (lg + la[1]): call first
+(lg + la[1]) < setlv: same
+setlv < (lg + la[1]): same
+(-g + n(1)) + (n(2) + n(3)): 5 tr 123
+(n(2) + n(3)) + (-g + n(1)): 5 tr 231
+(n(1) + -g) * (n(2) + n(3)): 0 tr 231
+(~g + n(1)) + (n(2) + n(3)): 4 tr 123
+(n(2) + n(3)) + (~g + n(1)): 4 tr 231
+(n(1) + ~g) * (n(2) + n(3)): -5 tr 231
+(!g + n(1)) + (n(2) + n(3)): 6 tr 123
+(n(2) + n(3)) + (!g + n(1)): 6 tr 231
+(n(1) + !g) * (n(2) + n(3)): 5 tr 231
+(-c + n(1)) + (n(2) + n(3)): 5 tr 123
+(n(2) + n(3)) + (-c + n(1)): 5 tr 231
+(n(1) + -c) * (n(2) + n(3)): 0 tr 231
+((g + 1) + n(1)) + (n(2) + n(3)): 8 tr 123
+(n(2) + n(3)) + ((g + 1) + n(1)): 8 tr 231
+(n(1) + (g + 1)) * (n(2) + n(3)): 15 tr 231
+((g * g2) + n(1)) + (n(2) + n(3)): 9 tr 123
+(n(2) + n(3)) + ((g * g2) + n(1)): 9 tr 231
+(n(1) + (g * g2)) * (n(2) + n(3)): 20 tr 231

@@ -1,0 +1,40 @@
+setlv - lg << 1: call first
+lg << 1 < setlv: X first
+setlv < lg << 1: call first
+lg << 1 / setlv: call first
+setlv / lg << 1: X first
+lg << 1 & setlv: same
+setlv & lg << 1: same
+lg << 1 * setlv: X first
+setlv * lg << 1: call first
+lg >> 1 + setlv: X first
+setlv + lg >> 1: call first
+lg >> 1 - setlv: X first
+setlv - lg >> 1: call first
+lg >> 1 < setlv: same
+setlv < lg >> 1: same
+lg >> 1 / setlv: same
+lg >> 1 & setlv: same
+setlv & lg >> 1: same
+lg >> 1 * setlv: X first
+setlv * lg >> 1: call first
+-lg + setlv: call first
+setlv + -lg: call first
+-lg - setlv: call first
+setlv - -lg: call first
+-lg < setlv: same
+setlv < -lg: same
+-lg / setlv: call first
+setlv / -lg: X first
+-lg & setlv: call first
+setlv & -lg: call first
+-lg * setlv: call first
+setlv * -lg: call first
+lg / 3 + setlv: X first
+setlv + lg / 3: call first
+lg / 3 - setlv: X first
+setlv - lg / 3: call first
+lg / 3 < setlv: same
+setlv < lg / 3: same
+lg / 3 / setlv: same
+lg / 3 & setlv: X first

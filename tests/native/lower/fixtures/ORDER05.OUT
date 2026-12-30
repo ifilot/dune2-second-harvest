@@ -1,0 +1,40 @@
+ga[1] == seta(1, 5): 1 tr 0 g 1 i 1 c 1 uc 1 lg 1 li 1 ga 10 5 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+ga[1] < seta(1, 50): 0 tr 0 g 1 i 1 c 1 uc 1 lg 1 li 1 ga 10 50 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+gp[0] != movep(): 1 tr 0 g 1 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+rq->x == setg(1): 1 tr 0 g 1 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+*gp == seta(0, 3): 1 tr 0 g 1 i 1 c 1 uc 1 lg 1 li 1 ga 3 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+g == setg(5): 1 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+setg(5) == g: 1 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+(g & 1) + setg(4): 4 tr 0 g 4 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+(char)g + setg(5): 6 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+-g + setg(5): 0 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+~g & setg(5): 0 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+!g + setg(0): 1 tr 0 g 0 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+(g ? 1 : 2) + setg(0): 2 tr 0 g 0 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+(unsigned)g + setg(5): 10 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+(long)g + setg(5): 6 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+g2 + (g + setg(5)): 13 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+(g + setg(5)) + g2: 13 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+g + (g2 + setg(5)): 13 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+g * (g + setg(5)): 50 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+(g + setg(5)) * g: 50 tr 0 g 5 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+ga[g + setg(2)]: 50 tr 0 g 2 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+ga[setg(2) + g]: 50 tr 0 g 2 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+ga[g] + ga[setg(2)]: 60 tr 0 g 2 i 1 c 1 uc 1 lg 1 li 1 ga 10 20 30 40 50 60 70 80 la 100 200 300 600 700 cb 9 11 17 rs 1 2 3 1 3 20
+g + setv: call first
+g - setv: call first
+setv + g: call first
+setv - g: call first
+c + setv: X first
+c - setv: X first
+setv + c: call first
+setv - c: call first
+uc + setv: X first
+uc - setv: X first
+setv + uc: call first
+setv - uc: call first
+(char)g + setv: X first
+(char)g - setv: X first
+setv + (char)g: call first
+setv - (char)g: call first
+(unsigned char)g + setv: X first

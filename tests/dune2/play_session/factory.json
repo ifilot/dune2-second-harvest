@@ -1,0 +1,1088 @@
+{
+ "note": "Every button of the window of the factories, House Ordos in the ninth campaign: the construction yard's long list, a gray item and its reasons, the upgrade, orders and leaving. The program runs twice.",
+ "clock": "1992-12-01 12:00:00",
+ "runs": 2,
+ "files": {
+  "SCENO001.INI": "factory.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [
+  40,
+  190
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "name": "ordos_info",
+   "proves": "The middle crest is House Ordos.",
+   "actions": [
+    [
+     "click",
+     158,
+     85
+    ]
+   ],
+   "regions": [
+    {
+     "name": "house_name",
+     "box": [
+      4,
+      1,
+      120,
+      12
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "crest",
+     "box": [
+      134,
+      80,
+      218,
+      146
+     ],
+     "min": 0.97
+    }
+   ],
+   "settle": 3
+  },
+  {
+   "name": "ordos_question",
+   "proves": "The question names House Ordos.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       61,
+       150
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "question_line",
+     "box": [
+      0,
+      2,
+      260,
+      22
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "yes_no",
+     "box": [
+      166,
+      166,
+      276,
+      194
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "ordos_briefing",
+   "proves": "The mentat of House Ordos greets the player.",
+   "actions": [
+    [
+     "click",
+     184,
+     179
+    ]
+   ],
+   "regions": [
+    {
+     "name": "greeting",
+     "box": [
+      4,
+      1,
+      300,
+      22
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3
+  },
+  {
+   "name": "ordos_briefing_end",
+   "proves": "The end of the briefing.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       61,
+       150
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "proceed_repeat",
+     "box": [
+      208,
+      170,
+      316,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "mission_start",
+   "proves": "A base with the factories stands on the map.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "label",
+     "box": [
+      258,
+      113,
+      318,
+      124
+     ],
+     "min": 0.95
+    }
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "saved",
+   "proves": "The game is saved under a name.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     160,
+     95
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     168,
+     82
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "key",
+     "l"
+    ],
+    [
+     "key",
+     "a"
+    ],
+    [
+     "key",
+     "t"
+    ],
+    [
+     "key",
+     "e"
+    ],
+    [
+     "click",
+     76,
+     134
+    ],
+    [
+     "wait",
+     3
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "panel_name",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.97
+    }
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "first_end",
+   "proves": "The program ends; the batch file waits before it starts it again.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     112,
+     165
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     60,
+     109
+    ]
+   ],
+   "regions": [
+    {
+     "name": "farewell",
+     "box": [
+      0,
+      0,
+      240,
+      16
+     ],
+     "min": 0.99
+    }
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "logo_again",
+   "proves": "In the saved game the campaign level is raised to 8 and the light factory is damaged; the program starts a second time.",
+   "actions": [
+    [
+     "patch_saved",
+     "_SAVE000.DAT",
+     "INFO",
+     254,
+     "0800"
+    ],
+    [
+     "patch_saved",
+     "_SAVE000.DAT",
+     "BLDG",
+     630,
+     "C800"
+    ],
+    [
+     "key",
+     "space"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "logo",
+     "box": [
+      8,
+      45,
+      318,
+      110
+     ],
+     "min": 0.95
+    }
+   ],
+   "settle": 1,
+   "timeout": 25,
+   "min_drawn": 0.4
+  },
+  {
+   "name": "loaded",
+   "proves": "The game is loaded; in the ninth campaign the yard can be upgraded.",
+   "actions": [
+    [
+     "key",
+     "Escape"
+    ],
+    [
+     "wait",
+     4
+    ],
+    [
+     "click",
+     125,
+     172
+    ],
+    [
+     "wait",
+     2
+    ],
+    [
+     "click",
+     168,
+     82
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "upgrade_button",
+     "box": [
+      258,
+      76,
+      318,
+      86
+     ],
+     "min": 0.3,
+     "changed_from": "mission_start"
+    }
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "yard_open",
+   "proves": "The construction yard's window with the button for its upgrade; the first of the list, the four slabs, is gray: an upgrade is needed, and its price.",
+   "actions": [
+    [
+     "click",
+     276,
+     62
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "gray_refused",
+   "proves": "Build this on a gray item does nothing.",
+   "actions": [
+    [
+     "click",
+     220,
+     176
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "list_middle",
+   "proves": "The arrow down, eight times.",
+   "actions": [
+    [
+     "click",
+     300,
+     120
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       84,
+       192
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "list_end",
+   "proves": "To the end of the list and once more.",
+   "actions": [
+    [
+     "repeat",
+     12,
+     [
+      [
+       "key",
+       "Down"
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "list_back",
+   "proves": "The arrow up, seven times.",
+   "actions": [
+    [
+     "repeat",
+     7,
+     [
+      [
+       "click",
+       84,
+       176
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "upgrading",
+   "proves": "The button for the upgrade leaves the window; the upgrade runs.",
+   "actions": [
+    [
+     "click",
+     156,
+     8
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "light_open",
+   "proves": "The window of the damaged light factory: no upgrade, and the first of two kinds of unit is gray: repair the factory first.",
+   "actions": [
+    [
+     "click",
+     72,
+     72
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     276,
+     62
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "light_second",
+   "proves": "The key 2 selects the other one.",
+   "actions": [
+    [
+     "key",
+     "2"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "light_escape",
+   "proves": "Escape leaves the window.",
+   "actions": [
+    [
+     "key",
+     "Escape"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3,
+   "timeout": 20
+  },
+  {
+   "name": "heavy_open",
+   "proves": "The window of the heavy factory.",
+   "actions": [
+    [
+     "click",
+     112,
+     64
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     276,
+     62
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "heavy_end",
+   "proves": "The last of its list.",
+   "actions": [
+    [
+     "repeat",
+     5,
+     [
+      [
+       "click",
+       84,
+       192
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "heavy_ordered",
+   "proves": "Build this: the work begins.",
+   "actions": [
+    [
+     "repeat",
+     6,
+     [
+      [
+       "key",
+       "Up"
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ],
+    [
+     "key",
+     "b"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "yard_upgraded",
+   "proves": "The construction yard after its upgrade.",
+   "actions": [
+    [
+     "click",
+     112,
+     168
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "text",
+     "box": [
+      256,
+      86,
+      320,
+      122
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 60,
+   "timeout": 200
+  },
+  {
+   "name": "slab4",
+   "proves": "The four slabs can be built now.",
+   "actions": [
+    [
+     "click",
+     276,
+     62
+    ],
+    [
+     "wait",
+     2
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "slab4_ordered",
+   "proves": "They are ordered.",
+   "actions": [
+    [
+     "click",
+     220,
+     176
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  }
+ ]
+}

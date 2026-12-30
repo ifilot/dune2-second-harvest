@@ -1,0 +1,46 @@
+{
+ "note": "Observe Atreides trike movement under UNIT.EMC through the actual mission-one opening.",
+ "clock": "1992-12-01 12:00:00",
+ "park": [
+  40,
+  190
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "use": "house_info"
+  },
+  {
+   "use": "join_question"
+  },
+  {
+   "use": "briefing"
+  },
+  {
+   "use": "briefing_end"
+  },
+  {
+   "use": "mission_start"
+  },
+  {
+   "use": "build_started"
+  },
+  {
+   "use": "unit_selected"
+  },
+  {
+   "use": "move_order"
+  },
+  {
+   "use": "unit_moved"
+  }
+ ]
+}

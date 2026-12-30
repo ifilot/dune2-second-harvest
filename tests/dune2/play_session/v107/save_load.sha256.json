@@ -1,0 +1,137 @@
+{
+ "westwood_logo": {
+  "logo": "b4147512921ff5e8226afbca22f5bcb53bcae78bfcb7c18b37dfc995aa137449"
+ },
+ "main_menu": {
+  "title": "1c73b78ada087399786f71aa5f967b143b7e8b8e9c9686187a0e840b80483293",
+  "lines_2_3": "3e734b2bfbcc936f5c74f653b8f0f105cea3f765bf329ffd4df987034bc11300",
+  "version": "a1462d59a20256dd599d002280e3c353a4e91839e1b1ba9567daf6d09e6e5cbe"
+ },
+ "house_select": {
+  "houses": "3558e6809a47e9425a27b05456f0f6c98ad1b2aec0a744954c680291dbfef997"
+ },
+ "house_info": {
+  "crest": "d68aeb8dc94230ef51a6ea276f9b8822233de3428d686a4dff0f7280edb646db",
+  "no_buttons_yet": "bf60329614ace7cc6acd19b756ed6e989acf3e35913ad362288c121472292d09"
+ },
+ "join_question": {
+  "question": "01e1b7903ee86243f33e2df10227a1dbe40f647b2b40d3e99def8aeda7a03119",
+  "yes_no": "2de0fca5fd35e87b1b276735acbceb67c63b1a562239432ec91a3eb0b47318fe"
+ },
+ "briefing": {
+  "picture": "5115169cb1dff366cf62ea9969f557edabe90323732212a03cc7295933c98893",
+  "no_buttons_yet": "2212375356c5aa91d3607761a3ef2938afebe4538db00829837b78bbe79344ed"
+ },
+ "briefing_end": {
+  "picture": "5115169cb1dff366cf62ea9969f557edabe90323732212a03cc7295933c98893",
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "mission_start": {
+  "top_bar": "c0e85f7014b16c3918ce4abf6ba3f4932e41596f5f28bfdbc934c6ea66e86f5a",
+  "credits": "222224e1083123cb6a47db72c4a9ee0b064ebc10cb7aa2d44fd8bf0a3994f0e1",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "label": "e292ca1264ff7d7f1f15f8d98b101dea3a451c9fa0f54bddc40b557fee604bd6",
+  "radar": "b5509f757ba2821e27ec64cd394b2fe509fee9dc287079c6bd78493bf20b2b6f"
+ },
+ "controls": {
+  "menu": "8be41df121c551a247a13738f79c818c3a033dcb35500993de99ba29e184d5c7"
+ },
+ "controls_changed": {
+  "menu": "a2d115b3444e205704fa03832589eacb8bee8c97dae40d3eb76124a6e8513238"
+ },
+ "slab_started": {
+  "status_line": "abdda535e9c095120d6f26da6708d98aa2628926886880264ae4f52d0e4fd38e",
+  "panel_top": "963369e299df2221b979868db111d36e429ce2cf79696d1b2cdc5a0aa0c802ae"
+ },
+ "trike_moved": {
+  "credits": "7497772a865db7b3ad5307429c1427d7af3e94d5b949ad6a8e01cf099db11176",
+  "panel_name": "2d4bd0ae73cde8b3e2da585cdd926d0ceb4c11e700a93b069e91c0004a65f2c5",
+  "old_tile_empty": "423d7b20a01fd3c76c2ac0eb3e76c98f84a8719ce476bf8f6524b22051323ace"
+ },
+ "name_typed": {
+  "name": "67c289c3376fbc28de6d7e63fb34b14c668c5c85e281537e48840742d6e7586a"
+ },
+ "saved": {
+  "top_bar": "c0e85f7014b16c3918ce4abf6ba3f4932e41596f5f28bfdbc934c6ea66e86f5a",
+  "credits": "7497772a865db7b3ad5307429c1427d7af3e94d5b949ad6a8e01cf099db11176"
+ },
+ "slab_placed": {
+  "slab_tile": "17bfa55707f17c6e26baa8b34ec841e29b5e95031601946812c9ce1a38448528",
+  "credits": "e7b4e1d904e9e5e00c717abcddb6c6c4f1172bda95bd9375a96ba5739d38c345"
+ },
+ "second_slot": {
+  "files": "2de54040afe3cf81e3c7d5502508be923a35395c25f62723afa707948435dbad"
+ },
+ "quit_question": {
+  "question": "b4d81f6711d3dd04d110bbb1875c92f060d0a67110915b5edd78a47d01f6d2e0"
+ },
+ "first_end": {
+  "farewell": "986c7fe9cbccbe44610d3af7bbbf54ce49fd456efa1a830922b48d8bc16a68f9"
+ },
+ "logo_again": {
+  "logo": "828005d169ae8e74394fb7c4c9fdd983656108520527fd5d140ee6aadf44448f"
+ },
+ "menu_with_load": {
+  "title": "1c73b78ada087399786f71aa5f967b143b7e8b8e9c9686187a0e840b80483293",
+  "lines_2_4": "e27867d36046ba41dd3de2f411739f6d33e006572a31114d31b8bd2001ad7014"
+ },
+ "load_list": {
+  "files": "d7aa1cad7a9c1e865d24c3324476258ce7dfecdf114a1100e2663835f1c83b90"
+ },
+ "load_cancelled": {
+  "title": "76e628b9c54741b534bb3416ec860d6e4aac6e7f5497ff93261640abdd8b5e06"
+ },
+ "loaded": {
+  "top_bar": "c0e85f7014b16c3918ce4abf6ba3f4932e41596f5f28bfdbc934c6ea66e86f5a",
+  "credits": "a4c4cb52092cef535876d5a64d23db6a83f1e183597db45747828551cd5264b9",
+  "panel": "a88797cfa72bbc483109c7b54523f850a58e3cc335f82b487abeaf355e1d6e53",
+  "slab_tile_empty": "d68eab5ba1ff265828e7f809e22fb8b695e78c0478cf5182ac9d9472a82ac947",
+  "old_tile_empty": "423d7b20a01fd3c76c2ac0eb3e76c98f84a8719ce476bf8f6524b22051323ace",
+  "radar": "b5509f757ba2821e27ec64cd394b2fe509fee9dc287079c6bd78493bf20b2b6f"
+ },
+ "placed_from_save": {
+  "slab_tile": "17bfa55707f17c6e26baa8b34ec841e29b5e95031601946812c9ce1a38448528",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8"
+ },
+ "loaded_in_game": {
+  "slab_tile_empty": "d68eab5ba1ff265828e7f809e22fb8b695e78c0478cf5182ac9d9472a82ac947",
+  "credits": "7497772a865db7b3ad5307429c1427d7af3e94d5b949ad6a8e01cf099db11176"
+ },
+ "restart_question": {
+  "question": "d5c5f0f707be9f34e444dfe0a5342a90f45707955c06fdff59f2e8d6d0d4148d"
+ },
+ "restarted": {
+  "credits": "de5b831014c7381fbdaec92c272548d74736a7f55877672b060cfe23e42d23c3",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8"
+ },
+ "other_house_question": {
+  "question": "f27b9c4638adda6d96479eefce14cfe74a2159d34dc142a70e0d8fb7446c11b5"
+ },
+ "crests_again": {
+  "houses": "3558e6809a47e9425a27b05456f0f6c98ad1b2aec0a744954c680291dbfef997"
+ },
+ "harkonnen_question": {
+  "question_line": "209d7ef2f6857afb9fa2f899a7dca8a939e8bcb0384dd29014b6f4869c4d8ed6",
+  "yes_no": "2de0fca5fd35e87b1b276735acbceb67c63b1a562239432ec91a3eb0b47318fe"
+ },
+ "answered_no": {
+  "houses": "3558e6809a47e9425a27b05456f0f6c98ad1b2aec0a744954c680291dbfef997"
+ },
+ "harkonnen_briefing": {
+  "picture": "5870677a72e83dc9b89f1bccacf52dcbbf857cedd832ad1683cf30e5af79a243",
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "harkonnen_mission": {
+  "top_bar": "f3013e1baec6dd2d18fbf4544ee94faf5f34e01985759c86f3e106d2e05f6bad",
+  "credits": "8269412bf21a72474bd12e44958e37bf3cf092eb5f4641c9850d099e38f0227c",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "label": "e292ca1264ff7d7f1f15f8d98b101dea3a451c9fa0f54bddc40b557fee604bd6",
+  "radar": "de388ac7ee75be89519199ac2773ef46413a5dca70cc0a35cd9c5fb96bf4552e"
+ },
+ "quit_again": {
+  "question": "b4d81f6711d3dd04d110bbb1875c92f060d0a67110915b5edd78a47d01f6d2e0"
+ },
+ "exit_to_dos": {
+  "farewell": "986c7fe9cbccbe44610d3af7bbbf54ce49fd456efa1a830922b48d8bc16a68f9"
+ }
+}

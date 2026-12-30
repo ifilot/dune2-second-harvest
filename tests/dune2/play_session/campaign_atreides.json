@@ -1,0 +1,1987 @@
+{
+ "note": "House Atreides later in the campaign: a saved game is won at level 3 and at level 7; the scenes at the Emperor's palace, the strategic map of the stages 4 and 8, then lost at level 5 with every region of the stage attacked before. The program runs 4 times.",
+ "clock": "1992-12-01 12:00:00",
+ "runs": 4,
+ "files": {
+  "SCENA001.INI": "campaign_atreides.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [
+  40,
+  190
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "use": "house_info"
+  },
+  {
+   "use": "join_question"
+  },
+  {
+   "use": "briefing"
+  },
+  {
+   "use": "briefing_end"
+  },
+  {
+   "name": "mission_start",
+   "proves": "A mission whose quota is reached from the start.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "label",
+     "box": [
+      258,
+      113,
+      318,
+      124
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "radar",
+     "box": [
+      262,
+      136,
+      318,
+      196
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "saved",
+   "proves": "The game is saved.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     160,
+     95
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     168,
+     82
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "key",
+     "e"
+    ],
+    [
+     "key",
+     "n"
+    ],
+    [
+     "key",
+     "d"
+    ],
+    [
+     "click",
+     76,
+     134
+    ],
+    [
+     "wait",
+     3
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "radar",
+     "box": [
+      262,
+      136,
+      318,
+      196
+     ],
+     "min": 0.98
+    }
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "first_end",
+   "proves": "The program ends; the batch file waits before it starts it again.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     112,
+     165
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     60,
+     109
+    ]
+   ],
+   "regions": [
+    {
+     "name": "farewell",
+     "box": [
+      0,
+      0,
+      240,
+      16
+     ],
+     "min": 0.99
+    }
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "logo_4",
+   "proves": "In the saved game the campaign level is 3; the program starts again.",
+   "actions": [
+    [
+     "patch_saved",
+     "_SAVE000.DAT",
+     "INFO",
+     254,
+     "0300"
+    ],
+    [
+     "patch_saved",
+     "_SAVE000.DAT",
+     "INFO",
+     264,
+     "F41A0000"
+    ],
+    [
+     "key",
+     "space"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "logo",
+     "box": [
+      8,
+      45,
+      318,
+      110
+     ],
+     "min": 0.95
+    }
+   ],
+   "settle": 1,
+   "timeout": 25,
+   "min_drawn": 0.4
+  },
+  {
+   "name": "won_4",
+   "proves": "The saved game is loaded; when 7200 ticks are over the mission is won.",
+   "actions": [
+    [
+     "key",
+     "Escape"
+    ],
+    [
+     "wait",
+     4
+    ],
+    [
+     "click",
+     125,
+     172
+    ],
+    [
+     "wait",
+     2
+    ],
+    [
+     "click",
+     168,
+     82
+    ]
+   ],
+   "regions": [
+    {
+     "name": "message",
+     "box": [
+      10,
+      78,
+      238,
+      122
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "box_opened",
+     "box": [
+      10,
+      78,
+      238,
+      122
+     ],
+     "min": 0.8,
+     "changed_from": "mission_start"
+    }
+   ],
+   "settle": 14,
+   "timeout": 60
+  },
+  {
+   "name": "mentat_4",
+   "proves": "The mentat speaks about the mission.",
+   "actions": [
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     40,
+     190
+    ],
+    [
+     "wait",
+     2
+    ]
+   ],
+   "regions": [
+    {
+     "name": "picture_edge",
+     "box": [
+      126,
+      46,
+      314,
+      60
+     ],
+     "min": 0.9,
+     "unpinned": true
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "mentat_end_4",
+   "proves": "The text ends with Proceed and Repeat.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       61,
+       150
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "proceed_repeat",
+     "box": [
+      208,
+      170,
+      316,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "results_4",
+   "proves": "The results after campaign level 3.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "score",
+     "box": [
+      60,
+      8,
+      254,
+      60
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "score_number",
+     "box": [
+      108,
+      14,
+      136,
+      26
+     ],
+     "min": 1.0
+    },
+    {
+     "name": "time_number",
+     "box": [
+      228,
+      14,
+      250,
+      26
+     ],
+     "min": 1.0
+    },
+    {
+     "name": "spice_numbers",
+     "box": [
+      269,
+      91,
+      304,
+      109
+     ],
+     "min": 0.985
+    },
+    {
+     "name": "units_numbers",
+     "box": [
+      269,
+      127,
+      304,
+      145
+     ],
+     "min": 0.985
+    }
+   ],
+   "settle": 9,
+   "timeout": 30
+  },
+  {
+   "name": "fame_4",
+   "proves": "The Hall of Fame waits for a name.",
+   "actions": [
+    [
+     "wait",
+     4
+    ],
+    [
+     "click",
+     40,
+     190
+    ]
+   ],
+   "regions": [
+    {
+     "name": "table_head",
+     "box": [
+      8,
+      80,
+      312,
+      92
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "battle_and_score",
+     "box": [
+      230,
+      92,
+      312,
+      104
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3
+  },
+  {
+   "name": "fame_table_4",
+   "proves": "A name is typed.",
+   "actions": [
+    [
+     "key",
+     "L"
+    ],
+    [
+     "key",
+     "e"
+    ],
+    [
+     "key",
+     "t"
+    ],
+    [
+     "key",
+     "o"
+    ],
+    [
+     "key",
+     "Return"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "table",
+     "box": [
+      8,
+      80,
+      312,
+      140
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      60,
+      178,
+      256,
+      192
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "meanwhile_4",
+   "proves": "Meanwhile at the Emperor's palace: the first words of the scene.",
+   "actions": [
+    [
+     "click",
+     245,
+     189
+    ]
+   ],
+   "regions": [
+    {
+     "name": "palace",
+     "box": [
+      0,
+      20,
+      320,
+      146
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "words",
+     "box": [
+      0,
+      146,
+      320,
+      198
+     ],
+     "min": 0.97
+    }
+   ],
+   "settle": 3,
+   "timeout": 30
+  },
+  {
+   "name": "meanwhile_words_4",
+   "proves": "The scene goes on by itself: other words.",
+   "actions": [],
+   "regions": [
+    {
+     "name": "words",
+     "box": [
+      0,
+      146,
+      320,
+      198
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "other",
+     "box": [
+      0,
+      146,
+      320,
+      198
+     ],
+     "min": 0.03,
+     "changed_from": "meanwhile_4"
+    }
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "map_4",
+   "proves": "The strategic map of stage 4: the conquests of the stages before, then those of this one, and the regions that are offered.",
+   "actions": [],
+   "regions": [
+    {
+     "name": "map",
+     "box": [
+      8,
+      24,
+      312,
+      142
+     ],
+     "min": 0.96,
+     "unpinned": true
+    },
+    {
+     "name": "caption",
+     "box": [
+      62,
+      164,
+      250,
+      178
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "title",
+     "box": [
+      60,
+      0,
+      260,
+      16
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 50,
+   "timeout": 120,
+   "park": [
+    300,
+    140
+   ]
+  },
+  {
+   "name": "no_arrow_4",
+   "proves": "A click on a region that is not offered does nothing.",
+   "actions": [
+    [
+     "pointer_range",
+     311,
+     143
+    ],
+    [
+     "click",
+     181,
+     38
+    ],
+    [
+     "wait",
+     1
+    ]
+   ],
+   "regions": [
+    {
+     "name": "map",
+     "box": [
+      8,
+      24,
+      312,
+      142
+     ],
+     "min": 0.96,
+     "unpinned": true
+    },
+    {
+     "name": "caption",
+     "box": [
+      62,
+      164,
+      250,
+      178
+     ],
+     "min": 0.98
+    }
+   ],
+   "park": [
+    300,
+    140
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "chosen_4",
+   "proves": "A click on a region that is offered is taken; the briefing of its mission.",
+   "actions": [
+    [
+     "click",
+     220,
+     85
+    ],
+    [
+     "pointer_range",
+     319,
+     199
+    ],
+    [
+     "wait",
+     5
+    ]
+   ],
+   "regions": [
+    {
+     "name": "greeting",
+     "box": [
+      4,
+      1,
+      300,
+      22
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 1,
+   "timeout": 30
+  },
+  {
+   "name": "briefing_end_4",
+   "proves": "Its end.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       61,
+       150
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "proceed_repeat",
+     "box": [
+      208,
+      170,
+      316,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "mission_4",
+   "proves": "The scenario of the chosen region is loaded.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "radar",
+     "box": [
+      262,
+      136,
+      318,
+      196
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "end_4",
+   "proves": "The program ends.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     112,
+     165
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     60,
+     109
+    ]
+   ],
+   "regions": [
+    {
+     "name": "farewell",
+     "box": [
+      0,
+      0,
+      240,
+      16
+     ],
+     "min": 0.99
+    }
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "logo_8",
+   "proves": "In the saved game the campaign level is 7; the program starts again.",
+   "actions": [
+    [
+     "patch_saved",
+     "_SAVE000.DAT",
+     "INFO",
+     254,
+     "0700"
+    ],
+    [
+     "patch_saved",
+     "_SAVE000.DAT",
+     "INFO",
+     264,
+     "F41A0000"
+    ],
+    [
+     "key",
+     "space"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "logo",
+     "box": [
+      8,
+      45,
+      318,
+      110
+     ],
+     "min": 0.95
+    }
+   ],
+   "settle": 1,
+   "timeout": 25,
+   "min_drawn": 0.4
+  },
+  {
+   "name": "won_8",
+   "proves": "The saved game is loaded; when 7200 ticks are over the mission is won.",
+   "actions": [
+    [
+     "key",
+     "Escape"
+    ],
+    [
+     "wait",
+     4
+    ],
+    [
+     "click",
+     125,
+     167
+    ],
+    [
+     "wait",
+     2
+    ],
+    [
+     "click",
+     168,
+     82
+    ]
+   ],
+   "regions": [
+    {
+     "name": "message",
+     "box": [
+      10,
+      78,
+      238,
+      122
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "box_opened",
+     "box": [
+      10,
+      78,
+      238,
+      122
+     ],
+     "min": 0.8,
+     "changed_from": "mission_start"
+    }
+   ],
+   "settle": 14,
+   "timeout": 60
+  },
+  {
+   "name": "mentat_8",
+   "proves": "The mentat speaks about the mission.",
+   "actions": [
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     40,
+     190
+    ],
+    [
+     "wait",
+     2
+    ]
+   ],
+   "regions": [
+    {
+     "name": "picture_edge",
+     "box": [
+      126,
+      46,
+      314,
+      60
+     ],
+     "min": 0.9,
+     "unpinned": true
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "mentat_end_8",
+   "proves": "The text ends with Proceed and Repeat.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       61,
+       150
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "proceed_repeat",
+     "box": [
+      208,
+      170,
+      316,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "results_8",
+   "proves": "The results after campaign level 7.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "score",
+     "box": [
+      60,
+      8,
+      254,
+      60
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "score_number",
+     "box": [
+      108,
+      14,
+      136,
+      26
+     ],
+     "min": 1.0
+    },
+    {
+     "name": "time_number",
+     "box": [
+      228,
+      14,
+      250,
+      26
+     ],
+     "min": 1.0
+    },
+    {
+     "name": "spice_numbers",
+     "box": [
+      269,
+      91,
+      304,
+      109
+     ],
+     "min": 0.985
+    },
+    {
+     "name": "units_numbers",
+     "box": [
+      269,
+      127,
+      304,
+      145
+     ],
+     "min": 0.985
+    }
+   ],
+   "settle": 9,
+   "timeout": 30
+  },
+  {
+   "name": "fame_8",
+   "proves": "The Hall of Fame waits for a name.",
+   "actions": [
+    [
+     "wait",
+     4
+    ],
+    [
+     "click",
+     40,
+     190
+    ]
+   ],
+   "regions": [
+    {
+     "name": "table_head",
+     "box": [
+      8,
+      80,
+      312,
+      92
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "battle_and_score",
+     "box": [
+      230,
+      92,
+      312,
+      104
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3
+  },
+  {
+   "name": "fame_table_8",
+   "proves": "A name is typed.",
+   "actions": [
+    [
+     "key",
+     "L"
+    ],
+    [
+     "key",
+     "e"
+    ],
+    [
+     "key",
+     "t"
+    ],
+    [
+     "key",
+     "o"
+    ],
+    [
+     "key",
+     "Return"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "table",
+     "box": [
+      8,
+      80,
+      312,
+      140
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      60,
+      178,
+      256,
+      192
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "meanwhile_8",
+   "proves": "Meanwhile at the Emperor's palace: the first words of the scene.",
+   "actions": [
+    [
+     "click",
+     245,
+     189
+    ]
+   ],
+   "regions": [
+    {
+     "name": "palace",
+     "box": [
+      0,
+      20,
+      320,
+      146
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "words",
+     "box": [
+      0,
+      146,
+      320,
+      198
+     ],
+     "min": 0.97
+    }
+   ],
+   "settle": 3,
+   "timeout": 30
+  },
+  {
+   "name": "meanwhile_words_8",
+   "proves": "The scene goes on by itself: other words.",
+   "actions": [],
+   "regions": [
+    {
+     "name": "words",
+     "box": [
+      0,
+      146,
+      320,
+      198
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "other",
+     "box": [
+      0,
+      146,
+      320,
+      198
+     ],
+     "min": 0.03,
+     "changed_from": "meanwhile_8"
+    }
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "map_8",
+   "proves": "The strategic map of stage 8: the conquests of the stages before, then those of this one, and the regions that are offered.",
+   "actions": [],
+   "regions": [
+    {
+     "name": "map",
+     "box": [
+      8,
+      24,
+      312,
+      142
+     ],
+     "min": 0.96,
+     "unpinned": true
+    },
+    {
+     "name": "caption",
+     "box": [
+      62,
+      164,
+      250,
+      178
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "title",
+     "box": [
+      60,
+      0,
+      260,
+      16
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 50,
+   "timeout": 120,
+   "park": [
+    300,
+    140
+   ]
+  },
+  {
+   "name": "no_arrow_8",
+   "proves": "A click on a region that is not offered does nothing.",
+   "actions": [
+    [
+     "pointer_range",
+     311,
+     143
+    ],
+    [
+     "click",
+     181,
+     38
+    ],
+    [
+     "wait",
+     1
+    ]
+   ],
+   "regions": [
+    {
+     "name": "map",
+     "box": [
+      8,
+      24,
+      312,
+      142
+     ],
+     "min": 0.96,
+     "unpinned": true
+    },
+    {
+     "name": "caption",
+     "box": [
+      62,
+      164,
+      250,
+      178
+     ],
+     "min": 0.98
+    }
+   ],
+   "park": [
+    300,
+    140
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "chosen_8",
+   "proves": "A click on a region that is offered is taken; the briefing of its mission.",
+   "actions": [
+    [
+     "click",
+     303,
+     32
+    ],
+    [
+     "pointer_range",
+     319,
+     199
+    ],
+    [
+     "wait",
+     5
+    ]
+   ],
+   "regions": [
+    {
+     "name": "greeting",
+     "box": [
+      4,
+      1,
+      300,
+      22
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 1,
+   "timeout": 30
+  },
+  {
+   "name": "briefing_end_8",
+   "proves": "Its end.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       61,
+       150
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "proceed_repeat",
+     "box": [
+      208,
+      170,
+      316,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "mission_8",
+   "proves": "The scenario of the chosen region is loaded.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "radar",
+     "box": [
+      262,
+      136,
+      318,
+      196
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "end_8",
+   "proves": "The program ends.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     112,
+     165
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     60,
+     109
+    ]
+   ],
+   "regions": [
+    {
+     "name": "farewell",
+     "box": [
+      0,
+      0,
+      240,
+      16
+     ],
+     "min": 0.99
+    }
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "logo_5",
+   "proves": "In the saved game the campaign level is 5; the program starts again.",
+   "actions": [
+    [
+     "patch_saved",
+     "_SAVE000.DAT",
+     "INFO",
+     254,
+     "0500"
+    ],
+    [
+     "patch_saved",
+     "_SAVE000.DAT",
+     "INFO",
+     264,
+     "F41A0000"
+    ],
+    [
+     "patch_saved",
+     "_SAVE000.DAT",
+     "INFO",
+     6,
+     "0100"
+    ],
+    [
+     "patch_saved",
+     "_SAVE000.DAT",
+     "INFO",
+     248,
+     "000C0400"
+    ],
+    [
+     "key",
+     "space"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "logo",
+     "box": [
+      8,
+      45,
+      318,
+      110
+     ],
+     "min": 0.95
+    }
+   ],
+   "settle": 1,
+   "timeout": 25,
+   "min_drawn": 0.4
+  },
+  {
+   "name": "lost_5",
+   "proves": "The saved game is loaded; when 7200 ticks are over the mission is lost.",
+   "actions": [
+    [
+     "key",
+     "Escape"
+    ],
+    [
+     "wait",
+     4
+    ],
+    [
+     "click",
+     125,
+     167
+    ],
+    [
+     "wait",
+     2
+    ],
+    [
+     "click",
+     168,
+     82
+    ]
+   ],
+   "regions": [
+    {
+     "name": "message",
+     "box": [
+      10,
+      78,
+      238,
+      122
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "box_opened",
+     "box": [
+      10,
+      78,
+      238,
+      122
+     ],
+     "min": 0.8,
+     "changed_from": "mission_start"
+    }
+   ],
+   "settle": 14,
+   "timeout": 60
+  },
+  {
+   "name": "mentat_5",
+   "proves": "The mentat speaks about the mission.",
+   "actions": [
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     40,
+     190
+    ],
+    [
+     "wait",
+     2
+    ]
+   ],
+   "regions": [
+    {
+     "name": "picture_edge",
+     "box": [
+      126,
+      46,
+      314,
+      60
+     ],
+     "min": 0.9,
+     "unpinned": true
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "mentat_end_5",
+   "proves": "The text ends with Proceed and Repeat.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       61,
+       150
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "proceed_repeat",
+     "box": [
+      208,
+      170,
+      316,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "map_5",
+   "proves": "The strategic map of stage 5: the conquests of the stages before, those of this one all at once, and the regions that are offered.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "map",
+     "box": [
+      8,
+      24,
+      312,
+      142
+     ],
+     "min": 0.96,
+     "unpinned": true
+    },
+    {
+     "name": "caption",
+     "box": [
+      62,
+      164,
+      250,
+      178
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "title",
+     "box": [
+      60,
+      0,
+      260,
+      16
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 14,
+   "timeout": 120,
+   "park": [
+    300,
+    140
+   ]
+  },
+  {
+   "name": "no_arrow_5",
+   "proves": "A click on a region that is not offered does nothing.",
+   "actions": [
+    [
+     "pointer_range",
+     311,
+     143
+    ],
+    [
+     "click",
+     181,
+     38
+    ],
+    [
+     "wait",
+     1
+    ]
+   ],
+   "regions": [
+    {
+     "name": "map",
+     "box": [
+      8,
+      24,
+      312,
+      142
+     ],
+     "min": 0.96,
+     "unpinned": true
+    },
+    {
+     "name": "caption",
+     "box": [
+      62,
+      164,
+      250,
+      178
+     ],
+     "min": 0.98
+    }
+   ],
+   "park": [
+    300,
+    140
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "chosen_5",
+   "proves": "A click on a region that is offered is taken; the briefing of its mission.",
+   "actions": [
+    [
+     "click",
+     216,
+     56
+    ],
+    [
+     "pointer_range",
+     319,
+     199
+    ],
+    [
+     "wait",
+     5
+    ]
+   ],
+   "regions": [
+    {
+     "name": "greeting",
+     "box": [
+      4,
+      1,
+      300,
+      22
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 1,
+   "timeout": 30
+  },
+  {
+   "name": "briefing_end_5",
+   "proves": "Its end.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       61,
+       150
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "proceed_repeat",
+     "box": [
+      208,
+      170,
+      316,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "mission_5",
+   "proves": "The scenario of the chosen region is loaded.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "radar",
+     "box": [
+      262,
+      136,
+      318,
+      196
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "end_5",
+   "proves": "The program ends.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     112,
+     165
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     60,
+     109
+    ]
+   ],
+   "regions": [
+    {
+     "name": "farewell",
+     "box": [
+      0,
+      0,
+      240,
+      16
+     ],
+     "min": 0.99
+    }
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  }
+ ]
+}

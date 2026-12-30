@@ -1,0 +1,124 @@
+p - q                              4 s fffffff9
+q - p                              4 s 00000007
+p < q                              00000001
+p == q                             00000000
+p != q                             00000001
+q > p                              00000001
+p + 7 == q                         00000001
+q - 7 == p                         00000001
+&items[5] - &items[0]              4 s 00000005
+&items[0] - &items[5]              4 s fffffffb
+(char *)&items[5] - (char *)&items[0] 4 s 00000023
+sizeof(numbers)                    2 u 00000014
+sizeof(numbers) / sizeof(numbers[0]) 2 u 0000000a
+sizeof(items)                      2 u 0000002a
+sizeof(*item)                      2 u 00000007
+sizeof(item->value)                2 u 00000004
+sizeof(text)                       2 u 0000000f
+sizeof(words) / sizeof(words[0]) + 0L 4 s 00000004
+sizeof(square)                     2 u 0000000c
+sizeof(square[0])                  2 u 00000004
+sizeof("abc")                      2 u 00000004
+sizeof("a" "bc\0")                 2 u 00000005
+sizeof(*p)                         2 u 00000002
+sizeof(numbers[0] + 1L)            2 u 00000004
+sizeof(char)                       2 u 00000001
+sizeof(c + c)                      2 u 00000002
+sizeof(uc + 1)                     2 u 00000002
+sizeof(u * 1L)                     2 u 00000004
+sizeof((char)i)                    2 u 00000001
+numbers[c]                         0000001e
+numbers[uc]                        00000028
+numbers[i]                         00000032
+numbers[u]                         0000003c
+numbers[l]                         00000046
+numbers[ul]                        00000050
+*(numbers + c)                     0000001e
+*(c + numbers)                     0000001e
+c[numbers]                         0000001e
+*(q - uc)                          00000032
+*(q - l)                           00000014
+q[-2]                              00000046
+q[-c]                              0000003c
+q[c]                               00000050
+q[i]                               00000046
+q[l]                               0000003c
+*(q + c)                           00000050
+*(q + i)                           00000046
+*(q + l)                           0000003c
+*p++                               00000000
+*p                                 0000000a
+*++p                               00000014
+*p--                               00000014
+*--p                               00000000
+*p                                 0000001e
+*p                                 0000000a
+*p                                 0000001e
+*p                                 00000032
+*p                                 0000001e
+(*p)++                             0000001e
+*p                                 0000001f
+++*p                               00000020
+--(*p)                             0000001f
+numbers[i++]                       0000000a
+numbers[i]                         00000014
+i                                  00000002
+numbers[++i]                       0000001f
+numbers[i--]                       0000001f
+numbers[--i]                       0000000a
+item->tag                          00000043
+item->value                        00030d40
+(item + 1)->value                  000493e0
+item[2].more                       fffffffc
+(*item).more                       fffffffe
+item->tag                          00000044
+item - items                       00000003
+(--item)->tag                      00000043
+item++->more                       fffffffe
+item->more                         fffffffd
+sizeof(struct Item) * 3            00000015
+(char *)(item + 1) - (char *)item  00000007
+length(text)                       00000003
+length(text + 4)                   0000000a
+sizeof(text)                       0000000f
+61 62 63 00 64 65 66 03 78 ff 5c 22 0d 0a 00 
+s[9]                               ffffffff
+(unsigned char)s[9]                000000ff
+s[9] == '\377'                     00000001
+s[9] == 255                        00000000
+bytes[9] == 255                    00000001
+bytes[9] == '\377'                 00000000
+text[8] == 'x'                     00000001
+'x'                                00000078
+"abc"[1]                           00000062
+*"\200"                            ffffff80
+length(words[2])                   00000009
+length(words[3])                   00000000
+words[2][5]                        00000066
+square[1][2]                       00000065
+square[2][3]                       00000069
+square[0][3]                       00000000
+*(*(square + 1) + 1)               00000064
+far_longs[1]                       00011170
+*(far_longs + 3)                   12345678
+*(int *)&far_longs[1]              00001170
+((int *)far_longs)[3]              00000001
+((char *)far_longs)[8]             ffffffff
+*(unsigned *)&far_longs[2]         0000ffff
+((unsigned char *)far_longs)[12]   00000078
+*(long *)((char *)far_longs + 4)   00011170
+operations[0](21)                  0000002a
+operations[1](21)                  ffffffeb
+(*operations[1])(-5)               00000005
+apply(twice, 7)                    0000000e
+apply(operations[1], 7)            fffffff9
+operations[0] == twice             00000001
+operations[0] == negate            00000000
+apply(i ? negate : twice, 3)       fffffffd
+p == 0                             00000001
+!p                                 00000001
+p != NULL                          00000000
+p == 0                             00000000
+!p                                 00000000
+p && *p                            00000000
+p ? 1 : 2                          00000001

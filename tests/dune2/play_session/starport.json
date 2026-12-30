@@ -1,0 +1,1466 @@
+{
+ "note": "Every button and key of the starport's window: the list to both ends, plus and minus, a gray kind, out of stock, too little money, the invoice, leaving with and without an order; the frigate, and the window again.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {
+  "SCENA001.INI": "starport.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [
+  40,
+  190
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "use": "house_info"
+  },
+  {
+   "use": "join_question"
+  },
+  {
+   "use": "briefing"
+  },
+  {
+   "use": "briefing_end"
+  },
+  {
+   "name": "mission_start",
+   "proves": "A base with a starport stands on the map.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "label",
+     "box": [
+      258,
+      113,
+      318,
+      124
+     ],
+     "min": 0.95
+    }
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "open",
+   "proves": "The starport's window with the first of ten kinds of unit.",
+   "actions": [
+    [
+     "click",
+     40,
+     80
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     276,
+     62
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "bounce_top",
+   "proves": "The arrow up at the beginning of the list moves it a little and back.",
+   "actions": [
+    [
+     "click",
+     84,
+     176
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "invoice_empty",
+   "proves": "Send order with nothing ordered shows the invoice: no units on order.",
+   "actions": [
+    [
+     "click",
+     220,
+     176
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "scrolled",
+   "proves": "The arrow down: three times the frame moves, three times the list.",
+   "actions": [
+    [
+     "click",
+     300,
+     120
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "repeat",
+     6,
+     [
+      [
+       "click",
+       84,
+       192
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "bounce_end",
+   "proves": "The arrow down to the end of the list and once more.",
+   "actions": [
+    [
+     "repeat",
+     5,
+     [
+      [
+       "click",
+       84,
+       192
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "key_up",
+   "proves": "The key up, five times: the frame moves to the top, then the list goes back.",
+   "actions": [
+    [
+     "repeat",
+     5,
+     [
+      [
+       "key",
+       "Up"
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "gray",
+   "proves": "The key 2 selects the carryall: gray, because the player has as many as there can be.",
+   "actions": [
+    [
+     "key",
+     "2"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "gray_plus",
+   "proves": "Plus and minus on a gray kind change nothing.",
+   "actions": [
+    [
+     "click",
+     24,
+     88
+    ],
+    [
+     "wait",
+     0.7
+    ],
+    [
+     "click",
+     24,
+     112
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "key_digit",
+   "proves": "The key 3 selects the third line.",
+   "actions": [
+    [
+     "key",
+     "3"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "plus",
+   "proves": "Plus eight times: as many as there are and the money allows.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       24,
+       88
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "minus",
+   "proves": "Minus gives one back and takes the words away.",
+   "actions": [
+    [
+     "click",
+     24,
+     112
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "minus_none",
+   "proves": "Minus until none is left, and more often.",
+   "actions": [
+    [
+     "repeat",
+     9,
+     [
+      [
+       "click",
+       24,
+       112
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "orders",
+   "proves": "A mixed order with the keys + and -, a line selected with each click.",
+   "actions": [
+    [
+     "click",
+     88,
+     36
+    ],
+    [
+     "wait",
+     0.7
+    ],
+    [
+     "key",
+     "equal"
+    ],
+    [
+     "wait",
+     0.7
+    ],
+    [
+     "click",
+     88,
+     68
+    ],
+    [
+     "wait",
+     0.7
+    ],
+    [
+     "key",
+     "equal"
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "key",
+     "equal"
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "key",
+     "minus"
+    ],
+    [
+     "wait",
+     0.7
+    ],
+    [
+     "click",
+     88,
+     132
+    ],
+    [
+     "wait",
+     0.7
+    ],
+    [
+     "key",
+     "equal"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "too_dear",
+   "proves": "The money does not last: plus changes nothing.",
+   "actions": [
+    [
+     "repeat",
+     9,
+     [
+      [
+       "key",
+       "Up"
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ],
+    [
+     "repeat",
+     3,
+     [
+      [
+       "repeat",
+       2,
+       [
+        [
+         "click",
+         24,
+         88
+        ],
+        [
+         "wait",
+         0.5
+        ]
+       ]
+      ],
+      [
+       "key",
+       "Down"
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "invoice",
+   "proves": "The invoice with several lines and their sum.",
+   "actions": [
+    [
+     "click",
+     172,
+     8
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "cancelled",
+   "proves": "Escape leaves the window: the money for the order comes back.",
+   "actions": [
+    [
+     "click",
+     300,
+     120
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "key",
+     "Escape"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3,
+   "timeout": 20
+  },
+  {
+   "name": "open_again",
+   "proves": "The window again: nothing is ordered.",
+   "actions": [
+    [
+     "click",
+     40,
+     80
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     276,
+     62
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "order_last",
+   "proves": "All of the last kind are ordered, out of stock, and a construction vehicle.",
+   "actions": [
+    [
+     "click",
+     88,
+     132
+    ],
+    [
+     "wait",
+     0.7
+    ],
+    [
+     "repeat",
+     1,
+     [
+      [
+       "click",
+       24,
+       88
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ],
+    [
+     "repeat",
+     9,
+     [
+      [
+       "key",
+       "Down"
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ],
+    [
+     "repeat",
+     11,
+     [
+      [
+       "click",
+       24,
+       88
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "order_sent",
+   "proves": "The order is sent; the panel counts down to the frigate.",
+   "actions": [
+    [
+     "click",
+     220,
+     176
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "arrival",
+     "box": [
+      256,
+      86,
+      320,
+      104
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 1,
+   "timeout": 20
+  },
+  {
+   "name": "delivered",
+   "proves": "The frigate has landed and left.",
+   "actions": [],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "text",
+     "box": [
+      256,
+      86,
+      320,
+      122
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "text_changed",
+     "box": [
+      256,
+      86,
+      320,
+      122
+     ],
+     "min": 0.05,
+     "changed_from": "order_sent"
+    }
+   ],
+   "settle": 30,
+   "timeout": 120
+  },
+  {
+   "name": "after_delivery",
+   "proves": "The kind that was ordered to the last one: 1.0.7 has it sold out, in 1.0.0 the stock has grown.",
+   "actions": [
+    [
+     "click",
+     40,
+     80
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     276,
+     62
+    ],
+    [
+     "wait",
+     2
+    ],
+    [
+     "repeat",
+     12,
+     [
+      [
+       "key",
+       "Down"
+      ],
+      [
+       "wait",
+       0.7
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "after_delivery_plus",
+   "proves": "Plus there.",
+   "actions": [
+    [
+     "click",
+     24,
+     88
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      128,
+      21,
+      311,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "quantity",
+     "box": [
+      256,
+      24,
+      261,
+      31
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "picture",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      160,
+      168,
+      280,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "may_match_previous": true
+  },
+  {
+   "name": "resumed",
+   "proves": "Resume game leaves the window.",
+   "actions": [
+    [
+     "click",
+     220,
+     192
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3,
+   "timeout": 20
+  }
+ ]
+}

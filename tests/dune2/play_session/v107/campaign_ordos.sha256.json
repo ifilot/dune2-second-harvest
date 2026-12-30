@@ -1,0 +1,153 @@
+{
+ "westwood_logo": {
+  "logo": "b4147512921ff5e8226afbca22f5bcb53bcae78bfcb7c18b37dfc995aa137449"
+ },
+ "main_menu": {
+  "title": "1c73b78ada087399786f71aa5f967b143b7e8b8e9c9686187a0e840b80483293",
+  "lines_2_3": "3e734b2bfbcc936f5c74f653b8f0f105cea3f765bf329ffd4df987034bc11300",
+  "version": "a1462d59a20256dd599d002280e3c353a4e91839e1b1ba9567daf6d09e6e5cbe"
+ },
+ "house_select": {
+  "houses": "3558e6809a47e9425a27b05456f0f6c98ad1b2aec0a744954c680291dbfef997"
+ },
+ "ordos_info": {
+  "house_name": "35bd5a22c7c50e1e7d758e83f4a3cfaaa87ee691f4796556a077cd9404870869",
+  "crest": "f1fd0e554f812dfe16f88cb675ad164d99eee18ee76fd20e09896efa57ecb996"
+ },
+ "ordos_question": {
+  "question_line": "aa6721d30beb8fc9628fdb1e0c37c907488f445897260ea217bfc917e0b5c715",
+  "yes_no": "2de0fca5fd35e87b1b276735acbceb67c63b1a562239432ec91a3eb0b47318fe"
+ },
+ "ordos_briefing": {
+  "greeting": "13e6c5999aec633c8095b65b53235cee55770ec9462921381a59f2d614b3630c"
+ },
+ "ordos_briefing_end": {
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "mission_start": {
+  "top_bar": "a333480cdb3b8bf961e5a10bf76d0527e055ab70cd1c108b966b5c4f95f6341c",
+  "credits": "3eede3de5901d47dc3520099d9c3a32e10897b74b9c78292a65821db734ca2bf",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "label": "e292ca1264ff7d7f1f15f8d98b101dea3a451c9fa0f54bddc40b557fee604bd6",
+  "radar": "a52ac4abbb078635fbdad90b5ccaba2a7e35901fc009e416b1a074e14a0a4941"
+ },
+ "saved": {
+  "top_bar": "a333480cdb3b8bf961e5a10bf76d0527e055ab70cd1c108b966b5c4f95f6341c",
+  "credits": "3eede3de5901d47dc3520099d9c3a32e10897b74b9c78292a65821db734ca2bf",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "radar": "a52ac4abbb078635fbdad90b5ccaba2a7e35901fc009e416b1a074e14a0a4941"
+ },
+ "first_end": {
+  "farewell": "986c7fe9cbccbe44610d3af7bbbf54ce49fd456efa1a830922b48d8bc16a68f9"
+ },
+ "logo_4": {
+  "logo": "828005d169ae8e74394fb7c4c9fdd983656108520527fd5d140ee6aadf44448f"
+ },
+ "won_4": {
+  "message": "8f0d99d371cf1bea1c653befe853eaf4f717ac4859b8cb2b854f60302bb47006",
+  "panel": "6c553d8e719a108b49f4fa726fe8a31270359fa098e5d77d7fe688c76b9e46da"
+ },
+ "mentat_4": {},
+ "mentat_end_4": {
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "results_4": {
+  "score": "db419d05ddcc170ddf4d2da7c366ff12662a93211b459f7a3481dfff13030443",
+  "score_number": "d02589a2939b51eb4bacf1ce9b5359ec202626041488a6c742324e05236d9c9c",
+  "time_number": "3e75774a27f9c625d0a35a3ef5ee550e5c21794c53ba5e77a292ce59022c04f6",
+  "spice_numbers": "a269e856bfcad8a54344448af96abd6db71e7d8ebd27ae25cc4629579070df30",
+  "units_numbers": "a269e856bfcad8a54344448af96abd6db71e7d8ebd27ae25cc4629579070df30"
+ },
+ "fame_4": {
+  "table_head": "79cd88abea4fc23144057b09dad55fab8648e37390f7ac4f273e402c71733a4c",
+  "battle_and_score": "ada0004c21c927f6c16f8ede5a1e4cb5558acfc4b66d85b45e0d8f74778f2c23"
+ },
+ "fame_table_4": {
+  "table": "85aadf3b23dbe3be89b9fab58cf7bfd6684c697cf49fc906dcb40190a22307e1",
+  "buttons": "f3dd6264ef3255d064fdfeb76315d0c1da255e8fa544b24022c982084fa06690"
+ },
+ "meanwhile_4": {
+  "palace": "91bff13ebd434df879e8f3ca9cc8bb8f8160f4c38ead5e27f8fea65cd1fdb915",
+  "words": "15448d30011d4ea526018105a50b10d5caca42ea1a57cc26956cb7d76359d7f6"
+ },
+ "meanwhile_words_4": {
+  "words": "c789e04f5ffad26a9331efc68d737428eab137a9054193136de0f2826c92ad09"
+ },
+ "map_4": {
+  "caption": "2362ede7c4a21ce142154bb2f2660fb080006ce354fa084dc1a88703e92f7fc1",
+  "title": "2200dd5d8fa5a9e57f9c80d66d18ece5caffb2288333af56a338b5658bed5a43"
+ },
+ "no_arrow_4": {
+  "caption": "2362ede7c4a21ce142154bb2f2660fb080006ce354fa084dc1a88703e92f7fc1"
+ },
+ "chosen_4": {
+  "greeting": "ab094e8d50925e9065be70d51c1158028d099dc5cc75b41124fa892bb43b948d"
+ },
+ "briefing_end_4": {
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "mission_4": {
+  "top_bar": "fe24c8f4177c9f68301b9a391c52facfbe9b9e7de087b709d6e7e225d924c215",
+  "credits": "de5b831014c7381fbdaec92c272548d74736a7f55877672b060cfe23e42d23c3",
+  "panel": "6c553d8e719a108b49f4fa726fe8a31270359fa098e5d77d7fe688c76b9e46da",
+  "radar": "fdd4737f9bda1eb6e19a149eaa8e6e797467db151ea276249bb1f506d9d3e6ed"
+ },
+ "end_4": {
+  "farewell": "986c7fe9cbccbe44610d3af7bbbf54ce49fd456efa1a830922b48d8bc16a68f9"
+ },
+ "logo_8": {
+  "logo": "828005d169ae8e74394fb7c4c9fdd983656108520527fd5d140ee6aadf44448f"
+ },
+ "won_8": {
+  "message": "8f0d99d371cf1bea1c653befe853eaf4f717ac4859b8cb2b854f60302bb47006",
+  "panel": "6c553d8e719a108b49f4fa726fe8a31270359fa098e5d77d7fe688c76b9e46da"
+ },
+ "mentat_8": {},
+ "mentat_end_8": {
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "results_8": {
+  "score": "9e8db54093540d810fadba83921da71d62b6875ac49a1364f532120e5b913669",
+  "score_number": "d408f2d0efa399b8a123083779d0482b4a7a7825908f9bc2c86510559bd20441",
+  "time_number": "3e75774a27f9c625d0a35a3ef5ee550e5c21794c53ba5e77a292ce59022c04f6",
+  "spice_numbers": "a269e856bfcad8a54344448af96abd6db71e7d8ebd27ae25cc4629579070df30",
+  "units_numbers": "a269e856bfcad8a54344448af96abd6db71e7d8ebd27ae25cc4629579070df30"
+ },
+ "fame_8": {
+  "table_head": "cbd4f43773362bb77a87f3a26233c6e7e71a1339806af6e6a2e15da65faa7e48",
+  "battle_and_score": "38f7fea065d5eb2eb3488d89a4c333ae3bdab77016f31350bd16564895796a81"
+ },
+ "fame_table_8": {
+  "table": "bb91f80a07b1c7b2676a206d3da62223458558e5e265e545d9278e2f8b61b67d",
+  "buttons": "f3dd6264ef3255d064fdfeb76315d0c1da255e8fa544b24022c982084fa06690"
+ },
+ "meanwhile_8": {
+  "palace": "7679dfb93e8b9854ee5814fd7ee5fc813f93b1971a349bfe806b00657dced57e",
+  "words": "7e44407ca9b3f234c7d6dbd8bc03928af5ba6ea1fb023e2605a00784352e3f92"
+ },
+ "meanwhile_words_8": {
+  "words": "e94eb217c25764c7d8bc014181ff3ddc96dd590b3e5aac19ee3b5f31d542fa68"
+ },
+ "map_8": {
+  "caption": "2362ede7c4a21ce142154bb2f2660fb080006ce354fa084dc1a88703e92f7fc1",
+  "title": "2200dd5d8fa5a9e57f9c80d66d18ece5caffb2288333af56a338b5658bed5a43"
+ },
+ "no_arrow_8": {
+  "caption": "2362ede7c4a21ce142154bb2f2660fb080006ce354fa084dc1a88703e92f7fc1"
+ },
+ "chosen_8": {
+  "greeting": "46eb17a44350da621defea71f59b3631c4e1c2a5b96b211bbf3435bde1db377f"
+ },
+ "briefing_end_8": {
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "mission_8": {
+  "top_bar": "fe24c8f4177c9f68301b9a391c52facfbe9b9e7de087b709d6e7e225d924c215",
+  "credits": "de5b831014c7381fbdaec92c272548d74736a7f55877672b060cfe23e42d23c3",
+  "panel": "6c553d8e719a108b49f4fa726fe8a31270359fa098e5d77d7fe688c76b9e46da",
+  "radar": "da98e4f4c41a6284bd68e19fd20d4d50f21f81b9901d15ca45afc795975c4983"
+ },
+ "end_8": {
+  "farewell": "986c7fe9cbccbe44610d3af7bbbf54ce49fd456efa1a830922b48d8bc16a68f9"
+ }
+}

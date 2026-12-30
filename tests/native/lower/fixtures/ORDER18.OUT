@@ -1,0 +1,40 @@
+setlv + rq->l: call first
+rq->l - setlv: call first
+setlv - rq->l: call first
+rq->l < setlv: same
+setlv < rq->l: same
+rq->l / setlv: same
+setlv / rq->l: X first
+rq->l & setlv: same
+setlv & rq->l: same
+rq->l * setlv: call first
+setlv * rq->l: call first
+la[c] + setlv: X first
+setlv + la[c]: call first
+la[c] - setlv: X first
+setlv - la[c]: call first
+la[c] < setlv: same
+setlv < la[c]: same
+la[c] / setlv: call first
+setlv / la[c]: same
+la[c] & setlv: same
+setlv & la[c]: same
+la[c] * setlv: X first
+setlv * la[c]: call first
+lg + g + setlv: X first
+setlv + lg + g: X first
+lg + g - setlv: X first
+setlv - lg + g: call first
+lg + g < setlv: X first
+setlv < lg + g: call first
+lg + g / setlv: call first
+setlv / lg + g: X first
+lg + g & setlv: same
+setlv & lg + g: same
+lg + g * setlv: X first
+setlv * lg + g: call first
+(unsigned long)g + setlv: X first
+setlv + (unsigned long)g: call first
+(unsigned long)g - setlv: X first
+setlv - (unsigned long)g: call first
+(unsigned long)g < setlv: X first

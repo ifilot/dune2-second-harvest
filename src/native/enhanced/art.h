@@ -1,0 +1,26 @@
+// The pictures of the game that Enhanced shows. They come from the files of the
+// player (app/store.h), of version 1.07, and nothing of them is in the program.
+#pragma once
+#include "app/store.h"
+#include "assets/decode.h"
+#include "rules.h"
+
+// The numbers of the sprites are those of v1.07: its files behind each other.
+enum { SPRITES = 355, LANDSCAPES = 81, TILE_DOTS = 16, WALLS = 12, FRAMES_MOST = 16, CRATERS = 6, BODIES = 6 };
+
+typedef struct {
+    uint8_t colors[256][3];                              // red, green, blue
+    uint8_t (*tiles)[TILE_DOTS * TILE_DOTS];
+    int ground[LANDSCAPES]; // of the tiles, by Tile.image
+    int slab, bloom, wall[WALLS], ruin; // ruin: of a wall
+    int crater[2][CRATERS], body[BODIES]; // on sand and on rock; see blasts.c
+    // Its tiles, those of a frame behind each other. The first two frames are
+    // the ruin and the building site.
+    int building[BUILDING_TYPES][FRAMES_MOST * 9];
+    int frames[BUILDING_TYPES];
+    Shape sprites[SPRITES];                              // 0 in a picture is nothing
+    bool of_house[SPRITES];                              // has colors that a house changes
+} Art;
+
+// False when the files cannot be read; then reason says why.
+bool art_load(Art *art, char reason[STORE_REASON]);

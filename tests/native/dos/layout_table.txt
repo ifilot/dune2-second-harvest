@@ -1,0 +1,907 @@
+Layout of the records of src/dune2: made by layout_table.py, do not edit.
+ptr: the record holds a pointer, itself or in a nested record.
+
+record                               DOS  host ptr  defined at
+Offset                                 4     4 -    include/types.h:73
+Size                                   4     4 -    include/types.h:74
+ScriptImage                           22    38 yes  include/script.h:14
+Script                                53    61 yes  include/script.h:28
+Object                                71    79 yes  include/object.h:28
+ObjectType                            50    58 yes  include/object.h:70
+PoolSearch                             6     6 -    include/object.h:91
+Facing                                 3     3 -    include/unit.h:60
+Unit                                 128   136 yes  include/unit.h:68
+UnitType                              90    98 yes  include/unit.h:171
+ActionType                            12    16 yes  include/unit.h:231
+Structure                             88    96 yes  include/structur.h:34
+StructureType                         96   116 yes  include/structur.h:89
+Team                                  83    91 yes  include/team.h:18
+House                                 66    66 -    include/house.h:18
+HouseType                             30    38 yes  include/house.h:66
+Tile                                   4     4 -    include/map.h:20
+Landscape                             28    28 -    include/map.h:105
+MapBounds                              8     8 -    include/map.h:128
+Explosion                             20    24 yes  include/map.h:133
+Path                                  10    14 yes  include/map.h:146
+Stamp                                 17    21 yes  include/map.h:154
+Reinforcement                         10    10 -    include/scenario.h:40
+Scenario                             230   230 -    include/scenario.h:50
+Widget                                60    84 yes  include/gui.h:11
+Button                                24    28 yes  include/gui.h:146
+Window                                16    16 -    include/gui.h:158
+MenuList                              16    16 -    include/gui.h:165
+SequenceScene                          8    12 yes  include/gui.h:175
+SequenceCaption                       10    10 -    include/gui.h:185
+SequenceSound                          3     3 -    include/gui.h:191
+Meter                                 22    22 -    include/gui.h:198
+ScreenState                           12    16 yes  include/gui.h:206
+BevelColors                            8     8 -    include/gui.h:436
+Options                               10    10 -    include/gui.h:439
+Rank                                   4     4 -    include/gui.h:445
+FactoryOrder                          11    15 yes  include/gui.h:448
+Config                                10    10 -    include/file.h:9
+FileEntry                             19    27 yes  include/file.h:24
+FileSlot                              16    20 yes  include/file.h:88
+VoiceMessage                          14    14 -    include/sound.h:556
+House.rebuild                          4     4 -    include/house.h:18
+pool_descriptor                       14    14 -    engine/memory/xmspool.c:44
+pool_block                            16    16 -    engine/memory/xmspool.c:53
+pool_move                             16    16 -    engine/memory/xmspool.c:66
+union pool_pointer                     4     8 yes  engine/memory/xmspool.c:75
+Colour                                 3     3 -    engine/video/palette.c:34
+sprite_header                          6     6 -    engine/video/sprsize.c:13
+map_height_midpoints                   8     8 -    game/gameinit.c:134
+crest_positions                        6     6 -    game/mission.c:476
+union choice                           4     8 yes  game/mission.c:502
+choice.key                             4     4 -    game/mission.c:502
+union obj                              4     8 yes  game/scenload.c:70
+union field                            4     8 yes  game/scenload.c:76
+field.team                             4     4 -    game/scenload.c:76
+union tmp                              4     8 yes  game/scenload.c:83
+tmp.v                                  4     4 -    game/scenload.c:83
+Step                                   4     4 -    game/select.c:39
+Line                                  11    15 yes  scenes/credits.c:50
+Spot                                   4     4 -    scenes/credits.c:58
+Dune2PictureHeader                    20    20 -    scenes/picture.c:28
+intro_pair                             2     2 -    scenes/titles.c:21
+WsaRecord                             32    40 yes  scenes/wsa.c:52
+audio_voice_file                       6    10 yes  sound/audio.c:55
+audio_sequence_entry                   6    10 yes  sound/audio.c:336
+driver_state                          38    62 yes  sound/sounddrv.c:100
+driver_choice                         12    20 yes  sound/sounddrv.c:117
+sequence_slot                          6    10 yes  sound/sounddrv.c:126
+timbre_record                          6     6 -    sound/sounddrv.c:133
+engine_info                           20    24 yes  sound/sounddrv.c:140
+Descriptor                            14    18 yes  ui/factory.c:45
+Badge                                  2     2 -    ui/factory.c:57
+BevelStyle                             4     4 -    ui/gui.c:69
+union work                            12    16 yes  ui/gui.c:666
+work.unit                             12    16 yes  ui/gui.c:666
+work.structure                        12    16 yes  ui/gui.c:666
+panel_cache                           26    26 -    ui/gui.c:987
+info                                  12    12 -    ui/menthelp.c:320
+Point                                  2     2 -    ui/mentscrn.c:35
+Bounds                                 4     4 -    ui/mentscrn.c:39
+Face                                  96   160 yes  ui/mentscrn.c:43
+FacePositions                          8     8 -    ui/mentscrn.c:54
+Field                                 14    14 -    ui/options.c:35
+Dialog                               105   105 -    ui/options.c:42
+Entry                                 36    36 -    ui/score.c:36
+bars                                   4     4 -    ui/score.c:159
+Scroll                                22    30 yes  ui/scrollbr.c:28
+Choice                                 8     8 -    ui/stratmap.c:81
+
+88 records, 40 with a pointer.
+
+Offset  include/types.h:73  DOS 4, host 4
+  +00    0  host    0  x                      int
+  +02    2  host    2  y                      int
+
+Size  include/types.h:74  DOS 4, host 4
+  +00    0  host    0  width                  int
+  +02    2  host    2  height                 int
+
+ScriptImage  include/script.h:14  DOS 22, host 38
+  +00    0  host    0  text                   unsigned *
+  +04    4  host    8  data                   unsigned *   <- moved
+  +08    8  host   16  order                  unsigned *   <- moved
+  +0C   12  host   24  order_word_count       unsigned   <- moved
+  +0E   14  host   26  data_word_count        unsigned   <- moved
+  +10   16  host   28  callbacks              ScriptCallback *   <- moved
+  +14   20  host   36  owns_storage           unsigned   <- moved
+
+Script  include/script.h:28  DOS 53, host 61
+  +00    0  host    0  instruction            unsigned *
+  +04    4  host    8  image                  ScriptImage *   <- moved
+  +08    8  host   16  result                 unsigned   <- moved
+  +0A   10  host   18  entry_marker           char   <- moved
+  +0B   11  host   19  stack_index            char   <- moved
+  +0C   12  host   20  variables              int[5]   <- moved
+  +16   22  host   30  stack                  int[15]   <- moved
+  +34   52  host   60  detour                 char   <- moved
+
+Object  include/object.h:28  DOS 71, host 79
+  +00    0  host    0  index                  unsigned
+  +02    2  host    2  type                   char
+  +03    3  host    3  link                   char
+  +04    4  host    4  flags                  unsigned
+  +06    6  host    6  events                 unsigned
+  +08    8  host    8  owner                  char
+  +09    9  host    9  seen                   unsigned char
+  +0A   10  host   10  position               Position
+  +0E   14  host   14  hitpoints              int
+  +10   16  host   16  delay                  unsigned
+  +12   18  host   18  script                 Script
+
+ObjectType  include/object.h:70  DOS 50, host 58
+  +00    0  host    0  label_text             int
+  +02    2  host    2  name                   char *
+  +06    6  host   10  name_text              int   <- moved
+  +08    8  host   12  picture                char *   <- moved
+  +0C   12  host   20  flags                  unsigned   <- moved
+  +0E   14  host   22  spawn_chance           unsigned   <- moved
+  +10   16  host   24  hitpoints              int   <- moved
+  +12   18  host   26  sight                  int   <- moved
+  +14   20  host   28  icon                   int   <- moved
+  +16   22  host   30  cost                   int   <- moved
+  +18   24  host   32  build_time             int   <- moved
+  +1A   26  host   34  campaign               int   <- moved
+  +1C   28  host   36  requires               unsigned long   <- moved
+  +20   32  host   40  sort_rank              char   <- moved
+  +21   33  host   41  upgrade_level          char   <- moved
+  +22   34  host   42  actions                int[4]   <- moved
+  +2A   42  host   50  available              char   <- moved
+  +2B   43  host   51  hint_text              int   <- moved
+  +2D   45  host   53  build_priority         int   <- moved
+  +2F   47  host   55  target_priority        int   <- moved
+  +31   49  host   57  houses                 unsigned char   <- moved
+
+PoolSearch  include/object.h:91  DOS 6, host 6
+  +00    0  host    0  owner                  int
+  +02    2  host    2  type                   int
+  +04    4  host    4  index                  int
+
+Facing  include/unit.h:60  DOS 3, host 3
+  +00    0  host    0  speed                  char
+  +01    1  host    1  target                 unsigned char
+  +02    2  host    2  current                unsigned char
+
+Unit  include/unit.h:68  DOS 128, host 136
+  +00    0  host    0  index                  unsigned
+  +02    2  host    2  type                   char
+  +03    3  host    3  link                   char
+  +04    4  host    4  flags                  unsigned
+  +06    6  host    6  events                 unsigned
+  +08    8  host    8  owner                  char
+  +09    9  host    9  seen                   unsigned char
+  +0A   10  host   10  position               Position
+  +0E   14  host   14  hitpoints              int
+  +10   16  host   16  delay                  unsigned
+  +12   18  host   18  script                 Script
+  +47   71  host   79  unused_47              unsigned char[2]   <- moved
+  +49   73  host   81  destination            Position   <- moved
+  +4D   77  host   85  origin                 Reference   <- moved
+  +4F   79  host   87  action                 char   <- moved
+  +50   80  host   88  queued                 char   <- moved
+  +51   81  host   89  fire_delay             unsigned char   <- moved
+  +52   82  host   90  remaining              int   <- moved
+  +54   84  host   92  target_attack          Reference   <- moved
+  +56   86  host   94  target_move            Reference   <- moved
+  +58   88  host   96  load                   char   <- moved
+  +59   89  host   97  deviation              char   <- moved
+  +5A   90  host   98  trail                  Position[2]   <- moved
+  +62   98  host  106  facing                 Facing[2]   <- moved
+  +68  104  host  112  fraction               unsigned char   <- moved
+  +69  105  host  113  phase                  unsigned char   <- moved
+  +6A  106  host  114  speed                  unsigned char   <- moved
+  +6B  107  host  115  pace                   unsigned char   <- moved
+  +6C  108  host  116  wobble                 char   <- moved
+  +6D  109  host  117  frame                  char   <- moved
+  +6E  110  host  118  blink                  unsigned char   <- moved
+  +6F  111  host  119  team                   char   <- moved
+  +70  112  host  120  frame_delay            int   <- moved
+  +72  114  host  122  route                  char[14]   <- moved
+
+UnitType  include/unit.h:171  DOS 90, host 98
+  +00    0  host    0  label_text             int
+  +02    2  host    2  name                   char *
+  +06    6  host   10  name_text              int   <- moved
+  +08    8  host   12  picture                char *   <- moved
+  +0C   12  host   20  flags                  unsigned   <- moved
+  +0E   14  host   22  spawn_chance           unsigned   <- moved
+  +10   16  host   24  hitpoints              int   <- moved
+  +12   18  host   26  sight                  int   <- moved
+  +14   20  host   28  icon                   int   <- moved
+  +16   22  host   30  cost                   int   <- moved
+  +18   24  host   32  build_time             int   <- moved
+  +1A   26  host   34  campaign               int   <- moved
+  +1C   28  host   36  requires               unsigned long   <- moved
+  +20   32  host   40  sort_rank              char   <- moved
+  +21   33  host   41  upgrade_level          char   <- moved
+  +22   34  host   42  actions                int[4]   <- moved
+  +2A   42  host   50  available              char   <- moved
+  +2B   43  host   51  hint_text              int   <- moved
+  +2D   45  host   53  build_priority         int   <- moved
+  +2F   47  host   55  target_priority        int   <- moved
+  +31   49  host   57  houses                 unsigned char   <- moved
+  +32   50  host   58  first_slot             int   <- moved
+  +34   52  host   60  last_slot              int   <- moved
+  +36   54  host   62  traits                 unsigned   <- moved
+  +38   56  host   64  area_size              int   <- moved
+  +3A   58  host   66  category               int   <- moved
+  +3C   60  host   68  movement               int   <- moved
+  +3E   62  host   70  frame_time             int   <- moved
+  +40   64  host   72  speed                  int   <- moved
+  +42   66  host   74  turn_rate              unsigned char   <- moved
+  +43   67  host   75  unused_43              unsigned char   <- moved
+  +44   68  host   76  image                  int   <- moved
+  +46   70  host   78  turret_image           int   <- moved
+  +48   72  host   80  computer_action        int   <- moved
+  +4A   74  host   82  display                int   <- moved
+  +4C   76  host   84  wreck_image            int   <- moved
+  +4E   78  host   86  fire_delay             int   <- moved
+  +50   80  host   88  range                  int   <- moved
+  +52   82  host   90  damage                 int   <- moved
+  +54   84  host   92  explosion              int   <- moved
+  +56   86  host   94  projectile             int   <- moved
+  +58   88  host   96  fire_sound             int   <- moved
+
+ActionType  include/unit.h:231  DOS 12, host 16
+  +00    0  host    0  text                   int
+  +02    2  host    2  name                   char *
+  +06    6  host   10  start                  int   <- moved
+  +08    8  host   12  mode                   int   <- moved
+  +0A   10  host   14  voice                  int   <- moved
+
+Structure  include/structur.h:34  DOS 88, host 96
+  +00    0  host    0  index                  unsigned
+  +02    2  host    2  type                   char
+  +03    3  host    3  link                   char
+  +04    4  host    4  flags                  unsigned
+  +06    6  host    6  events                 unsigned
+  +08    8  host    8  owner                  char
+  +09    9  host    9  seen                   unsigned char
+  +0A   10  host   10  position               Position
+  +0E   14  host   14  hitpoints              int
+  +10   16  host   16  delay                  unsigned
+  +12   18  host   18  script                 Script
+  +47   71  host   79  creator                int   <- moved
+  +49   73  host   81  image_offset           int   <- moved
+  +4B   75  host   83  unused_4b              unsigned char   <- moved
+  +4C   76  host   84  product                int   <- moved
+  +4E   78  host   86  upgrade_level          char   <- moved
+  +4F   79  host   87  upgrade_left           char   <- moved
+  +50   80  host   88  countdown              unsigned   <- moved
+  +52   82  host   90  cost_rest              unsigned   <- moved
+  +54   84  host   92  state                  int   <- moved
+  +56   86  host   94  hitpoints_max          int   <- moved
+
+StructureType  include/structur.h:89  DOS 96, host 116
+  +00    0  host    0  label_text             int
+  +02    2  host    2  name                   char *
+  +06    6  host   10  name_text              int   <- moved
+  +08    8  host   12  picture                char *   <- moved
+  +0C   12  host   20  flags                  unsigned   <- moved
+  +0E   14  host   22  spawn_chance           unsigned   <- moved
+  +10   16  host   24  hitpoints              int   <- moved
+  +12   18  host   26  sight                  int   <- moved
+  +14   20  host   28  icon                   int   <- moved
+  +16   22  host   30  cost                   int   <- moved
+  +18   24  host   32  build_time             int   <- moved
+  +1A   26  host   34  campaign               int   <- moved
+  +1C   28  host   36  requires               unsigned long   <- moved
+  +20   32  host   40  sort_rank              char   <- moved
+  +21   33  host   41  upgrade_level          char   <- moved
+  +22   34  host   42  actions                int[4]   <- moved
+  +2A   42  host   50  available              char   <- moved
+  +2B   43  host   51  hint_text              int   <- moved
+  +2D   45  host   53  build_priority         int   <- moved
+  +2F   47  host   55  target_priority        int   <- moved
+  +31   49  host   57  houses                 unsigned char   <- moved
+  +32   50  host   58  enters                 unsigned long   <- moved
+  +36   54  host   62  storage                unsigned   <- moved
+  +38   56  host   64  power                  int   <- moved
+  +3A   58  host   66  layout                 int   <- moved
+  +3C   60  host   68  icon_group             int   <- moved
+  +3E   62  host   70  animation              unsigned *[3]   <- moved
+  +4A   74  host   94  products               int[8]   <- moved
+  +5A   90  host  110  upgrade_campaign       int[3]   <- moved
+
+Team  include/team.h:18  DOS 83, host 91
+  +00    0  host    0  index                  int
+  +02    2  host    2  used                   int
+  +04    4  host    4  members                int
+  +06    6  host    6  minimum                int
+  +08    8  host    8  maximum                int
+  +0A   10  host   10  kind                   int
+  +0C   12  host   12  action                 int
+  +0E   14  host   14  initial_action         int
+  +10   16  host   16  owner                  int
+  +12   18  host   18  unused_12              unsigned char[2]
+  +14   20  host   20  center                 Position
+  +18   24  host   24  staging_tile           unsigned
+  +1A   26  host   26  target                 Reference
+  +1C   28  host   28  delay                  unsigned
+  +1E   30  host   30  script                 Script
+
+House  include/house.h:18  DOS 66, host 66
+  +00    0  host    0  index                  int
+  +02    2  host    2  harvesters             unsigned
+  +04    4  host    4  flags                  unsigned
+  +06    6  host    6  unit_count             unsigned
+  +08    8  host    8  unit_maximum           unsigned
+  +0A   10  host   10  enemies                unsigned
+  +0C   12  host   12  allies                 unsigned
+  +0E   14  host   14  structures             unsigned long
+  +12   18  host   18  credits                unsigned
+  +14   20  host   20  storage                unsigned
+  +16   22  host   22  power_available        int
+  +18   24  host   24  power_required         int
+  +1A   26  host   26  windtraps              int
+  +1C   28  host   28  quota                  unsigned
+  +1E   30  host   30  location               Position
+  +22   34  host   34  unused_22              unsigned char[2]
+  +24   36  host   36  attack_unit            unsigned
+  +26   38  host   38  attack_worm            unsigned
+  +28   40  host   40  attack_structure       unsigned
+  +2A   42  host   42  delivery_delay         unsigned
+  +2C   44  host   44  delivery_head          int
+  +2E   46  host   46  rebuild                struct {...}[5]
+
+HouseType  include/house.h:66  DOS 30, host 38
+  +00    0  host    0  name                   char *
+  +04    4  host    8  susceptibility         int   <- moved
+  +06    6  host   10  wear                   int   <- moved
+  +08    8  host   12  decay                  int   <- moved
+  +0A   10  host   14  color                  int   <- moved
+  +0C   12  host   16  palace_delay           int   <- moved
+  +0E   14  host   18  delivery_time          int   <- moved
+  +10   16  host   20  voice_letter           int   <- moved
+  +12   18  host   22  palace_action          int   <- moved
+  +14   20  host   24  win                    int   <- moved
+  +16   22  host   26  loss                   int   <- moved
+  +18   24  host   28  brief                  int   <- moved
+  +1A   26  host   30  voice_file             char *   <- moved
+
+Tile  include/map.h:20  DOS 4, host 4
+  +00    0  host    0  ground                 9 bits from bit 0
+  +00    0  host    0  overlay                7 bits from bit 9
+  +02    2  host    2  flags                  unsigned char
+  +03    3  host    3  index                  unsigned char
+
+Landscape  include/map.h:105  DOS 28, host 28
+  +00    0  host    0  name_text              int
+  +02    2  host    2  icon                   int
+  +04    4  host    4  speed                  unsigned char[6]
+  +0A   10  host   10  wobble                 int
+  +0C   12  host   12  buildable              int
+  +0E   14  host   14  sand                   int
+  +10   16  host   16  slab                   int
+  +12   18  host   18  takes_spice            int
+  +14   20  host   20  crater                 int
+  +16   22  host   22  color                  int
+  +18   24  host   24  sprite                 int
+  +1A   26  host   26  hint_text              int
+
+MapBounds  include/map.h:128  DOS 8, host 8
+  +00    0  host    0  x                      int
+  +02    2  host    2  y                      int
+  +04    4  host    4  width                  int
+  +06    6  host    6  height                 int
+
+Explosion  include/map.h:133  DOS 20, host 24
+  +00    0  host    0  deadline               long
+  +04    4  host    4  index                  unsigned
+  +06    6  host    6  owner                  unsigned char
+  +07    7  host    7  dirty                  char
+  +08    8  host    8  layer                  unsigned char
+  +09    9  host    9  cursor                 unsigned char
+  +0A   10  host   10  image                  unsigned
+  +0C   12  host   12  stream                 unsigned *
+  +10   16  host   20  position               Position   <- moved
+
+Path  include/map.h:146  DOS 10, host 14
+  +00    0  host    0  start                  int
+  +02    2  host    2  cost                   int
+  +04    4  host    4  count                  int
+  +06    6  host    6  steps                  char *
+
+Stamp  include/map.h:154  DOS 17, host 21
+  +00    0  host    0  deadline               long
+  +04    4  host    4  kind                   int
+  +06    6  host    6  owner                  char
+  +07    7  host    7  cursor                 unsigned char
+  +08    8  host    8  image_kind             unsigned char
+  +09    9  host    9  stream                 unsigned *
+  +0D   13  host   17  position               Position   <- moved
+
+Reinforcement  include/scenario.h:40  DOS 10, host 10
+  +00    0  host    0  unit_index             int
+  +02    2  host    2  location               int
+  +04    4  host    4  left                   int
+  +06    6  host    6  between                int
+  +08    8  host    8  repeat                 int
+
+Scenario  include/scenario.h:50  DOS 230, host 230
+  +00    0  host    0  version                unsigned
+  +02    2  host    2  score                  int
+  +04    4  host    4  win_flags              unsigned
+  +06    6  host    6  lose_flags             unsigned
+  +08    8  host    8  seed                   long
+  +0C   12  host   12  map_scale              int
+  +0E   14  host   14  timeout                unsigned
+  +10   16  host   16  brief_picture          char[14]
+  +1E   30  host   30  win_picture            char[14]
+  +2C   44  host   44  lose_picture           char[14]
+  +3A   58  host   58  allied_units_lost      unsigned
+  +3C   60  host   60  enemy_units_lost       unsigned
+  +3E   62  host   62  allied_structures_lost unsigned
+  +40   64  host   64  enemy_structures_lost  unsigned
+  +42   66  host   66  allied_spice           unsigned
+  +44   68  host   68  enemy_spice            unsigned
+  +46   70  host   70  reinforcements         Reinforcement[16]
+
+Widget  include/gui.h:11  DOS 60, host 84
+  +00    0  host    0  next                   struct Widget *
+  +04    4  host    8  id                     int   <- moved
+  +06    6  host   10  shortcut               int   <- moved
+  +08    8  host   12  alternate              int   <- moved
+  +0A   10  host   14  normal                 unsigned char   <- moved
+  +0B   11  host   15  selected               unsigned char   <- moved
+  +0C   12  host   16  pressed                unsigned char   <- moved
+  +0D   13  host   17  unused_0d              unsigned char   <- moved
+  +0E   14  host   18  flags                  unsigned   <- moved
+  +10   16  host   20  image                  void *[3]   <- moved
+  +1C   28  host   44  parent                 int   <- moved
+  +1E   30  host   46  x                      int   <- moved
+  +20   32  host   48  y                      int   <- moved
+  +22   34  host   50  width                  int   <- moved
+  +24   36  host   52  height                 int   <- moved
+  +26   38  host   54  ink                    unsigned char   <- moved
+  +27   39  host   55  paper                  unsigned char   <- moved
+  +28   40  host   56  selected_ink           unsigned char   <- moved
+  +29   41  host   57  selected_paper         unsigned char   <- moved
+  +2A   42  host   58  pressed_ink            unsigned char   <- moved
+  +2B   43  host   59  pressed_paper          unsigned char   <- moved
+  +2C   44  host   60  unused_ink             unsigned char[2]   <- moved
+  +2E   46  host   62  state                  int   <- moved
+  +30   48  host   64  click                  code pointer   <- moved
+  +34   52  host   72  data                   void *   <- moved
+  +38   56  host   80  text                   int   <- moved
+  +3A   58  host   82  unused_3a              int   <- moved
+
+Button  include/gui.h:146  DOS 24, host 28
+  +00    0  host    0  id                     int
+  +02    2  host    2  click                  code pointer
+  +06    6  host   10  key                    int   <- moved
+  +08    8  host   12  flags                  int   <- moved
+  +0A   10  host   14  image                  int   <- moved
+  +0C   12  host   16  x                      int   <- moved
+  +0E   14  host   18  y                      int   <- moved
+  +10   16  host   20  width                  int   <- moved
+  +12   18  host   22  height                 int   <- moved
+  +14   20  host   24  text                   int   <- moved
+  +16   22  host   26  unused_16              int   <- moved
+
+Window  include/gui.h:158  DOS 16, host 16
+  +00    0  host    0  x                      int
+  +02    2  host    2  y                      int
+  +04    4  host    4  width                  int
+  +06    6  host    6  height                 int
+  +08    8  host    8  ink                    int
+  +0A   10  host   10  paper                  int
+  +0C   12  host   12  cursor_x               int
+  +0E   14  host   14  cursor_row             int
+
+MenuList  include/gui.h:165  DOS 16, host 16
+  +00    0  host    0  x                      int
+  +02    2  host    2  y                      int
+  +04    4  host    4  columns                int
+  +06    6  host    6  rows                   int
+  +08    8  host    8  selected               int
+  +0A   10  host   10  ink                    int
+  +0C   12  host   12  active_ink             int
+  +0E   14  host   14  unused_0e              int
+
+SequenceScene  include/gui.h:175  DOS 8, host 12
+  +00    0  host    0  name                   char *
+  +04    4  host    8  duration               unsigned char   <- moved
+  +05    5  host    9  frames                 unsigned char   <- moved
+  +06    6  host   10  flags                  unsigned   <- moved
+
+SequenceCaption  include/gui.h:185  DOS 10, host 10
+  +00    0  host    0  text_id                int
+  +02    2  host    2  palette_index          int
+  +04    4  host    4  scene                  unsigned char
+  +05    5  host    5  text_y                 unsigned char
+  +06    6  host    6  start_delay            unsigned char
+  +07    7  host    7  fade_in_steps          unsigned char
+  +08    8  host    8  end_delay              unsigned char
+  +09    9  host    9  fade_out_steps         unsigned char
+
+SequenceSound  include/gui.h:191  DOS 3, host 3
+  +00    0  host    0  scene                  unsigned char
+  +01    1  host    1  id                     signed char
+  +02    2  host    2  frame                  unsigned char
+
+Meter  include/gui.h:198  DOS 22, host 22
+  +00    0  host    0  x                      int
+  +02    2  host    2  y                      int
+  +04    4  host    4  width                  int
+  +06    6  host    6  height                 int
+  +08    8  host    8  bevel                  int
+  +0A   10  host   10  vertical               int
+  +0C   12  host   12  value                  int
+  +0E   14  host   14  limit                  int
+  +10   16  host   16  normal                 int
+  +12   18  host   18  low                    int
+  +14   20  host   20  critical               int
+
+ScreenState  include/gui.h:206  DOS 12, host 16
+  +00    0  host    0  widgets                unsigned char *
+  +04    4  host    8  leave_fade             int   <- moved
+  +06    6  host   10  enter_fade             int   <- moved
+  +08    8  host   12  window                 int   <- moved
+  +0A   10  host   14  always_apply           int   <- moved
+
+BevelColors  include/gui.h:436  DOS 8, host 8
+  +00    0  host    0  fill                   int
+  +02    2  host    2  lower                  int
+  +04    4  host    4  upper                  int
+  +06    6  host    6  corner                 int
+
+Options  include/gui.h:439  DOS 10, host 10
+  +00    0  host    0  music                  int
+  +02    2  host    2  sound                  int
+  +04    4  host    4  speed                  int
+  +06    6  host    6  hints                  int
+  +08    8  host    8  scroll                 int
+
+Rank  include/gui.h:445  DOS 4, host 4
+  +00    0  host    0  text                   int
+  +02    2  host    2  limit                  int
+
+FactoryOrder  include/gui.h:448  DOS 11, host 15
+  +00    0  host    0  type                   int
+  +02    2  host    2  quantity               char
+  +03    3  host    3  price                  unsigned
+  +05    5  host    5  rank                   int
+  +07    7  host    7  item                   ObjectType *
+
+Config  include/file.h:9  DOS 10, host 10
+  +00    0  host    0  video                  unsigned char
+  +01    1  host    1  music                  unsigned char
+  +02    2  host    2  sound                  unsigned char
+  +03    3  host    3  voice                  unsigned char
+  +04    4  host    4  mouse                  unsigned char
+  +05    5  host    5  extended               unsigned char
+  +06    6  host    6  unused_06              unsigned char[2]
+  +08    8  host    8  unused_08              unsigned char
+  +09    9  host    9  checksum               unsigned char
+
+FileEntry  include/file.h:24  DOS 19, host 27
+  +00    0  host    0  name                   char *
+  +04    4  host    8  size                   unsigned long   <- moved
+  +08    8  host   12  buffer                 unsigned char *   <- moved
+  +0C   12  host   20  position               unsigned long   <- moved
+  +10   16  host   24  archive                char   <- moved
+  +11   17  host   25  unused_11              unsigned char   <- moved
+  +12   18  host   26  flags                  unsigned char   <- moved
+
+FileSlot  include/file.h:88  DOS 16, host 20
+  +00    0  host    0  available              int
+  +02    2  host    2  descriptor             int
+  +04    4  host    4  position               long
+  +08    8  host    8  catalogue_index        int
+  +0A   10  host   10  mode                   int
+  +0C   12  host   12  name                   char *
+
+VoiceMessage  include/sound.h:556  DOS 14, host 14
+  +00    0  host    0  queue                  int[5]
+  +0A   10  host   10  text                   int
+  +0C   12  host   12  sequence               int
+
+House.rebuild  include/house.h:18  DOS 4, host 4
+  +00    0  host    0  type                   int
+  +02    2  host    2  tile                   int
+
+pool_descriptor  engine/memory/xmspool.c:44  DOS 14, host 14
+  +00    0  host    0  handle                 unsigned int
+  +02    2  host    2  base                   unsigned long
+  +06    6  host    6  size                   unsigned long
+  +0A   10  host   10  free_head              unsigned long
+
+pool_block  engine/memory/xmspool.c:53  DOS 16, host 16
+  +00    0  host    0  size                   unsigned long
+  +04    4  host    4  previous_block         unsigned long
+  +08    8  host    8  next                   unsigned long
+  +0C   12  host   12  previous               unsigned long
+
+pool_move  engine/memory/xmspool.c:66  DOS 16, host 16
+  +00    0  host    0  size                   unsigned long
+  +04    4  host    4  source_handle          unsigned int
+  +06    6  host    6  source                 unsigned long
+  +0A   10  host   10  destination_handle     unsigned int
+  +0C   12  host   12  destination            unsigned long
+
+union pool_pointer  engine/memory/xmspool.c:75  DOS 4, host 8
+  +00    0  host    0  pointer                void *
+  +00    0  host    0  value                  unsigned long
+  +00    0  host    0  words                  unsigned int[2]
+  +00    0  host    0  bytes                  unsigned char[4]
+
+Colour  engine/video/palette.c:34  DOS 3, host 3
+  +00    0  host    0  red                    unsigned char
+  +01    1  host    1  green                  unsigned char
+  +02    2  host    2  blue                   unsigned char
+
+sprite_header  engine/video/sprsize.c:13  DOS 6, host 6
+  +00    0  host    0  flags                  unsigned char[2]
+  +02    2  host    2  height                 unsigned char
+  +03    3  host    3  width                  unsigned int
+  +05    5  host    5  height_copy            unsigned char
+
+map_height_midpoints  game/gameinit.c:134  DOS 8, host 8
+  +00    0  host    0  x1                     int
+  +02    2  host    2  y1                     int
+  +04    4  host    4  x2                     int
+  +06    6  host    6  y2                     int
+
+crest_positions  game/mission.c:476  DOS 6, host 6
+  +00    0  host    0  x                      int
+  +02    2  host    2  y                      int
+  +04    4  host    4  key                    int
+
+union choice  game/mission.c:502  DOS 4, host 8
+  +00    0  host    0  list                   Widget *
+  +00    0  host    0  key                    struct {...}
+
+choice.key  game/mission.c:502  DOS 4, host 4
+  +00    0  host    0  offset                 Word
+  +02    2  host    2  event                  Word
+
+union obj  game/scenload.c:70  DOS 4, host 8
+  +00    0  host    0  house                  House *
+  +00    0  host    0  unit                   Unit *
+  +00    0  host    0  building               Structure *
+  +00    0  host    0  token                  Text
+
+union field  game/scenload.c:76  DOS 4, host 8
+  +00    0  host    0  key                    Text
+  +00    0  host    0  coord                  char[4]
+  +00    0  host    0  team                   struct {...}
+
+field.team  game/scenload.c:76  DOS 4, host 4
+  +00    0  host    0  kind                   int
+  +02    2  host    2  action                 int
+
+union tmp  game/scenload.c:83  DOS 4, host 8
+  +00    0  host    0  brain                  Text
+  +00    0  host    0  v                      struct {...}
+
+tmp.v  game/scenload.c:83  DOS 4, host 4
+  +00    0  host    0  length                 int
+  +02    2  host    2  id                     int
+
+Step  game/select.c:39  DOS 4, host 4
+  +00    0  host    0  dx                     int
+  +02    2  host    2  dy                     int
+
+Line  scenes/credits.c:50  DOS 11, host 15
+  +00    0  host    0  x                      short
+  +02    2  host    2  y                      short
+  +04    4  host    4  text                   Text
+  +08    8  host   12  end                    char   <- moved
+  +09    9  host   13  height                 char   <- moved
+  +0A   10  host   14  align                  char   <- moved
+
+Spot  scenes/credits.c:58  DOS 4, host 4
+  +00    0  host    0  x                      int
+  +02    2  host    2  y                      int
+
+Dune2PictureHeader  scenes/picture.c:28  DOS 20, host 20
+  +00    0  host    0  width                  int
+  +02    2  host    2  height                 int
+  +04    4  host    4  x                      int
+  +06    6  host    6  y                      int
+  +08    8  host    8  planes                 signed char
+  +09    9  host    9  masking                unsigned char
+  +0A   10  host   10  compression            unsigned char
+  +0B   11  host   11  pad                    unsigned char
+  +0C   12  host   12  transparent            unsigned
+  +0E   14  host   14  x_aspect               unsigned char
+  +0F   15  host   15  y_aspect               unsigned char
+  +10   16  host   16  page_width             int
+  +12   18  host   18  page_height            int
+
+intro_pair  scenes/titles.c:21  DOS 2, host 2
+  +00    0  host    0  scene                  unsigned char
+  +01    1  host    1  number                 unsigned char
+
+WsaRecord  scenes/wsa.c:52  DOS 32, host 40
+  +00    0  host    0  current_frame          unsigned int
+  +02    2  host    2  frame_count            unsigned int
+  +04    4  host    4  width                  unsigned int
+  +06    6  host    6  height                 unsigned int
+  +08    8  host    8  data_size              unsigned int
+  +0A   10  host   10  frame_data             void *
+  +0E   14  host   18  offset_table           void *   <- moved
+  +12   18  host   26  name                   char[13]   <- moved
+  +1F   31  host   39  flags                  signed char   <- moved
+
+audio_voice_file  sound/audio.c:55  DOS 6, host 10
+  +00    0  host    0  name                   char *
+  +04    4  host    8  priority               int   <- moved
+
+audio_sequence_entry  sound/audio.c:336  DOS 6, host 10
+  +00    0  host    0  bank_name              char *
+  +04    4  host    8  track                  unsigned int   <- moved
+
+driver_state  sound/sounddrv.c:100  DOS 38, host 62
+  +00    0  host    0  handle                 int
+  +02    2  host    2  name                   char *
+  +06    6  host   10  tag                    char[4]   <- moved
+  +0A   10  host   14  identifier             char[4]   <- moved
+  +0E   14  host   18  entry                  driver_entry   <- moved
+  +12   18  host   26  auxiliary              void *   <- moved
+  +16   22  host   34  bank                   void *   <- moved
+  +1A   26  host   42  bank_name              char *   <- moved
+  +1E   30  host   50  bank_index             void *   <- moved
+  +22   34  host   58  bank_owned             int   <- moved
+  +24   36  host   60  timer                  int   <- moved
+
+driver_choice  sound/sounddrv.c:117  DOS 12, host 20
+  +00    0  host    0  name                   char *
+  +04    4  host    8  tag                    char *   <- moved
+  +08    8  host   16  rate                   int   <- moved
+  +0A   10  host   18  flags                  int   <- moved
+
+sequence_slot  sound/sounddrv.c:126  DOS 6, host 10
+  +00    0  host    0  handle                 int
+  +02    2  host    2  buffer                 void *
+
+timbre_record  sound/sounddrv.c:133  DOS 6, host 6
+  +00    0  host    0  low                    signed char
+  +01    1  host    1  high                   signed char
+  +02    2  host    2  offset                 long
+
+engine_info  sound/sounddrv.c:140  DOS 20, host 24
+  +00    0  host    0  version                int
+  +02    2  host    2  kind                   int
+  +04    4  host    4  identifier             char[4]
+  +08    8  host    8  device_names           char *
+  +0C   12  host   16  port                   int   <- moved
+  +0E   14  host   18  irq                    int   <- moved
+  +10   16  host   20  dma                    int   <- moved
+  +12   18  host   22  irq_copy               int   <- moved
+
+Descriptor  ui/factory.c:45  DOS 14, host 18
+  +00    0  host    0  x                      unsigned char
+  +01    1  host    1  y                      unsigned char
+  +02    2  host    2  sprite                 int
+  +04    4  host    4  width                  unsigned char
+  +05    5  host    5  height                 unsigned char
+  +06    6  host    6  key                    int
+  +08    8  host    8  flags                  int
+  +0A   10  host   10  click                  code pointer
+
+Badge  ui/factory.c:57  DOS 2, host 2
+  +00    0  host    0  x                      unsigned char
+  +01    1  host    1  y                      unsigned char
+
+BevelStyle  ui/gui.c:69  DOS 4, host 4
+  +00    0  host    0  color                  int
+  +02    2  host    2  inset                  int
+
+union work  ui/gui.c:666  DOS 12, host 16
+  +00    0  host    0  unit                   struct {...}
+  +00    0  host    0  structure              struct {...}
+
+work.unit  ui/gui.c:666  DOS 12, host 16
+  +00    0  host    0  spare                  int[3]
+  +06    6  host    6  orders                 int *
+  +0A   10  host   14  current                int   <- moved
+
+work.structure  ui/gui.c:666  DOS 12, host 16
+  +00    0  host    0  percent                int
+  +02    2  host    2  time                   int
+  +04    4  host    4  linked                 Unit *
+  +08    8  host   12  power                  int   <- moved
+  +0A   10  host   14  value                  int   <- moved
+
+panel_cache  ui/gui.c:987  DOS 26, host 26
+  +00    0  host    0  mode                   int
+  +02    2  host    2  hitpoints              unsigned
+  +04    4  host    4  index                  unsigned
+  +06    6  host    6  countdown              int
+  +08    8  host    8  product                int
+  +0A   10  host   10  flags                  unsigned
+  +0C   12  host   12  link                   int
+  +0E   14  host   14  action                 int
+  +10   16  host   16  missile_countdown      int
+  +12   18  host   18  upgrade                int
+  +14   20  host   20  events                 unsigned
+  +16   22  host   22  delivery_delay         int
+  +18   24  host   24  owner                  int
+
+info  ui/menthelp.c:320  DOS 12, host 12
+  +00    0  host    0  count                  long
+  +04    4  host    4  expanded               long
+  +08    8  host    8  packed                 long
+
+Point  ui/mentscrn.c:35  DOS 2, host 2
+  +00    0  host    0  x                      Byte
+  +01    1  host    1  y                      Byte
+
+Bounds  ui/mentscrn.c:39  DOS 4, host 4
+  +00    0  host    0  from                   Point
+  +02    2  host    2  to                     Point
+
+Face  ui/mentscrn.c:43  DOS 96, host 160
+  +00    0  host    0  eyes                   Bytes[5]
+  +14   20  host   40  mouth                  Bytes[5]   <- moved
+  +28   40  host   80  extra                  Bytes[5]   <- moved
+  +3C   60  host  120  detail                 Bytes   <- moved
+  +40   64  host  128  eye_box                Bounds   <- moved
+  +44   68  host  132  mouth_box              Bounds   <- moved
+  +48   72  host  136  other                  Point   <- moved
+  +4A   74  host  138  mark                   Point   <- moved
+  +4C   76  host  140  eye_time               long   <- moved
+  +50   80  host  144  mouth_time             long   <- moved
+  +54   84  host  148  extra_time             long   <- moved
+  +58   88  host  152  eye                    int   <- moved
+  +5A   90  host  154  pending                int   <- moved
+  +5C   92  host  156  lips                   int   <- moved
+  +5E   94  host  158  accessory              int   <- moved
+
+FacePositions  ui/mentscrn.c:54  DOS 8, host 8
+  +00    0  host    0  eye                    Point
+  +02    2  host    2  mouth                  Point
+  +04    4  host    4  other                  Point
+  +06    6  host    6  mark                   Point
+
+Field  ui/options.c:35  DOS 14, host 14
+  +00    0  host    0  text                   int
+  +02    2  host    2  x                      int
+  +04    4  host    4  y                      int
+  +06    6  host    6  width                  int
+  +08    8  host    8  height                 int
+  +0A   10  host   10  label                  int
+  +0C   12  host   12  key2                   int
+
+Dialog  ui/options.c:42  DOS 105, host 105
+  +00    0  host    0  window                 int
+  +02    2  host    2  title                  int
+  +04    4  host    4  scroll                 int
+  +06    6  host    6  count                  char
+  +07    7  host    7  field                  Field[7]
+
+Entry  ui/score.c:36  DOS 36, host 36
+  +00    0  host    0  name                   char[26]
+  +1A   26  host   26  score                  int
+  +1C   28  host   28  rank                   int
+  +1E   30  host   30  stage                  int
+  +20   32  host   32  owner                  int
+  +22   34  host   34  total                  int
+
+bars  ui/score.c:159  DOS 4, host 4
+  +00    0  host    0  count                  Word
+  +02    2  host    2  step                   Word
+
+Scroll  ui/scrollbr.c:28  DOS 22, host 30
+  +00    0  host    0  control                Widget *
+  +04    4  host    8  size                   int   <- moved
+  +06    6  host   10  pixel                  int   <- moved
+  +08    8  host   12  total                  int   <- moved
+  +0A   10  host   14  page                   int   <- moved
+  +0C   12  host   16  position               int   <- moved
+  +0E   14  host   18  dragging               Byte   <- moved
+  +0F   15  host   19  dirty                  Byte   <- moved
+  +10   16  host   20  offset                 int   <- moved
+  +12   18  host   22  changed                Action   <- moved
+
+Choice  ui/stratmap.c:81  DOS 8, host 8
+  +00    0  host    0  piece                  int
+  +02    2  host    2  arrow                  int
+  +04    4  host    4  x                      int
+  +06    6  host    6  y                      int

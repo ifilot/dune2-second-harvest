@@ -1,0 +1,4 @@
+// GLFW uses this resource for the initial window icon.
+GLFW_ICON ICON "second-harvest.ico"
+// 1 24: the manifest of a program (CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST).
+1 24 "dune2.manifest"

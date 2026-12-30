@@ -1,0 +1,350 @@
+Bugs of the original game
+=========================
+
+Places where the code of DUNE2.EXE does something that looks unintended.
+Classic keeps them (1.0.7+ corrects some, classic107plus.md); for Enhanced
+the list says what not to copy. Comments marked DEFECT in src/dune2 refer to
+it. The full text of each entry, with the evidence, is in the repository
+dune2-decompilation, in a file of the same name.
+
+Found by reading the recovered source, which compiles to the bytes of the
+original. Unless an entry says so, nobody has seen the effect in play.
+"Not reached" means that no caller was found that gets there.
+
+Each entry has the address in v1.0 (segment:offset, for overlays the stub
+segment), the routine and its file. The mark at the end is for v1.07:
+  [fixed]   not there any more
+  [partly]  some of it is
+  [gone]    the routine was removed
+  no mark   v1.07 has it too
+
+
+1  What a player can notice
+---------------------------
+
+Computer opponent
+  0A13:0C36 structure_site (structur.c): a site has to touch a structure of
+    the PLAYER, whoever builds. A computer house can only rebuild what touches
+    the player's base; otherwise it gets its money back. [fixed]
+  11D0:0E23 house_alert (level.c): looks at units of type 0, carryalls, and
+    asks for action 3 and 8 at once. So a computer house does not react here
+    to an attack on its structures.
+  1461:03BA team_centroid (team.c): near its target a kamikaze team is sent to
+    tile 2, in the top row of the map; 0 looks intended. [partly]
+  1461:077F team_strike, 32CC:1AE6 Find_Approach_Cell (team.c, map.c): distances
+    of several tiles go to move_heading, which moves less than one tile. Teams
+    aim at the tile next to the target, whatever their range.
+  1461:0220 team_recruit (team.c): may recruit a member of the same team, so the
+    team does not grow.
+  1147:000D house_update_all (house.c): takes the credits above the storage
+    from one house only, the owner of the last structure in the list.
+
+Units
+  05C2:035B map_render (mapview.c): saboteurs are never drawn: their pool slots
+    16 to 18 are in no drawing pass. [fixed]
+  05C2:035B map_render, unit_types: a dying harvester, MCV, trike or quad has no
+    wreck image and is drawn with sprites 0 to 2, the mouse pointers. [fixed]
+  0DBC:02D2 unit_exists (unitpool.c): a harvester still in work in a factory
+    counts, so the house does not get its free one. [fixed]
+  1508:13D1 vm_fire, vm_glide, vm_query (unitscr.c): the difference of two facings
+    is not taken the shorter way round: 255 and 0 are 255 apart. Units do not
+    fire at a target almost straight ahead when north lies between.
+  1508:13D1 vm_fire (unitscr.c), deviator: the doubled delay does not fit into a
+    byte: 360 becomes 104, so it fires more than three times as often.
+  DS:2B0E layout_centers (strudata.c): the centre of 3 by 2 buildings lies in
+    their right column. Shots aim there, and units near the end of their range
+    aim at such a building and never fire.
+  075E:0DCD vm_structure_find_target (struscr.c): a turret takes the last unit in
+    range, not the nearest (distance = best for best = distance).
+  1508:1EBB path_price (unitscr.c): the reduction for diagonal steps is never
+    given to the route search, only to the step itself.
+  1508:0B9D vm_pickup (unitscr.c): a computer's harvester that finds no spice is
+    carried to tile 0. [partly]
+  32CC:08D7 Search_For_Spice (map.c): spice only in the corners of the searched
+    square gives the centre as the answer, as if there were spice.
+  32CC:14D8 Open_Special_Bloom (map.c): house and type are exchanged in three
+    calls of unit_create. The unit gets the house number as its type and an
+    owner of 13 or 2; for 13 memory behind the houses is read.
+  17BE:0AF3 unit_damage (unit.c): a dying unit that is hit again counts as lost
+    again: the message, and the spice of a harvester. [partly]
+  17BE:0004 unit_move (unit.c): driving onto a bloom clears the ground of the
+    SELECTED tile; a slab or wall there is lost.
+  04F2:04EE effect_start (explosn.c): effects have no owner, so the wreck of an
+    aircraft gives its tile to house 0, Harkonnen.
+  1508:0100 unit_update_all (unitscr.c), 0E53:0148 structure_next (strupool.c):
+    when a unit or structure is freed during a pass, the next one in the list
+    is passed over once.
+  08C1:004D ui_map_input (widggame.c): voice 23, for an order against an own
+    unit, can never be played.
+
+Buildings and credits
+  075E:0007 structure_update_all (struscr.c): when a script ends, the scripts,
+    decay and work of all structures behind it are skipped in that pass. [partly]
+  075E:0007 the same: an upgrade puts a product in work on hold and does not
+    release it.
+  075E:0007 the same: the repair bay stops with the vehicle inside when the
+    credits for repairing the bay itself run out. [fixed]
+  075E:0007 the same: buildings of houses without decay lose 1 point a time all
+    the same.
+  0A13:0E06 structure_death (structur.c): units inside a destroyed structure keep
+    their places in the unit pool to the end of the mission. [fixed]
+  0A13:0E06 the same: a computer house gets a higher refund for campaign_level
+    > 8, which no mission has. [fixed]
+  17BE:2AC9 unit_enter (unit.c): capturing a construction yard at work changes the
+    side of an unrelated unit, whose number is that of the structure in work.
+  0A13:2378 exit_tile (structur.c): tries only every second neighbour, and passes
+    over the best tile when it is the target itself.
+  0A13:01B1 structure_place (structur.c), 1508:2238 vm_stamp (unitscr.c): the mask
+    for the owner of a tile leaves one bit of house 4 or 5.
+  08C1:004D ui_map_input (widggame.c): when the harvester of a new refinery cannot
+    be made, two are owed.
+  11D0:0C5A structure_choose_product (level.c): reads five rows behind the unit
+    table for a computer's starport.
+
+Starport and reinforcements
+  1147:000D house_update_all (house.c): 60 * 600 does not fit into an int, so the
+    stock of the starport grows in every pass and not every ten minutes. [fixed]
+  1147:000D the same: one carryall takes all reinforcements that are due, whatever
+    their owner and place; without a free carryall a null pointer is used.
+  1147:000D the same: a reinforcement that is refused at the edge never comes.
+  1147:000D the same: a delivery that finds no free starport is not sent until
+    the next order. [fixed]
+  0A13:139B structure_request (structur.c): the last type in stock decides whether
+    another round is made, so the offer can be too small. [fixed]
+  32B4:0000 scenario_load (scenload.c): the "+" for repeated reinforcements is
+    looked for in the wrong word, so nothing repeats. (1.0.7+ corrects this.)
+
+Missions, score and saved games
+  11D0:0002 scenario_ended, scenario_won (level.c): compare with a time limit,
+    DS:3454, that nothing sets. TimeOut of the scenario file has no effect.
+  330B:050C save_pc, 32C3:0603 load_pc (savegame.c, loadgame.c): a stopped script
+    runs again after loading. [fixed]
+  3311:0095 finish_load (mission.c): counts units and structures off the map; the
+    upper left corner and the tile 63,63 can be uncovered. [fixed]
+  3311:08F0 reset_game (mission.c): a structure waiting to be placed leaves its
+    selection frame to the next mission. [fixed]
+  32B7:0000 map_generate (gameinit.c): for one seed in four the limit for dunes is
+    the largest possible and not none.
+  32B7:0000 the same: the last row of squares reads behind the map, so the lower
+    edge comes out lower.
+  3318:0FD3 fame_score (score.c): the spice counts start at 0 again past 65535.
+    [fixed]
+  32E8:0345 help_run (uimode.c): the game clock runs on while the mentat's help is
+    open. [fixed]
+
+Screens, texts and sound
+  0EB1:0964 message_bar_update (gui.c): a message that arrives while the bar
+    scrolls has no colour set and can be invisible.
+  0EB1:0ED3 panel_draw (gui.c): "Spice holds" can be more than "Max". [fixed]
+  0EB1:062E credit_draw (gui.c): a slowly falling counter ticks twice for each
+    credit.
+  3303:0EB4 region_caption (stratmap.c): captions of the strategic map are not
+    held for their 90 ticks.
+  3318:0B4E fame_heading (score.c): from the main menu, without a house, the
+    colour and its channel are read unset. [fixed]
+  3318:0B4E the same: the colour to restore is saved through a pointer that is not
+    set yet. [partly]
+  32DF:0300 help_choose (menthelp.c): sets the colour of a topic row in the wrong
+    field.
+  3294:01CB purchase_previous (factory.c): at the start of the list it bounces the
+    way the end of the list does.
+  3294:0511 purchase_invoice (factory.c): looks for widget 10 where the numbers
+    are 46 to 58, so it does not wait for the mouse button.
+  3320:0114 scroll_arrow (scrollbr.c): the arrows of the mentat's list take clicks
+    eight widths to the right.
+  32F1:0855 menu_build (options.c): a % in the name of a saved game is read as a
+    format.
+  32F1:0DC8 menu_palette_dim (options.c): sends the old palette; the darker one
+    comes only with the next change.
+  0EB1:01BF dialog_wrap (gui.c): never ends for a word wider than the line.
+  17BE:1BE7 unit_action_button (unit.c): searches words as bytes, so it may
+    release the wrong button.
+  1B3C:0069 driver_enable_b (sounddrv.c): switches the music and returns the
+    state of the effects.
+
+
+2  Tests that are wrong or have no effect
+-----------------------------------------
+
+  044B:06DD selection_cycle (gameloop.c): no test whether there is a structure.
+  05C2:1605 minimap_tile_draw, 05C2:189D image_for_house (mapview.c): let one
+    number too many pass (4096; 354).
+  05C2:0306 minimap_queue_add, 05C2:1605 (mapview.c): map_scale + 1 is never 0, so
+    the outline bit decides nothing.
+  0E1B:0358 team_get (teampool.c): accepts 0..101; there are 16 teams. [fixed]
+  11D0:08F5 visibility_add (level.c): takes the team after the unit's own.
+  11D0:0BC4 visibility_clear (level.c): counts allied units out on the wrong side.
+    [fixed]
+  17BE:0AF3 unit_damage (unit.c): the test for a Fremen squad is never true. [fixed]
+  075E:0007 structure_update_all (struscr.c): two tests for the repair bay in the
+    production step are never true.
+  0EB1:0241 dialog_show (gui.c): tests a bit that has been cleared.
+  1508:0100 unit_update_all (unitscr.c): runs one script instruction more than set.
+  1508:26E2 vm_drop_check (unitscr.c): the answer for a foreign structure is the
+    opposite of the others. Not reached with the scripts of v1.0.
+  0A13:24DD structure_can_upgrade (structur.c): reads one entry too far for a
+    heavy factory of level 3; the answer is right by luck.
+  32CC:0B1F spice_edge, 32CC:1253 map_fog_edge, 32CC:1143 Map_Cell (map.c): their
+    tests for the edge of the map are never true.
+  32C0:0000 Desired_Facing256 (math.c): reads one entry too far, without effect.
+  32D9:0302 mentat_animate (mentscrn.c), 32F1:06AE menu_edit_name (options.c): a
+    test whose result is replaced at once.
+  32DF:0151 help_poll (menthelp.c): ten keys that can never match.
+  32F1:009C menu_run (options.c): looks a widget up with bit 8000h still set.
+  32A7:0000 victory_controls_draw (victory.c): looks for widgets that do not
+    exist. Not reached.
+  3320:08E6 scroll_from_pixel (scrollbr.c): divides by 0 for a list that fits.
+  32B7:1144 profile_load (gameinit.c): short lines of PROFILE.INI take over old
+    numbers.
+  32B4:0000 scenario_load (scenload.c): an unknown word for a place reads low
+    memory; a single tile key clears the wrong byte.
+  32E5:0200 menu_poll (menulist.c): the area for the pointer uses another width
+    than the text.
+  32A1:000B ui_list_poll_key (widget.c): stops at the first key let go. Not
+    reached.
+  32A1:0063 ui_list_dispatch (widget.c): widgets behind a pressed one lose their
+    selected state.
+  247E:0BB9 pool_contains (xmspool.c): accepts index 2 of 2 parts.
+  1D19:0184 file_preload_size (file.c): the test for the end of the catalogue
+    reads address 0.
+  3282:0799 audio_effect_load (audio.c): the size of a file is not compared with
+    the buffer; no file of the game is too large.
+  1B3C:08FB driver_sequence_b_volume (sounddrv.c): accepts sequence 120 of 0..119.
+
+
+3  Memory, order and missing steps
+----------------------------------
+
+  11D0:07ED missile_launch (level.c): reads the missile after freeing it.
+  17BE:087D unit_create (unit.c): writes 0 over the origin that was just set.
+  12C5:051A image_stamp_ground (stamp.c): reads a list from a single word.
+  32CC:1418 Create_Spice (map.c), 04F2:0007 explosion_start (explosn.c): do not
+    test the edge of the map; spice and the bit of an explosion can be written
+    into the first units.
+  0E53:0003 structure_recount, 0DBC:012C unit_recount: use one counter for two
+    things. [fixed]
+  09E8:0189 object_unpair (link.c): a unit on its way to the object keeps its
+    target.
+  10CF:03EB path_reduce (path.c): after a step back is struck out, later tests ask
+    for the wrong tile.
+  11D0:050E palace_activate (level.c): without a free tile no saboteur, and the
+    next try comes at once; a missile without a target is lost. [partly]
+  1147:000D house_update_all (house.c): starts the voice for a lost mission and
+    stops it at once.
+  327F:0000 main (main.c): the memory for voices and music does not fit into an
+    int; a program block of 512 KB would count as negative.
+  32B7:16A8 initialize_game (gameinit.c): sprites are coloured through a table that
+    is not filled yet; they are loaded again before a mission.
+  08C1:0CD8 ui_selection_icon_draw (widggame.c), 0EB1:0ED3 panel_draw (gui.c): leave
+    page 2 selected in one case.
+  3290:0000 credits_scroll, 3290:0819 credits_play (credits.c), 32EC:0000
+    sequence_start (sequence.c): read in front of or behind small tables.
+  3318:0572 fame_open (score.c): the pointer stays hidden without a file or with a
+    full disk. [partly]
+  3318:10FC fame_insert (score.c): a checksum that adds the same byte 34 times;
+    nothing reads it.
+  3311:0DCE house_choose (mission.c): loses three small blocks of memory.
+  1331:000C icon_load (iconload.c): may ask for the palettes with a wrong size.
+  3282:04AF audio_effect_control (audio.c): the finale takes the letter of house -2.
+  32F9:0000 scenario_save (scensave.c): two buffers without a test. Not reached.
+    [gone]
+  32FC:0055 ini_write_number, 32FC:03C8 ini_get (ini.c): names and lists without a
+    test of the room.
+  32FC:03C8 ini_get, 32FC:07EF ini_trim (ini.c): read an unset value; read in
+    front of an empty text. [fixed]
+
+
+4  Files, drivers and hardware
+------------------------------
+
+Classic has code of its own in place of these. Most are in the assembly.
+
+  1D19:0AF6 file_read, 1D19:0EA6 file_write (file.c): a DOS error counts as 65535
+    bytes; writing from extended memory copies up to 32000 bytes into 5000;
+    reading loops for ever with less than 32 bytes free, and looks at entry -1.
+  1D19:0204 file_open, 1D19:1211 file_seek (file.c): an archive opened for writing
+    is freed while others use it [partly]; a loose copy of a member keeps the
+    member's place; seeking from the end differs by the kind of file.
+  2196:027F whole_file_load (utility.c), 22CC:000F font_load (fontload.c),
+    32C9:020F picture_load (picture.c): after an error they free or leave open
+    what they should not.
+  1B3C:05CA driver_bank_load_a, 1B3C:0B96 driver_records_supply, 1B3C:041B
+    driver_file_load, 1B3C:0F3D driver_install_b, 1B3C:12C8 driver_install
+    (sounddrv.c): missing tests for a null name, a missing timbre and a driver
+    that was refused.
+  258B:0D69 audio_driver_initialize, 258B:0750 timer_recompute, 258B:0C3B
+    audio_driver_register (audiodrv.asm): a full table, a timer without a period
+    and refused drivers are not handled.
+  200A:0359 graphics_rectangle_copy, 200A:06E1 graphics_page_rect_copy
+    (graphics.asm): a height of 0 makes 65536 rows; a rectangle cut at the left
+    or top lands at the wrong place.
+  200A:07BD graphics_glyph_draw, 200A:0D3B graphics_fill_rectangle, 200A:1162
+    graphics_tile_size_set (graphics.asm): empty glyphs, rectangles over the edge
+    and tiles of 8 by 8.
+  32A1:0729 ui_widget_draw (widget.c): the tile routine gets three of its four
+    arguments.
+  2738:0130 raster_draw (sprite.asm): scaled sprites are wrong at the edge [partly];
+    pixel_priority_wobble keeps the wrong value for a covered pixel.
+  271B:0014 wsa_frame_placement (wsaframe.asm), 27C1:0006 stipple (stiprect.asm):
+    positions outside the window or screen. Not reached.
+  1B37:0002 page_show_changes (pagechg.asm): never copies the last word.
+  2806:0043 ui_shortcut_translate (keyxlat.asm): '?' stands for the left mouse
+    button; no test of the range.
+  2814:0286 to 0D49 (keyboard.asm): Num Lock changes the characters of the cursor
+    keys and swallows Ctrl+Alt+Delete; Alt held at the start is missed; replays
+    can hang (nothing starts one).
+  27CF:000E mouse_button_event (mousedrv.asm): both buttons at once count as the
+    left one.
+  2978:0004 mouse_sprite_update (mousespr.asm): without memory the pointer stays
+    hidden.
+  2999:0189 mouse_hide_in_area (mousehid.asm): two areas are intersected and not
+    joined.
+  23AA:0006 clock_flag_set (clockbit.c): returns the state of the next bit.
+  2A1E:006C xms_allocate, 2A1E:017B xms_lock (xms.asm): lose the error code.
+  2145:0260 memory_reallocate (memory.c), 21F8:00F3 pointer_move (farptr.asm),
+    290D:0008 memory_swap (delta.asm), 293A:0008 memory_copy (memxfer.asm),
+    29E2:000E sprite_colors_remap (remap.asm): wrong in cases that no caller has.
+
+
+5  New in v1.07
+---------------
+
+  structure_death (structur.c): with a construction yard the structure in work
+    dies too, but its record is never freed.
+  structure_request (structur.c): a unit of the starport that cannot be made is
+    paid back at the usual price, and only one of them.
+  structure_allocate (strupool.c): gives out the records for slabs and walls
+    without a test.
+  house_update_all (house.c): does not test that the starport still stands.
+  unit_deliver (unit.c): always finds the carryall it has just made.
+  unit_priority (unit.c), Unit_Mark (map.c): troopers and launchers can aim at
+    aircraft, but an enemy aircraft is seldom marked as seen. Seen in play.
+  prey_score (unit.c): a worm passes over wheeled units that move close by.
+  unit_move (unit.c): works out whether a wall stops a sonic blast and does not
+    use it.
+  unit_list_sort_pass (unitpool.c): does not count the last unit in sight.
+  reference_edge_distance (refer.c): takes the layout by the wrong type.
+  vm_pickup (unitscr.c): takes the first idle refinery, not the nearest.
+  vm_structure_refine (struscr.c): the enemy's spice gets the allies' number.
+  team_strike (team.c): a branch switched off with "0 &&".
+  ini_get (ini.c): ";" starts no comment any more. Old lines in SCENA002 to 004,
+    SCENH004 and SCENH008 count again.
+  text_unescape (textcode.c): runs past the end of a text that ends in an escape.
+  palette_animate (gameloop.c): "Place it" blinks no longer for a sound building.
+  fame_heading (score.c): colour 255 is restored as 0.
+  game_run (gameloop.c), wsa_read_frame_offset (wsa.c): a null pointer for "FRE"
+    alone on the command line; a wrong answer for a missing frame.
+
+
+6  Looks wrong but is not
+-------------------------
+
+  17BE:2F70 step_cost (unit.c): a diagonal step costs less than a straight one.
+  17BE:1F82 unit_speed (unit.c): speeds are cut to steps, and the speed of the
+    game counts twice.
+  075E:0007 structure_update_all (struscr.c): a repair pays one step more.
+  075E:0BA0 vm_structure_deploy (struscr.c): the hint about spice comes for any
+    unit that leaves a building.
+  32D9:108D mentat_manual_questions (mentscrn.c): in many copies every answer is
+    right. That is a changed byte in the file, not Westwood's code.
+  Scenario.win_flags says when a mission ends, lose_flags whether it was won.

@@ -1,0 +1,182 @@
+{
+ "note": "Replay the Hall of Fame file written by the DOS native_win test in a fresh copy. Open and clear it.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {
+  "SAVEFAME.DAT": {
+   "hex": "f7c5d0c8a3a2a1a0afaeadacabaaa9a8b7b6b5b4b3b2b1b0bfbec8bcb9bab8b886868584838281808f8e8d8c8b8a898897969594939291909f9e9d9c9b9a9998e7e6e5e4e3e2e1e0efeeedecebeae9e8f7f6f5f4f3f2f1f0fffefdfcfbfaf9f8c7c6c5c4c3c2c1c0cfcecdcccbcac9c8d7d6d5d4d3d2d1d0dfdedddcdbdad9d827262524232221202f2e2d2c2b2a292837363534333231303f3e3d3c3b3a393807060504030201000f0e0d0c0b0a090817161514131211101f1e1d1c1b1a191867666564636261606f6e6d6c6b6a696877767574737271707f7e7d7c7b7a797847464544434241404f4e4d4c4b4a494857565554535251505f5e5d5c5b5a5958a7a6a5a4a3a2a1a0afaeadacabaaa9a8b7b6b5b4b3b2b1b0bfbebdbcbbbab9b8"
+  },
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [
+  40,
+  190
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "name": "menu_with_fame",
+   "proves": "With SAVEFAME.DAT on the disk the main menu has the line Hall of Fame.",
+   "actions": [
+    [
+     "key",
+     "Escape"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      53,
+      58,
+      270,
+      122
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "lines_2_4",
+     "box": [
+      98,
+      153,
+      226,
+      188
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3,
+   "timeout": 20
+  },
+  {
+   "name": "fame_from_menu",
+   "proves": "The Hall of Fame from the main menu.",
+   "actions": [
+    [
+     "click",
+     125,
+     182
+    ]
+   ],
+   "regions": [
+    {
+     "name": "table",
+     "box": [
+      8,
+      80,
+      312,
+      140
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "buttons",
+     "box": [
+      60,
+      178,
+      256,
+      192
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "heading",
+     "box": [
+      60,
+      8,
+      254,
+      60
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "fame_clear",
+   "proves": "Clear List asks first.",
+   "actions": [
+    [
+     "click",
+     90,
+     185
+    ]
+   ],
+   "regions": [
+    {
+     "name": "question",
+     "box": [
+      17,
+      73,
+      306,
+      123
+     ],
+     "min": 0.98
+    }
+   ]
+  },
+  {
+   "name": "menu_without_fame",
+   "proves": "After Yes the file is gone and so is the line of the menu.",
+   "actions": [
+    [
+     "click",
+     60,
+     109
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      53,
+      58,
+      270,
+      122
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "lines_2_3",
+     "box": [
+      104,
+      161,
+      216,
+      182
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3
+  },
+  {
+   "name": "menu_exit",
+   "proves": "Exit Game ends the program from the main menu.",
+   "actions": [
+    [
+     "click",
+     125,
+     175
+    ]
+   ],
+   "regions": [
+    {
+     "name": "farewell",
+     "box": [
+      0,
+      0,
+      240,
+      16
+     ],
+     "min": 0.99
+    }
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  }
+ ]
+}

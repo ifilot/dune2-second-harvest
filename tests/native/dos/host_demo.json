@@ -1,0 +1,28 @@
+{
+"park": [300, 190],
+"note": "A session for host_demo.c, to try host_session.py without the game.",
+"clock": "1992-12-01 12:00:00",
+"runs": 2,
+"files": {"EXTRA.DAT": {"hex": "0102"}},
+"checkpoints": [
+{"name": "start", "proves": "The first picture.", "actions": [["wait", 0.5]],
+ "regions": [{"name": "keys", "box": [8, 48, 296, 96], "min": 0.99},
+             {"name": "buttons", "box": [40, 130, 180, 170], "min": 0.99}]},
+{"name": "typed", "proves": "Keys arrive with their codes.", "actions": [["key", "e"], ["key", "shift+Tab"], ["key", "L"]],
+ "regions": [{"name": "keys", "box": [8, 48, 296, 96], "min": 0.999},
+             {"name": "band", "box": [0, 0, 320, 40], "min": 0.5, "changed_from": "start"}]},
+{"name": "clicked", "proves": "Two clicks are counted.", "actions": [["click", 60, 150], ["right_click", 200, 100]],
+ "regions": [{"name": "clicks", "box": [308, 48, 317, 96], "min": 0.999}],
+ "again": {"when": "previous"}},
+{"name": "saved", "proves": "A file is written.", "actions": [["key", "s"]],
+ "regions": [{"name": "keys", "box": [8, 48, 296, 96], "min": 0.999}],
+ "activity": {"box": [0, 0, 320, 40], "seconds": 2, "min_distinct": 5, "max_still": 0.5},
+ "files": [{"name": "DEMO.SAV", "rule": "bytes"}]},
+{"name": "first_end", "proves": "The program ends.", "actions": [["key", "Escape"]],
+ "regions": [{"name": "farewell", "box": [0, 0, 240, 16], "min": 0.99}], "screen": "text", "exit": true},
+{"name": "again", "proves": "It starts a second time.", "actions": [["key", "space"], ["wait", 1], ["key", "m"]],
+ "regions": [{"name": "keys", "box": [8, 48, 296, 96], "min": 0.999}]},
+{"name": "second_end", "proves": "The second run ends too.", "actions": [["key", "Escape"]],
+ "regions": [{"name": "farewell", "box": [0, 0, 240, 16], "min": 0.99}], "screen": "text", "exit": true}
+]
+}

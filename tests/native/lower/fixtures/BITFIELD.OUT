@@ -1,0 +1,126 @@
+sizes 4 2 2 2 4 2 2 2 6 2
+Tile.ground  ff 01 00 00
+Tile.overlay 00 fe 00 00
+Tile.flags   00 00 ff 00
+Tile.index   00 00 00 ff
+Mixed.a      07 00
+Mixed.b      f8 00
+Mixed.c      00 ff
+Nibbles.a    0f 00
+Nibbles.b    f0 00
+Nibbles.c    00 ff
+Three.a      07 00
+Three.b      f8 1f
+Three.c      00 e0
+Middle.x     ff 00 00 00
+Middle.a     00 0f 00 00
+Middle.b     00 f0 00 00
+Middle.c     00 00 ff 00
+Middle.y     00 00 00 ff
+Signed.a     01 00
+Signed.b     fe 00
+Signed.c     00 ff
+Single.a     01 00
+Single.b     02 00
+Single.c     04 00
+Single.d     f8 ff
+Short.a      07 00
+Short.tail   00 ff
+Twelve.a     ff 0f 00 00 00 00
+Twelve.b     00 f0 00 00 00 00
+Twelve.tail  00 00 ff ff ff ff
+Bytes.a      07 00
+Bytes.b      f8 00
+Bytes.c      00 0f
+Bytes.d      00 f0
+Tile set     05 06 81 07
+t.ground                       2 u 00000005
+t.overlay                      2 u 00000003
+t.ground - 6                   2 u 0000ffff
+t.ground + t.overlay           2 u 00000008
+-t.ground                      2 u 0000fffb
+~t.overlay                     2 u 0000fffc
+t.ground << 8                  2 u 00000500
+t.ground * 20000               2 u 000086a0
+t.overlay - 4L                 4 s ffffffff
+t.ground > -1                  2 s 00000000
+t.ground - 6 < 0               2 s 00000000
+t.ground = 0x3ff               000001ff
+t.ground                       000001ff
+t.overlay = 200                00000048
+t.overlay                      00000048
+t.ground = -1                  000001ff
+t.overlay = -1                 0000007f
+t.ground                       00000000
+t.ground                       000001ff
+t.overlay                      0000007f
+t.ground                       00000008
+t.ground                       000001fe
+t.ground                       00000100
+t.ground                       00000000
+t.overlay                      0000000f
+t.ground++                     0000012c
+++t.ground                     0000012e
+t.overlay--                    00000064
+--t.overlay                    00000062
+t.ground++                     2 u 0000012e
+t.ground = 1                   2 u 00000001
+t.ground += 1                  2 u 00000002
+Tile after   03 c4 81 07
+t.ground                       00000034
+t.overlay                      00000034
+t.ground                       00000078
+m.a                            ffffffff
+m.b                            0000001f
+m.a                            2 s ffffffff
+m.b                            2 u 0000001f
+m.a < 0                        2 s 00000001
+m.b - 32                       2 u 0000ffff
+m.a + m.b                      2 u 0000001e
+m.a                            fffffffc
+m.a                            00000003
+m.a++                          00000003
+m.a                            fffffffd
+m.a                            fffffffd
+m.a                            00000003
+m.b                            00000000
+m.b                            00000001
+m.b = 40                       00000008
+m.a                            fffffffe
+Mixed        46 ff
+s.a                            ffffffff
+s.b                            ffffffc0
+s.c                            ffffffc8
+s.a                            2 s ffffffff
+s.c                            2 s ffffffc8
+s.b                            ffffffc0
+s.c                            ffffff80
+s.a == 1                       00000000
+s.a == -1                      00000001
+s.c < 0                        00000001
+o.a                            00000001
+o.b                            00000000
+o.c                            00000001
+o.d                            00001fff
+o.d                            00000000
+o.a                            2 u 00000001
+o.d                            2 u 00000000
+o.a - 2                        2 u 0000ffff
+o.b = 2                        00000000
+o.b                            00000000
+o.a                            00000000
+o.a                            00000001
+o.b                            00000001
+!o.a                           00000000
+Single       07 00
+b.a                            00000007
+b.b                            0000001f
+b.c                            ffffffff
+b.d                            00000007
+b.a                            2 s 00000007
+b.c                            2 s ffffffff
+b.a - 8                        2 s ffffffff
+b.b + b.a                      2 s 00000026
+b.a                            00000000
+b.d                            fffffff8
+Bytes        f8 8f

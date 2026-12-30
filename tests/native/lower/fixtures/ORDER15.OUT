@@ -1,0 +1,40 @@
+setlv & lg + 1: call first
+lg + 1 * setlv: call first
+setlv * lg + 1: call first
+lg * 3 + setlv: X first
+setlv + lg * 3: call first
+lg * 3 - setlv: X first
+setlv - lg * 3: call first
+lg * 3 < setlv: X first
+setlv < lg * 3: call first
+lg * 3 / setlv: call first
+setlv / lg * 3: X first
+lg * 3 & setlv: X first
+setlv & lg * 3: call first
+(long)g + setlv: X first
+setlv + (long)g: call first
+(long)g - setlv: X first
+setlv - (long)g: call first
+(long)g < setlv: X first
+setlv < (long)g: same
+(long)g / setlv: call first
+setlv / (long)g: X first
+(long)g & setlv: X first
+setlv & (long)g: call first
+(long)g * setlv: X first
+setlv * (long)g: call first
+la[g] + setlv: call first
+setlv + la[g]: call first
+la[g] - setlv: call first
+setlv - la[g]: call first
+la[g] < setlv: same
+setlv < la[g]: same
+la[g] / setlv: call first
+setlv / la[g]: same
+la[g] & setlv: same
+setlv & la[g]: same
+la[g] * setlv: call first
+setlv * la[g]: call first
+lg << 1 + setlv: X first
+setlv + lg << 1: call first
+lg << 1 - setlv: X first

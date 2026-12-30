@@ -1,0 +1,12 @@
+{
+ "note": "Play v1.0 through all the opening scenes without keyboard input.",
+ "clock": "1992-12-01 12:00:00",
+ "park": [319, 199],
+ "checkpoints": [
+  {"use": "westwood_logo"},
+  {"use": "virgin_logo"},
+  {"name":"after_film", "proves":"The full film plays through to the title menu.",
+   "actions":[], "settle":180, "timeout":30,
+   "regions":[{"name":"title","box":[0,0,320,140],"min":0.97}]}
+ ]
+}

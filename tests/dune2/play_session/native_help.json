@@ -1,0 +1,417 @@
+{
+ "note": "Atreides first mission. Verify the Mentat topic list, paging, an illustrated article, advice and exit.",
+ "clock": "1992-12-01 12:00:00",
+ "park": [
+  40,
+  190
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "use": "house_info"
+  },
+  {
+   "use": "join_question"
+  },
+  {
+   "use": "briefing"
+  },
+  {
+   "use": "briefing_end"
+  },
+  {
+   "use": "mission_start"
+  },
+  {
+   "name": "help_open",
+   "proves": "Click the Mentat button.",
+   "actions": [
+    [
+     "click",
+     48,
+     8
+    ]
+   ],
+   "regions": [
+    {
+     "name": "topics",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3
+  },
+  {
+   "name": "help_select",
+   "proves": "Down selects Advice.",
+   "actions": [
+    [
+     "key",
+     "Down"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "advice",
+     "box": [
+      152,
+      72,
+      187,
+      80
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 1.5
+  },
+  {
+   "name": "help_bottom",
+   "proves": "Page down to the last eleven rows.",
+   "actions": [
+    [
+     "key",
+     "Next"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "topics",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 1.5
+  },
+  {
+   "name": "help_top",
+   "proves": "Page up keeps the selected row.",
+   "actions": [
+    [
+     "key",
+     "Prior"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "topics",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 1.5
+  },
+  {
+   "name": "help_yard",
+   "proves": "Choose Construction Yard.",
+   "actions": [
+    [
+     "click",
+     196,
+     140
+    ]
+   ],
+   "regions": [
+    {
+     "name": "topics",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 4
+  },
+  {
+   "name": "help_more",
+   "proves": "Advance the illustrated subject.",
+   "actions": [
+    [
+     "key",
+     "space"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "speech",
+     "box": [
+      4,
+      1,
+      310,
+      12
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 1.5
+  },
+  {
+   "name": "help_return",
+   "proves": "Return to the list.",
+   "actions": [
+    [
+     "key",
+     "Escape"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "topics",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 1.5
+  },
+  {
+   "name": "help_advice",
+   "proves": "Ask for mission advice.",
+   "actions": [
+    [
+     "click",
+     177,
+     76
+    ]
+   ],
+   "regions": [
+    {
+     "name": "speech",
+     "box": [
+      4,
+      1,
+      310,
+      36
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 3
+  },
+  {
+   "name": "help_list",
+   "proves": "Return to the list from Advice.",
+   "actions": [
+    [
+     "click",
+     222,
+     177
+    ]
+   ],
+   "regions": [
+    {
+     "name": "topics",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 1.5
+  },
+  {
+   "name": "help_scroll",
+   "proves": "Scroll down one row with the arrow.",
+   "actions": [
+    [
+     "click",
+     299,
+     148
+    ]
+   ],
+   "regions": [
+    {
+     "name": "topics",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 1.5
+  },
+  {
+   "name": "help_up",
+   "proves": "Scroll back to the first row.",
+   "actions": [
+    [
+     "click",
+     299,
+     67
+    ]
+   ],
+   "regions": [
+    {
+     "name": "topics",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 1.5
+  },
+  {
+   "name": "help_orders",
+   "proves": "Read Orders with the keyboard.",
+   "actions": [
+    [
+     "key",
+     "Down"
+    ],
+    [
+     "key",
+     "Return"
+    ],
+    [
+     "wait",
+     1
+    ]
+   ],
+   "regions": [
+    {
+     "name": "speech",
+     "box": [
+      4,
+      1,
+      310,
+      36
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 1.5
+  },
+  {
+   "name": "help_back",
+   "proves": "Exit the article with the keyboard.",
+   "actions": [
+    [
+     "key",
+     "e"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "topics",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 1.5
+  },
+  {
+   "name": "help_exit",
+   "proves": "Exit the Mentat and resume the mission.",
+   "actions": [
+    [
+     "key",
+     "Escape"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "bar",
+     "box": [
+      0,
+      0,
+      180,
+      17
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 3
+  },
+  {
+   "name": "help_f1",
+   "proves": "F1 reopens the list from the first row.",
+   "actions": [
+    [
+     "key",
+     "F1"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "topics",
+     "box": [
+      128,
+      48,
+      312,
+      160
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 2
+  },
+  {
+   "name": "help_close",
+   "proves": "Click Exit and return to the game.",
+   "actions": [
+    [
+     "click",
+     219,
+     176
+    ]
+   ],
+   "regions": [
+    {
+     "name": "bar",
+     "box": [
+      0,
+      0,
+      180,
+      17
+     ],
+     "min": 1
+    }
+   ],
+   "settle": 2
+  }
+ ]
+}

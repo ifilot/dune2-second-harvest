@@ -1,0 +1,40 @@
+setc + (unsigned char)g: call first
+(unsigned char)g + setuc: X first
+setuc + (unsigned char)g: call first
+(c & uc) == setc: call first
+setc == (c & uc): call first
+(c & uc) == setuc: call first
+setuc == (c & uc): call first
+(c & uc) < setc: call first
+setc < (c & uc): same
+(c & uc) < setuc: call first
+setuc < (c & uc): same
+(c & uc) & setc: call first
+setc & (c & uc): call first
+(c & uc) & setuc: call first
+setuc & (c & uc): call first
+(c & uc) + setc: X first
+setc + (c & uc): call first
+(c & uc) + setuc: X first
+setuc + (c & uc): call first
+lg + setlv: call first
+setlv + lg: call first
+lg - setlv: call first
+setlv - lg: call first
+lg < setlv: call first
+setlv < lg: same
+lg / setlv: call first
+setlv / lg: X first
+lg & setlv: call first
+setlv & lg: call first
+lg * setlv: call first
+setlv * lg: call first
+lg + 1 + setlv: call first
+setlv + lg + 1: call first
+lg + 1 - setlv: call first
+setlv - lg + 1: call first
+lg + 1 < setlv: call first
+setlv < lg + 1: call first
+lg + 1 / setlv: call first
+setlv / lg + 1: X first
+lg + 1 & setlv: call first

@@ -1,0 +1,94 @@
+{
+ "westwood_logo": {
+  "logo": "b4147512921ff5e8226afbca22f5bcb53bcae78bfcb7c18b37dfc995aa137449"
+ },
+ "virgin_logo": {
+  "logo": "7793e8149ca6cf453d222b842b780d6ab1ca3119fc86eacb6b4149cf5be0cbbf"
+ },
+ "main_menu": {
+  "title": "1c73b78ada087399786f71aa5f967b143b7e8b8e9c9686187a0e840b80483293",
+  "lines_2_3": "3e734b2bfbcc936f5c74f653b8f0f105cea3f765bf329ffd4df987034bc11300",
+  "version": "a1462d59a20256dd599d002280e3c353a4e91839e1b1ba9567daf6d09e6e5cbe"
+ },
+ "house_select": {
+  "houses": "3558e6809a47e9425a27b05456f0f6c98ad1b2aec0a744954c680291dbfef997"
+ },
+ "house_info": {
+  "crest": "d68aeb8dc94230ef51a6ea276f9b8822233de3428d686a4dff0f7280edb646db",
+  "no_buttons_yet": "bf60329614ace7cc6acd19b756ed6e989acf3e35913ad362288c121472292d09"
+ },
+ "join_question": {
+  "question": "01e1b7903ee86243f33e2df10227a1dbe40f647b2b40d3e99def8aeda7a03119",
+  "yes_no": "2de0fca5fd35e87b1b276735acbceb67c63b1a562239432ec91a3eb0b47318fe"
+ },
+ "briefing": {
+  "picture": "5115169cb1dff366cf62ea9969f557edabe90323732212a03cc7295933c98893",
+  "no_buttons_yet": "2212375356c5aa91d3607761a3ef2938afebe4538db00829837b78bbe79344ed"
+ },
+ "briefing_end": {
+  "picture": "5115169cb1dff366cf62ea9969f557edabe90323732212a03cc7295933c98893",
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "mission_start": {
+  "top_bar": "3fde350ad970ecb0b94c792619f12a1f63f77e3ea8e91ff339d3548f79d6ac9f",
+  "credits": "3eede3de5901d47dc3520099d9c3a32e10897b74b9c78292a65821db734ca2bf",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "build_label": "e292ca1264ff7d7f1f15f8d98b101dea3a451c9fa0f54bddc40b557fee604bd6",
+  "radar": "512276ba31e749a6c37eac7b73e9b31bc9eb0d765d5cf71d794283820d96b915",
+  "rock_on_map": "fa7abcaed1adc67a99f71c705f2f6205379517936271b330a4c0a92a249b15e4"
+ },
+ "build_started": {
+  "status_line": "abdda535e9c095120d6f26da6708d98aa2628926886880264ae4f52d0e4fd38e",
+  "panel_top": "963369e299df2221b979868db111d36e429ce2cf79696d1b2cdc5a0aa0c802ae"
+ },
+ "unit_selected": {
+  "panel": "a88797cfa72bbc483109c7b54523f850a58e3cc335f82b487abeaf355e1d6e53",
+  "status_line": "bcefa89600f0168b5bb7be6605fb906d88188e91bbac57751ef2d3b10a9f7695"
+ },
+ "move_order": {
+  "panel": "52f1e87de814ad0e0a91465f4312dbef5f09fda0728bde73ea412771a862a390"
+ },
+ "unit_moved": {
+  "panel": "a88797cfa72bbc483109c7b54523f850a58e3cc335f82b487abeaf355e1d6e53"
+ },
+ "map_scrolled": {
+  "radar": "604017752022a3b6ed41f5bcf14b70c00d02ec23d514831fdf2991937109934d"
+ },
+ "map_back": {
+  "radar": "512276ba31e749a6c37eac7b73e9b31bc9eb0d765d5cf71d794283820d96b915",
+  "rock_on_map": "fa7abcaed1adc67a99f71c705f2f6205379517936271b330a4c0a92a249b15e4"
+ },
+ "yard_hint": {
+  "hint_text": "c4253cfa1c4373c653b9e4fa22f1390f7818d91263eb73146b7239e50dbdcee5"
+ },
+ "slab_ready": {
+  "credits": "6e313f641917af3e146061ffd525b73b9ad00a89a8a20df4a09de90e67d23959"
+ },
+ "place_slab": {
+  "panel": "130e8af53499bc9b7c5b1b6afbc370ae7fd776b0c5c96be7a9aaa8116838be5d"
+ },
+ "slab_hint": {
+  "hint_text": "0e583f33075e08b6c3e40dc2e4d1dafc9189af43028cb938426a764717fd028a",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8"
+ },
+ "slab_placed": {
+  "slab_tile": "17bfa55707f17c6e26baa8b34ec841e29b5e95031601946812c9ce1a38448528",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "build_label": "e292ca1264ff7d7f1f15f8d98b101dea3a451c9fa0f54bddc40b557fee604bd6"
+ },
+ "run_20_s": {
+  "top_bar": "3fde350ad970ecb0b94c792619f12a1f63f77e3ea8e91ff339d3548f79d6ac9f",
+  "credits": "6e313f641917af3e146061ffd525b73b9ad00a89a8a20df4a09de90e67d23959",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "radar": "512276ba31e749a6c37eac7b73e9b31bc9eb0d765d5cf71d794283820d96b915"
+ },
+ "options_menu": {
+  "menu": "75a03e919d9ddbd8ceffaf9519f597f3effb2193513057f8108f73c27346e5ad"
+ },
+ "quit_question": {
+  "question": "b4d81f6711d3dd04d110bbb1875c92f060d0a67110915b5edd78a47d01f6d2e0"
+ },
+ "exit_to_dos": {
+  "farewell": "986c7fe9cbccbe44610d3af7bbbf54ce49fd456efa1a830922b48d8bc16a68f9"
+ }
+}

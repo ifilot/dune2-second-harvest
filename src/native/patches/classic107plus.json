@@ -1,0 +1,213 @@
+{
+ "name": "classic107plus",
+ "title": "1.0.7+",
+ "base": "v1.07",
+ "list": "MrFlibble, \"Dune 2 v1.07 Fix\" (2009); the rules are ours",
+ "program": ["--repeating-reinforcements", "--slabs-stop-decay"],
+ "rules": [
+  {"id": "teams-tracked", "item": "A", "archive": "SCENARIO.PAK", "section": "TEAMS", "find": ",Track,", "write": ",Tracked,", "places": [
+    ["SCENA008.INI", 2, "2c6067381a7e0598306517ef48f784a2acd3dfdc756bb3aaa400ad2e5fc5f457"],
+    ["SCENA009.INI", 2, "2c6067381a7e0598306517ef48f784a2acd3dfdc756bb3aaa400ad2e5fc5f457"],
+    ["SCENA010.INI", 2, "2c6067381a7e0598306517ef48f784a2acd3dfdc756bb3aaa400ad2e5fc5f457"],
+    ["SCENA011.INI", 3, "539d8cc9269a6bc44e99340e625fda7004acc4c889cc4df70e0b596a46cd6e2a"],
+    ["SCENA012.INI", 3, "539d8cc9269a6bc44e99340e625fda7004acc4c889cc4df70e0b596a46cd6e2a"],
+    ["SCENA013.INI", 3, "539d8cc9269a6bc44e99340e625fda7004acc4c889cc4df70e0b596a46cd6e2a"],
+    ["SCENA014.INI", 3, "d594e5afe4635cda6a231859ea0d7b2165c3311b6f894805868f8823c35a8814"],
+    ["SCENA015.INI", 3, "d594e5afe4635cda6a231859ea0d7b2165c3311b6f894805868f8823c35a8814"],
+    ["SCENA016.INI", 3, "d594e5afe4635cda6a231859ea0d7b2165c3311b6f894805868f8823c35a8814"],
+    ["SCENA017.INI", 3, "3b71aefcefc652d1a8764e0bf69fe6ded66eceb5d0d49f916ebc2effdda6454d"],
+    ["SCENA018.INI", 3, "3b71aefcefc652d1a8764e0bf69fe6ded66eceb5d0d49f916ebc2effdda6454d"],
+    ["SCENA019.INI", 3, "3b71aefcefc652d1a8764e0bf69fe6ded66eceb5d0d49f916ebc2effdda6454d"],
+    ["SCENA020.INI", 4, "318fe02d909efeb9c8395051390e58378fa0bb43e619e05a2a2bc695f3709e49"],
+    ["SCENA021.INI", 4, "0f8ba10eb46936457fcf876295ff25b5bb40f53cf20f9b604b8af36dbbf554cd"],
+    ["SCENA022.INI", 6, "897038d4116c40439d67209cf8a64a7c4ef72cddb01088387e887a536b8c20d9"],
+    ["SCENH008.INI", 2, "3d7ab2254e5291d667f41c46830a85679183e411f9448e3213689203c6533da6"],
+    ["SCENH009.INI", 2, "ba930a808006234d5cb9c07a4ded00dbcd858072055d2b13eb1f19afb16ef90a"],
+    ["SCENH010.INI", 2, "ba930a808006234d5cb9c07a4ded00dbcd858072055d2b13eb1f19afb16ef90a"],
+    ["SCENH011.INI", 3, "db02559a0fa42e1b1e9d80f12dfe10789f46c4d0c04fbcab2f47396c682bf984"],
+    ["SCENH012.INI", 3, "db02559a0fa42e1b1e9d80f12dfe10789f46c4d0c04fbcab2f47396c682bf984"],
+    ["SCENH013.INI", 3, "6980a7bfc427f3f6d4f3227844fa6e5aaaf76c3aa198f967fdd2354fe031e4a8"],
+    ["SCENH014.INI", 3, "96f84d86ce3f47963d4cf64f1842858fb386d227fe9e5bd19351f562d7c99243"],
+    ["SCENH015.INI", 3, "96f84d86ce3f47963d4cf64f1842858fb386d227fe9e5bd19351f562d7c99243"],
+    ["SCENH016.INI", 3, "96f84d86ce3f47963d4cf64f1842858fb386d227fe9e5bd19351f562d7c99243"],
+    ["SCENH017.INI", 3, "11e264689c69b8b3d8d1bb25988631554ed7d665a731a159cb9908ea387ac8c7"],
+    ["SCENH018.INI", 3, "11e264689c69b8b3d8d1bb25988631554ed7d665a731a159cb9908ea387ac8c7"],
+    ["SCENH019.INI", 3, "11e264689c69b8b3d8d1bb25988631554ed7d665a731a159cb9908ea387ac8c7"],
+    ["SCENH020.INI", 4, "2b77eaffd660348e76ecc9f0916017b8ac6cfc0ee258053439051327a3d16a57"],
+    ["SCENH021.INI", 4, "b6e8908908d4ab77302fb3848748df497a15f47d8cd02ba45bf67f6bea65efbd"],
+    ["SCENH022.INI", 6, "1d6251195cfe9d6b9ed7e64fb38826d0a4d63622441434283a121b2cbe1c630e"],
+    ["SCENO008.INI", 2, "205824624bfd88e70c48a111d9398e80949b8bac3444d3346a214e26cde7a955"],
+    ["SCENO009.INI", 2, "205824624bfd88e70c48a111d9398e80949b8bac3444d3346a214e26cde7a955"],
+    ["SCENO010.INI", 2, "205824624bfd88e70c48a111d9398e80949b8bac3444d3346a214e26cde7a955"],
+    ["SCENO011.INI", 3, "34d320fc23e7dcab1133695070865f3d5e0f2d33047f4220a2d6199d1d54f68b"],
+    ["SCENO012.INI", 3, "b456e3009d3067320a1accba4195fd961797ab8e1f5047dc49cadf47b6f598ae"],
+    ["SCENO013.INI", 3, "34d320fc23e7dcab1133695070865f3d5e0f2d33047f4220a2d6199d1d54f68b"],
+    ["SCENO014.INI", 3, "c4ab46d447eb76efbca246ec79c835eb2ec548d7b14b2f5d27328a2ec1bc5b6b"],
+    ["SCENO015.INI", 3, "c4ab46d447eb76efbca246ec79c835eb2ec548d7b14b2f5d27328a2ec1bc5b6b"],
+    ["SCENO016.INI", 3, "c4ab46d447eb76efbca246ec79c835eb2ec548d7b14b2f5d27328a2ec1bc5b6b"],
+    ["SCENO017.INI", 3, "4837311e3c01d84c766ad0e68dd31a7a81724c6aa4e013429a7eaa545db85fbb"],
+    ["SCENO018.INI", 3, "4837311e3c01d84c766ad0e68dd31a7a81724c6aa4e013429a7eaa545db85fbb"],
+    ["SCENO019.INI", 3, "4837311e3c01d84c766ad0e68dd31a7a81724c6aa4e013429a7eaa545db85fbb"],
+    ["SCENO020.INI", 4, "961eba29a8467307fa9eaf78b5960be7ed88f11f459538a5256171fa3ae2c95a"],
+    ["SCENO021.INI", 4, "fff693dcb066654c63aa815ed84909ed90e3500d135b7d4a956bd7422b574310"],
+    ["SCENO022.INI", 6, "3f2737924b4b0e924b06c94520dc5f78129b68f550eadcd697f1f5b95d59faff"]
+  ]},
+  {"id": "teams-wheeled", "item": "A", "archive": "SCENARIO.PAK", "section": "TEAMS", "find": ",Wheel,", "write": ",Wheeled,", "places": [
+    ["SCENA005.INI", 3, "7b5e70a8511b0ad1a441afea80bdb28a3eb823851b30cd4f1293842d5afa71ca"],
+    ["SCENA006.INI", 3, "7b5e70a8511b0ad1a441afea80bdb28a3eb823851b30cd4f1293842d5afa71ca"],
+    ["SCENA007.INI", 3, "488e2ce65c7e74bcd2f8524371b7fe89e646f85756d9957cc339487e2c4a6106"],
+    ["SCENA008.INI", 2, "a4ce19fc6cbe3c3e6f6eed228991873947077ca1c67961fa5390c08b17fdbaa8"],
+    ["SCENA009.INI", 2, "a4ce19fc6cbe3c3e6f6eed228991873947077ca1c67961fa5390c08b17fdbaa8"],
+    ["SCENA010.INI", 2, "a4ce19fc6cbe3c3e6f6eed228991873947077ca1c67961fa5390c08b17fdbaa8"],
+    ["SCENA011.INI", 2, "70839ddf7621aea923a9698be8305d9b9b6f3984d3d908a1eee6ab10e4ce289f"],
+    ["SCENA012.INI", 2, "70839ddf7621aea923a9698be8305d9b9b6f3984d3d908a1eee6ab10e4ce289f"],
+    ["SCENA013.INI", 2, "70839ddf7621aea923a9698be8305d9b9b6f3984d3d908a1eee6ab10e4ce289f"],
+    ["SCENA014.INI", 2, "a41fb2c9bff5cc12ddac6c2aa8c8a89487c16695373eeecac02dbcbb64565b80"],
+    ["SCENA015.INI", 2, "a41fb2c9bff5cc12ddac6c2aa8c8a89487c16695373eeecac02dbcbb64565b80"],
+    ["SCENA016.INI", 2, "a41fb2c9bff5cc12ddac6c2aa8c8a89487c16695373eeecac02dbcbb64565b80"],
+    ["SCENA017.INI", 2, "4464413cb43c5a5de4c9291003198f3882f05649f03b254a087097267407ac8a"],
+    ["SCENA018.INI", 2, "4464413cb43c5a5de4c9291003198f3882f05649f03b254a087097267407ac8a"],
+    ["SCENA019.INI", 2, "4464413cb43c5a5de4c9291003198f3882f05649f03b254a087097267407ac8a"],
+    ["SCENA020.INI", 2, "dcf8affea95a477a7e14d8d03e8fc4b4846430f9b05afa3bd9e1721558333b7a"],
+    ["SCENA021.INI", 2, "9867a33f0b39f6c655cfe976261064f046a44044194dc7c566c67273532869e8"],
+    ["SCENA022.INI", 2, "8e3d503bbd63aa3cd06e8e1914565625fadc0570c40c150593afcec632298b30"],
+    ["SCENH005.INI", 3, "153e96fbbe19665a77aa787f9711abec27e0c13a25b9aab65affa6d4f8111785"],
+    ["SCENH006.INI", 3, "1b7bf27c4dcb21c23c56404794c19fe4c75b8398c0a2b699cdf7536ac3561f2c"],
+    ["SCENH007.INI", 3, "ef2d7a73818079e39da53461a9109cd2bc2a8ca83d2b75548d3b101416c8de5d"],
+    ["SCENH008.INI", 2, "c27c91a9366c2b4ac82125b1b9498675112379a4ed18b0f730d307db454fce64"],
+    ["SCENH009.INI", 2, "e625a21aad7dbccaa7a3c11bf82b6b1efd8a45e6e604f074528f3db8a13b8d6b"],
+    ["SCENH010.INI", 2, "c27c91a9366c2b4ac82125b1b9498675112379a4ed18b0f730d307db454fce64"],
+    ["SCENH011.INI", 2, "5d14cdc2c58943cb71a333c8fb0aac097696eda66a6169177223419f1050b435"],
+    ["SCENH012.INI", 2, "5d14cdc2c58943cb71a333c8fb0aac097696eda66a6169177223419f1050b435"],
+    ["SCENH013.INI", 2, "5d14cdc2c58943cb71a333c8fb0aac097696eda66a6169177223419f1050b435"],
+    ["SCENH014.INI", 2, "97df132b6dbb866e74c819c2d97eb6d2f09a8cb96d20a121e60203e96ab70de0"],
+    ["SCENH015.INI", 2, "97df132b6dbb866e74c819c2d97eb6d2f09a8cb96d20a121e60203e96ab70de0"],
+    ["SCENH016.INI", 2, "97df132b6dbb866e74c819c2d97eb6d2f09a8cb96d20a121e60203e96ab70de0"],
+    ["SCENH017.INI", 2, "877ab1492cfcd0e5d512fb88b65ab4f8d981745ab207c05a44700504df8ed5f1"],
+    ["SCENH018.INI", 2, "877ab1492cfcd0e5d512fb88b65ab4f8d981745ab207c05a44700504df8ed5f1"],
+    ["SCENH019.INI", 2, "877ab1492cfcd0e5d512fb88b65ab4f8d981745ab207c05a44700504df8ed5f1"],
+    ["SCENH020.INI", 2, "f1b6e5062a76b71391c1bba18bdaea1a8e6f61f0cfeb820b0d5fcf0e066d01f4"],
+    ["SCENH021.INI", 2, "102f1232e286c1f649b7f17b39b6482b03aa20bb180fdd3201ee4e8b18b3b3d9"],
+    ["SCENH022.INI", 2, "6f10af0ffff1ed27fd0dc49f8131d1578539e02c67c3a616851cb95d7f0374d9"],
+    ["SCENO005.INI", 3, "795e963ccf41e8ab3f313298121db3f4e83dec9bd6b7012106daf1c2329f7b03"],
+    ["SCENO006.INI", 3, "795e963ccf41e8ab3f313298121db3f4e83dec9bd6b7012106daf1c2329f7b03"],
+    ["SCENO007.INI", 3, "795e963ccf41e8ab3f313298121db3f4e83dec9bd6b7012106daf1c2329f7b03"],
+    ["SCENO008.INI", 2, "5f684c0fafcc9c911667a7ac7d5b53f258332525d0a7d79346a377dde5652084"],
+    ["SCENO009.INI", 2, "5f684c0fafcc9c911667a7ac7d5b53f258332525d0a7d79346a377dde5652084"],
+    ["SCENO010.INI", 2, "5f684c0fafcc9c911667a7ac7d5b53f258332525d0a7d79346a377dde5652084"],
+    ["SCENO011.INI", 2, "5b1714fe967e031b6d1146b8fa932e6cdfa98718adb7870b920dc9cdd8e2daea"],
+    ["SCENO012.INI", 2, "5b1714fe967e031b6d1146b8fa932e6cdfa98718adb7870b920dc9cdd8e2daea"],
+    ["SCENO013.INI", 2, "5b1714fe967e031b6d1146b8fa932e6cdfa98718adb7870b920dc9cdd8e2daea"],
+    ["SCENO014.INI", 2, "0a2c01a6369d5ee6880b670bf97798307a5eeda4e1dd5027d34384e447c24d89"],
+    ["SCENO015.INI", 2, "0a2c01a6369d5ee6880b670bf97798307a5eeda4e1dd5027d34384e447c24d89"],
+    ["SCENO016.INI", 2, "0a2c01a6369d5ee6880b670bf97798307a5eeda4e1dd5027d34384e447c24d89"],
+    ["SCENO017.INI", 2, "6aa430ac1c4c686e57d1b21cf779d171d78ea7c4770d87ae824d04b62886b951"],
+    ["SCENO018.INI", 2, "6aa430ac1c4c686e57d1b21cf779d171d78ea7c4770d87ae824d04b62886b951"],
+    ["SCENO019.INI", 2, "6aa430ac1c4c686e57d1b21cf779d171d78ea7c4770d87ae824d04b62886b951"],
+    ["SCENO020.INI", 2, "8248138e5632e81c98ad1b2740cabec5adbd13174f1c115a8fbd9264507bcffc"],
+    ["SCENO021.INI", 2, "e932eb8bf04eaa3d1d48a064da47a8a40e6cc0206555153b99410ef5df0905bb"],
+    ["SCENO022.INI", 2, "292f8f8200a71eca8b44897b90fc7fedb433276839ad82afc0bc27d789450023"]
+  ]},
+  {"id": "max-units-harkonnen", "item": "B", "archive": "SCENARIO.PAK", "section": "Harkonnen", "find": "MaxUnits=", "write": "MaxUnit=", "places": [
+    ["SCENA005.INI", 1, "b1f2a52818b6d59f7a8bf319ef5fbf4c12cc555ac1657a59711edf606f26fdbc"],
+    ["SCENO017.INI", 1, "ab2693e9d715a9a4ad49d0b711b25165d55b10f9a0dd41408ed117b21c4267c6"],
+    ["SCENO018.INI", 1, "ab2693e9d715a9a4ad49d0b711b25165d55b10f9a0dd41408ed117b21c4267c6"],
+    ["SCENO019.INI", 1, "ab2693e9d715a9a4ad49d0b711b25165d55b10f9a0dd41408ed117b21c4267c6"]
+  ]},
+  {"id": "max-units-atreides", "item": "B", "archive": "SCENARIO.PAK", "section": "Atreides", "find": "MaxUnits=", "write": "MaxUnit=", "places": [
+    ["SCENH017.INI", 1, "ab2693e9d715a9a4ad49d0b711b25165d55b10f9a0dd41408ed117b21c4267c6"],
+    ["SCENH018.INI", 1, "ab2693e9d715a9a4ad49d0b711b25165d55b10f9a0dd41408ed117b21c4267c6"],
+    ["SCENH019.INI", 1, "ab2693e9d715a9a4ad49d0b711b25165d55b10f9a0dd41408ed117b21c4267c6"]
+  ]},
+  {"id": "max-units-ordos", "item": "B", "archive": "SCENARIO.PAK", "section": "Ordos", "find": "MaxUnits=", "write": "MaxUnit=", "places": [
+    ["SCENA017.INI", 1, "ab2693e9d715a9a4ad49d0b711b25165d55b10f9a0dd41408ed117b21c4267c6"],
+    ["SCENA018.INI", 1, "ab2693e9d715a9a4ad49d0b711b25165d55b10f9a0dd41408ed117b21c4267c6"],
+    ["SCENA019.INI", 1, "ab2693e9d715a9a4ad49d0b711b25165d55b10f9a0dd41408ed117b21c4267c6"]
+  ]},
+  {"id": "a005-bloom", "item": "C", "archive": "SCENARIO.PAK", "section": "MAP", "find": ",1364", "write": "", "places": [
+    ["SCENA005.INI", 1, "9a23cf490a8bac48c82f66767c38c6dc62f77b5cba9a12c774a0dd37ca78ea24"]
+  ]},
+  {"id": "old-reinforcements", "item": "C", "archive": "SCENARIO.PAK", "section": "REINFORCEMENTS", "drop": ";", "places": [
+    ["SCENA002.INI", 10, "145f2c7d4797a25dc8d913eb33b4cf10d5e074d8a6a3d7cf95c7759e57e1f1f3"],
+    ["SCENA003.INI", 10, "145f2c7d4797a25dc8d913eb33b4cf10d5e074d8a6a3d7cf95c7759e57e1f1f3"],
+    ["SCENA004.INI", 10, "145f2c7d4797a25dc8d913eb33b4cf10d5e074d8a6a3d7cf95c7759e57e1f1f3"],
+    ["SCENH004.INI", 10, "50e104dbba11a69c55a8f8e9be874471a9a47c01d349231564b676e92a86d58d"]
+  ]},
+  {"id": "devastator", "item": "C", "archive": "SCENARIO.PAK", "section": "REINFORCEMENTS", "find": ",Devistator,", "write": ",Devastator,", "places": [
+    ["SCENH017.INI", 1, "89ff60be9ea2d6d314ecdf43a4542d94d7bc26ebf3932b644f8f5292f4f6900b"],
+    ["SCENH018.INI", 1, "89ff60be9ea2d6d314ecdf43a4542d94d7bc26ebf3932b644f8f5292f4f6900b"],
+    ["SCENH019.INI", 1, "89ff60be9ea2d6d314ecdf43a4542d94d7bc26ebf3932b644f8f5292f4f6900b"]
+  ]},
+  {"id": "starport-thopter", "item": "C", "archive": "SCENARIO.PAK", "section": "CHOAM", "find": "Thopter=", "write": "'Thopter=", "places": [
+    ["SCENA020.INI", 1, "a6dec9bbe091d566afa19b5c611a986ceb4df8f6fbae7e94c67527863af3c359"],
+    ["SCENA021.INI", 1, "a6dec9bbe091d566afa19b5c611a986ceb4df8f6fbae7e94c67527863af3c359"],
+    ["SCENA022.INI", 1, "9ebc10a997b892feabedc82bc062f83a991c3d83cde6fe41386aab32c4f7c917"],
+    ["SCENH020.INI", 1, "a6dec9bbe091d566afa19b5c611a986ceb4df8f6fbae7e94c67527863af3c359"],
+    ["SCENH021.INI", 1, "a6dec9bbe091d566afa19b5c611a986ceb4df8f6fbae7e94c67527863af3c359"],
+    ["SCENH022.INI", 1, "9ebc10a997b892feabedc82bc062f83a991c3d83cde6fe41386aab32c4f7c917"],
+    ["SCENO020.INI", 1, "a6dec9bbe091d566afa19b5c611a986ceb4df8f6fbae7e94c67527863af3c359"],
+    ["SCENO021.INI", 1, "a6dec9bbe091d566afa19b5c611a986ceb4df8f6fbae7e94c67527863af3c359"],
+    ["SCENO022.INI", 1, "9ebc10a997b892feabedc82bc062f83a991c3d83cde6fe41386aab32c4f7c917"]
+  ]},
+  {"id": "atreides-infantry", "item": "C", "archive": "SCENARIO.PAK", "section": "REINFORCEMENTS", "find": "des,Troopers,", "write": "des,Infantry,", "places": [
+    ["SCENH011.INI", 1, "b0e801919b20bf61e71c21d6fcfdee2cec454a2106ab07620cfedd05dbee69c0"],
+    ["SCENH012.INI", 1, "b0e801919b20bf61e71c21d6fcfdee2cec454a2106ab07620cfedd05dbee69c0"],
+    ["SCENH013.INI", 1, "b0e801919b20bf61e71c21d6fcfdee2cec454a2106ab07620cfedd05dbee69c0"],
+    ["SCENH020.INI", 2, "85bbda2b9719c0debe67561ea52c06835507a29f77be3d7ad567189b2eb7e109"],
+    ["SCENH021.INI", 1, "8bb34da271c52a2c6e2df1c0c42c020ac245f669772900ac21a0243b4e51071c"],
+    ["SCENH022.INI", 1, "233401ed672b417ae30d009f1acf1cc55fae16fa6afb7fd011681b3df2c67d6d"],
+    ["SCENO008.INI", 2, "636d5da52c95e7072acaa98dda8fb75dbdb4a89503f5d0b27bcb66439b624717"],
+    ["SCENO009.INI", 2, "636d5da52c95e7072acaa98dda8fb75dbdb4a89503f5d0b27bcb66439b624717"],
+    ["SCENO010.INI", 2, "636d5da52c95e7072acaa98dda8fb75dbdb4a89503f5d0b27bcb66439b624717"],
+    ["SCENO020.INI", 1, "8bb34da271c52a2c6e2df1c0c42c020ac245f669772900ac21a0243b4e51071c"],
+    ["SCENO021.INI", 1, "8bb34da271c52a2c6e2df1c0c42c020ac245f669772900ac21a0243b4e51071c"],
+    ["SCENO022.INI", 1, "233401ed672b417ae30d009f1acf1cc55fae16fa6afb7fd011681b3df2c67d6d"]
+  ]},
+  {"id": "atreides-barracks", "item": "C", "archive": "SCENARIO.PAK", "section": "STRUCTURES", "find": "des,WOR,", "write": "des,Barracks,", "places": [
+    ["SCENH022.INI", 1, "0966c430885d278e75e2adac276babae922ceaae954bc704f63e908613f1566b"],
+    ["SCENO014.INI", 1, "94aaf787a3a8c4e5f5b2dca90b83a3678afbbc67930255af04879da9e659b83f"],
+    ["SCENO015.INI", 1, "94aaf787a3a8c4e5f5b2dca90b83a3678afbbc67930255af04879da9e659b83f"],
+    ["SCENO016.INI", 1, "740b5743fe2f6ed505b1f528021b762783e16f9d230fb188989c071b367b1f8d"],
+    ["SCENO022.INI", 1, "0966c430885d278e75e2adac276babae922ceaae954bc704f63e908613f1566b"]
+  ]},
+  {"id": "o021-limit-harkonnen", "item": "C", "archive": "SCENARIO.PAK", "section": "Harkonnen", "find": "MaxUnit=22", "write": "MaxUnit=25", "places": [
+    ["SCENO021.INI", 1, "9c363619dc3d5b094747ec917157fb31ffd83c9e883999c5770409299e4ae443"]
+  ]},
+  {"id": "o021-limit-atreides", "item": "C", "archive": "SCENARIO.PAK", "section": "Atreides", "find": "MaxUnit=17", "write": "MaxUnit=25", "places": [
+    ["SCENO021.INI", 1, "0a6a0713508888373d231bd480f7ec90ac28a7077ab3b5bdc4d66f86b3f8d68b"]
+  ]},
+  {"id": "o022-credits", "item": "C", "archive": "SCENARIO.PAK", "section": "Ordos", "find": "Credits=1500", "write": "Credits=1000", "places": [
+    ["SCENO022.INI", 1, "6854c8f1f966ef148b69d6928c1d3641efea91f708253010947dc78244e16d64"]
+  ]},
+  {"id": "barracks-power-a", "item": "D", "archive": "ENGLISH.PAK", "at": 1495, "find": "20", "write": "10", "places": [
+    ["MENTATA.ENG", 1, "7b334287a5d3c640dc5ca9f8cc085e66dc5e5a22fe7c5f8fffaefc9143196f94"]
+  ]},
+  {"id": "starport-power-a", "item": "D", "archive": "ENGLISH.PAK", "at": 2670, "find": "80", "write": "50", "places": [
+    ["MENTATA.ENG", 1, "063063bceac3c87efcf0ed18e11cb00af9eb8f8a5e0bc0449950da495b4b4a11"]
+  ]},
+  {"id": "barracks-power-h", "item": "D", "archive": "ENGLISH.PAK", "at": 1512, "find": "20", "write": "10", "places": [
+    ["MENTATH.ENG", 1, "c5a69215539b29ad51dc46ae896c65f484e632a3d346ba1092b51dd68492f183"]
+  ]},
+  {"id": "starport-power-h", "item": "D", "archive": "ENGLISH.PAK", "at": 2586, "find": "80", "write": "50", "places": [
+    ["MENTATH.ENG", 1, "a106e758be2226c53881781e1cccdb14c02b9016765c57df92d78531231b584a"]
+  ]},
+  {"id": "barracks-power-o", "item": "D", "archive": "ENGLISH.PAK", "at": 1398, "find": "20", "write": "10", "places": [
+    ["MENTATO.ENG", 1, "9c0c32d338d2c7e38e326e5d725bac8d3b0b47aec5d98f2816cb236437c51073"]
+  ]},
+  {"id": "starport-power-o", "item": "D", "archive": "ENGLISH.PAK", "at": 2556, "find": "80", "write": "50", "places": [
+    ["MENTATO.ENG", 1, "a49479fa60961619493d27c556af1a6165d0481022207b598f1268abc687b8d0"]
+  ]},
+  {"id": "ornithopter", "item": "D", "archive": "ENGLISH.PAK", "string": 197, "find": "ipter", "write": "opter", "places": [
+    ["DUNE.ENG", 1, "4ce4af7a5c85777709c99e7107739bbb15763defe0fa930bd5386d421f6c928d"]
+  ]},
+  {"id": "incompatible-save", "item": "D", "archive": "ENGLISH.PAK", "string": 16, "find": "patable", "write": "patible", "places": [
+    ["DUNE.ENG", 1, "1d4cfe703e57ee86ce0db3fd382e893384414bab688fa7333ff7e264eaaab2ce"]
+  ]},
+  {"id": "incompatible-restart", "item": "D", "archive": "ENGLISH.PAK", "string": 338, "find": "patable", "write": "patible", "places": [
+    ["DUNE.ENG", 1, "2ad9119bbe9b01fea57f8354a9879a0fd16f2a23bb62ede96d65079c7523a102"]
+  ]},
+  {"id": "starport-hint", "item": "D", "archive": "ENGLISH.PAK", "string": 12, "find": "Startport", "write": "Starport", "places": [
+    ["MESSAGE.ENG", 1, "6b1d92588dd43a7caa21017b646ff2379e91701cf2f896e4ff32cd7a3596d0ba"]
+  ]}
+ ]
+}

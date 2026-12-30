@@ -1,0 +1,23 @@
+{
+ "note": "Two north-facing tanks in range on the first Atreides landscape. The observation stops after the first exchanges.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {"SCENA001.INI": "native_tank.ini"},
+ "park": [319, 199],
+ "checkpoints": [
+  {"use": "westwood_logo"},
+  {"use": "main_menu"},
+  {"use": "house_select"},
+  {"use": "house_info"},
+  {"use": "join_question"},
+  {"use": "briefing"},
+  {"use": "briefing_end"},
+  {"use": "mission_start"},
+  {
+   "name": "engagement",
+   "proves": "The original runs the encounter for several seconds.",
+   "actions": [["wait", 4]],
+   "regions": [{"name": "tanks", "box": [136, 136, 200, 176], "min": 0.8, "unpinned": true}],
+   "may_match_previous": true
+  }
+ ]
+}

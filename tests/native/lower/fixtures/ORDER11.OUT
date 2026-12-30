@@ -1,0 +1,40 @@
+setv == c + 1: same
+c + 1 < setv: X first
+setv < c + 1: call first
+c + 1 & setv: X first
+setv & c + 1: call first
+g * 2 == setv: same
+setv == g * 2: same
+g * 2 < setv: call first
+setv < g * 2: call first
+g * 2 & setv: same
+setv & g * 2: same
+c == setc: call first
+setc == c: call first
+c == setuc: call first
+setuc == c: call first
+c < setc: call first
+setc < c: same
+c < setuc: call first
+setuc < c: same
+c & setc: call first
+setc & c: call first
+c & setuc: call first
+setuc & c: call first
+c + setc: X first
+setc + c: call first
+c + setuc: X first
+setuc + c: call first
+uc == setc: call first
+setc == uc: call first
+uc == setuc: call first
+setuc == uc: call first
+uc < setc: call first
+setc < uc: same
+uc < setuc: call first
+setuc < uc: same
+uc & setc: call first
+setc & uc: call first
+uc & setuc: call first
+setuc & uc: call first
+uc + setc: X first

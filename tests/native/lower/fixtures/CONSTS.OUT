@@ -1,0 +1,226 @@
+0                          2 s 00000000
+1                          2 s 00000001
+32767                      2 s 00007fff
+32768                      4 s 00008000
+40000                      4 s 00009c40
+65535                      4 s 0000ffff
+65536                      4 s 00010000
+2147483647                 4 s 7fffffff
+2147483648                 4 u 80000000
+4294967295                 4 u ffffffff
+0x7fff                     2 s 00007fff
+0x8000                     2 u 00008000
+0xffff                     2 u 0000ffff
+0x10000                    4 s 00010000
+0x7fffffff                 4 s 7fffffff
+0x80000000                 4 u 80000000
+0xffffffff                 4 u ffffffff
+077777                     2 s 00007fff
+0100000                    2 u 00008000
+0177777                    2 u 0000ffff
+0200000                    4 s 00010000
+1u                         2 u 00000001
+65535u                     2 u 0000ffff
+65536u                     4 u 00010000
+1U                         2 u 00000001
+1l                         4 s 00000001
+1L                         4 s 00000001
+1ul                        4 u 00000001
+1UL                        4 u 00000001
+1lu                        4 u 00000001
+0x8000L                    4 s 00008000
+0xffffffffL                4 u ffffffff
+2147483648L                4 u 80000000
+32768u                     2 u 00008000
+0x8000u                    2 u 00008000
+-1                         2 s ffffffff
+-32767                     2 s ffff8001
+-32768                     4 s ffff8000
+-32769                     4 s ffff7fff
+-2147483647                4 s 80000001
+-2147483648                4 u 80000000
+-0x8000                    2 u 00008000
+-0xffff                    2 u 00000001
+-1u                        2 u 0000ffff
+-1L                        4 s ffffffff
+-1UL                       4 u ffffffff
+~0                         2 s ffffffff
+~0u                        2 u 0000ffff
+~0L                        4 s ffffffff
+~0UL                       4 u ffffffff
+~0x8000                    2 u 00007fff
+~32768                     4 s ffff7fff
+!0                         2 s 00000001
+!5                         2 s 00000000
+'a'                        2 s 00000061
+'\0'                       2 s 00000000
+'\377'                     2 s ffffffff
+'\xff'                     2 s ffffffff
+'\x7f'                     2 s 0000007f
+'\200'                     2 s ffffff80
+'ab'                       2 s 00006261
+'\n'                       2 s 0000000a
+'\\'                       2 s 0000005c
+'\''                       2 s 00000027
+E_ZERO                     2 s 00000000
+E_ONE                      2 s 00000001
+E_FOLD                     2 s ffff8ca0
+E_NEXT                     2 s ffff8ca1
+E_TOP                      2 s 00007fff
+E_BIG                      2 s ffff9c40
+E_AFTER                    2 s ffff9c41
+E_NEG                      2 s ffffffff
+E_CHAR                     2 s 00000041
+sizeof(int)                2 u 00000002
+sizeof(long)               2 u 00000004
+sizeof(char)               2 u 00000001
+sizeof(sizeof(int))        2 u 00000002
+sizeof(int) - 3            2 u 0000ffff
+sizeof 'a'                 2 u 00000002
+sizeof "abc"               2 u 00000004
+sizeof(40000)              2 u 00000004
+sizeof(0x8000)             2 u 00000002
+sizeof(1L)                 2 u 00000004
+60 * 600                   2 s ffff8ca0
+60L * 600                  4 s 00008ca0
+60u * 600                  2 u 00008ca0
+300 * 300                  2 s 00005f90
+30000 + 30000              2 s ffffea60
+-30000 - 30000             2 s 000015a0
+40000u * 2 / 2             2 u 00001c40
+40000 * 2 / 2              4 s 00009c40
+-1 / 2u                    2 u 00007fff
+-1 / 2                     2 s 00000000
+-7 / 2                     2 s fffffffd
+-7 % 2                     2 s ffffffff
+7 / -2                     2 s fffffffd
+7 % -2                     2 s 00000001
+-7L / 2                    4 s fffffffd
+-7L % 2                    4 s ffffffff
+0x8000 / 2                 2 u 00004000
+-32768 / 2                 4 s ffffc000
+65535u % 7                 2 u 00000001
+0xffffffff / 3             4 u 55555555
+32767 + 1                  2 s ffff8000
+32767 + 1u                 2 u 00008000
+32767 + 1L                 4 s 00008000
+0xffff + 1                 2 u 00000000
+0xffff + 1L                4 s 00010000
+-32767 - 2                 2 s 00007fff
+1 << 14                    2 s 00004000
+1 << 15                    2 s ffff8000
+1 << 16                    2 s 00000000
+1 << 17                    2 s 00000000
+1 << 31                    2 s 00000000
+1 << 32                    2 s 00000000
+1u << 15                   2 u 00008000
+1u << 16                   2 u 00000000
+1L << 16                   4 s 00010000
+1L << 31                   4 s 80000000
+1L << 32                   4 s 00000000
+1L << 33                   4 s 00000000
+1UL << 31                  4 u 80000000
+1UL << 32                  4 u 00000000
+-1 >> 1                    2 s ffffffff
+-1 >> 15                   2 s ffffffff
+-1 >> 16                   2 s ffffffff
+-1 >> 40                   2 s ffffffff
+0x8000 >> 15               2 u 00000001
+0x8000 >> 16               2 u 00000000
+-1u >> 1                   2 u 00007fff
+-1L >> 31                  4 s ffffffff
+-1L >> 32                  4 s ffffffff
+-1UL >> 31                 4 u 00000001
+-1UL >> 32                 4 u 00000000
+0x80000000 >> 31           4 u 00000001
+-32768 >> 20               4 s ffffffff
+1 << 1L                    2 s 00000002
+1L << 1                    4 s 00000002
+1 << 1u                    2 s 00000002
+(char)1 << 15              2 s ffff8000
+(unsigned char)255 << 8    2 s ffffff00
+1 < 2                      2 s 00000001
+-1 < 0u                    2 s 00000000
+-1 < 0L                    2 s 00000001
+-1L < 0u                   2 s 00000001
+-1 < 1u                    2 s 00000000
+-1L < 1u                   2 s 00000001
+-1L < 1UL                  2 s 00000000
+0x8000 > 0                 2 s 00000001
+32768 > 0                  2 s 00000001
+-32768 < 0                 2 s 00000001
+40000 > 0                  2 s 00000001
+65535 == -1                2 s 00000000
+0xffff == -1               2 s 00000001
+65535u == -1               2 s 00000001
+-1 == 0xffffffff           2 s 00000001
+-1L == 0xffff              2 s 00000000
+(char)255 == 255           2 s 00000000
+(char)255 == -1            2 s 00000001
+(unsigned char)255 == 255  2 s 00000001
+(int)40000                 2 s ffff9c40
+(unsigned)-1               2 u 0000ffff
+(long)-1                   4 s ffffffff
+(unsigned long)-1          4 u ffffffff
+(char)200                  1 s ffffffc8
+(unsigned char)-56         1 s 000000c8
+(char)0x1234               1 s 00000034
+(int)0x12345678            2 s 00005678
+(unsigned)0x12345678       2 u 00005678
+(long)(int)40000           4 s ffff9c40
+(long)(unsigned)40000      4 s 00009c40
+(long)(char)200            4 s ffffffc8
+(unsigned long)(char)200   4 u ffffffc8
+(unsigned)(char)200        2 u 0000ffc8
+(int)(unsigned char)200    2 s 000000c8
+(long)40000u               4 s 00009c40
+(unsigned long)-1L         4 u ffffffff
+1 ? 1 : 2u                 2 u 00000001
+1 ? -1 : 2u                2 u 0000ffff
+0 ? 1L : 2                 4 s 00000002
+1 ? (char)1 : (char)2      1 s 00000001
+1 ? -1 : 2L                4 s ffffffff
+1 ? 0xffff : 1             2 u 0000ffff
+0 ? 1UL : -1               4 u ffffffff
+1 && 0                     2 s 00000000
+2 || 0                     2 s 00000001
+!(2 && 3)                  2 s 00000000
+(1, 2L)                    4 s 00000002
+60 * 600 > 0               2 s 00000000
+60 * 600 == -29536         2 s 00000001
+0x8000 * 2                 2 u 00000000
+0x8000 * 2L                4 s 00010000
+255 * 255                  2 s fffffe01
+255u * 255u                2 u 0000fe01
+256 * 256                  2 s 00000000
+256L * 256                 4 s 00010000
+65535u * 65535u            2 u 00000001
+0xffffffff * 0xffffffff    4 u 00000001
+~0x7fff                    2 s ffff8000
+-0x7fff - 1                2 s ffff8000
+- -32768                   4 s 00008000
+-(-32767 - 1)              2 s ffff8000
+5 & 3                      2 s 00000001
+5 | 3                      2 s 00000007
+5 ^ 3                      2 s 00000006
+-1 & 0xff                  2 s 000000ff
+-1 & 0xffffL               4 s 0000ffff
+-1 ^ 1u                    2 u 0000fffe
+0x8000 | 1                 2 u 00008001
+0xff00 & 0x0ff0            2 u 00000f00
+sized 34 3 13
+init -25536 65535 255 -56 -29536 36000 32768 65535 65535 4294967295
+table 0 -29536
+table 1 -25536
+table 2 -32768
+table 3 -1
+table 4 97
+table 5 -1
+table 6 -32768
+table 7 -32768
+case 60*600 for -2
+default for -1
+case 0 for 0
+case 0x39b0 for 1
+default for 2
+case 44304u for 3

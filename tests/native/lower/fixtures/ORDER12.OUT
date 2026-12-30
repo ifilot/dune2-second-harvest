@@ -1,0 +1,40 @@
+setc + uc: call first
+uc + setuc: X first
+setuc + uc: call first
+rq->b == setc: same
+setc == rq->b: same
+rq->b == setuc: same
+setuc == rq->b: same
+rq->b < setc: same
+setc < rq->b: same
+rq->b < setuc: same
+setuc < rq->b: same
+rq->b & setc: same
+setc & rq->b: same
+rq->b & setuc: same
+setuc & rq->b: same
+rq->b + setc: X first
+setc + rq->b: call first
+rq->b + setuc: X first
+setuc + rq->b: call first
+rq->sc == setc: same
+setc == rq->sc: same
+rq->sc == setuc: same
+setuc == rq->sc: same
+rq->sc < setc: same
+setc < rq->sc: same
+rq->sc < setuc: same
+setuc < rq->sc: same
+rq->sc & setc: same
+setc & rq->sc: same
+rq->sc & setuc: same
+setuc & rq->sc: same
+rq->sc + setc: X first
+setc + rq->sc: call first
+rq->sc + setuc: X first
+setuc + rq->sc: call first
+cb[g] == setc: same
+setc == cb[g]: same
+cb[g] == setuc: same
+setuc == cb[g]: same
+cb[g] < setc: same

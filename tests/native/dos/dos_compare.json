@@ -1,0 +1,80 @@
+{
+ "session": [
+  "westwood_logo",
+  "virgin_logo",
+  "main_menu",
+  "house_select",
+  "options_menu"
+ ],
+ "save_load": [
+  "westwood_logo",
+  "main_menu",
+  "house_select",
+  "logo_again",
+  "menu_with_load",
+  "load_list",
+  "load_cancelled",
+  "crests_again",
+  "answered_no"
+ ],
+ "win": [
+  "westwood_logo",
+  "main_menu",
+  "house_select",
+  "house_info",
+  "results",
+  "fame_open",
+  "fame_name",
+  "fame_table",
+  "campaign_map",
+  "logo_again",
+  "menu_with_fame",
+  "fame_from_menu",
+  "fame_clear",
+  "menu_without_fame"
+ ],
+ "lose": [
+  "westwood_logo",
+  "main_menu",
+  "house_select",
+  "house_info"
+ ],
+ "harvest": [
+  "westwood_logo",
+  "main_menu",
+  "house_select",
+  "ordos_briefing",
+  "ordos_map",
+  "next_briefing"
+ ],
+ "late": [
+  "westwood_logo",
+  "main_menu",
+  "house_select",
+  "harkonnen_info",
+  "logo_again"
+ ],
+ "finale": [
+  "westwood_logo",
+  "main_menu",
+  "house_select",
+  "house_info",
+  "logo_again",
+  "results",
+  "fame_open",
+  "fame_table",
+  "finale_words",
+  "credits"
+ ],
+ "manual": [
+  "westwood_logo",
+  "main_menu",
+  "house_select",
+  "house_info",
+  "praise_end",
+  "results",
+  "fame_open",
+  "fame_table",
+  "campaign_map"
+ ]
+}

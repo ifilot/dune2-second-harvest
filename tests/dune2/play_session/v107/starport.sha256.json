@@ -1,0 +1,160 @@
+{
+ "westwood_logo": {
+  "logo": "b4147512921ff5e8226afbca22f5bcb53bcae78bfcb7c18b37dfc995aa137449"
+ },
+ "main_menu": {
+  "title": "1c73b78ada087399786f71aa5f967b143b7e8b8e9c9686187a0e840b80483293",
+  "lines_2_3": "3e734b2bfbcc936f5c74f653b8f0f105cea3f765bf329ffd4df987034bc11300",
+  "version": "a1462d59a20256dd599d002280e3c353a4e91839e1b1ba9567daf6d09e6e5cbe"
+ },
+ "house_select": {
+  "houses": "3558e6809a47e9425a27b05456f0f6c98ad1b2aec0a744954c680291dbfef997"
+ },
+ "house_info": {
+  "crest": "d68aeb8dc94230ef51a6ea276f9b8822233de3428d686a4dff0f7280edb646db",
+  "no_buttons_yet": "bf60329614ace7cc6acd19b756ed6e989acf3e35913ad362288c121472292d09"
+ },
+ "join_question": {
+  "question": "01e1b7903ee86243f33e2df10227a1dbe40f647b2b40d3e99def8aeda7a03119",
+  "yes_no": "2de0fca5fd35e87b1b276735acbceb67c63b1a562239432ec91a3eb0b47318fe"
+ },
+ "briefing": {
+  "picture": "9e3e00656bd12b689a8b3a2df5ebab65b6c06344458318f56afc7bc5915a3bd9",
+  "no_buttons_yet": "2212375356c5aa91d3607761a3ef2938afebe4538db00829837b78bbe79344ed"
+ },
+ "briefing_end": {
+  "picture": "9e3e00656bd12b689a8b3a2df5ebab65b6c06344458318f56afc7bc5915a3bd9",
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "mission_start": {
+  "top_bar": "c0e85f7014b16c3918ce4abf6ba3f4932e41596f5f28bfdbc934c6ea66e86f5a",
+  "panel": "a3ba2cba6fbee9a3f719f26afee34ff3f1916814c0c8b3aed6bb1ff30f1bf4f8",
+  "label": "e292ca1264ff7d7f1f15f8d98b101dea3a451c9fa0f54bddc40b557fee604bd6"
+ },
+ "open": {
+  "title": "e5ebe2a2dd42faff71b3252d29a1598e79a499871e189a01dc8024e1041cc915",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "b5a5b7a4d742a3aaf3f61d5fe4e6444ed274290a64256d8ba703613c26a716dc",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "bounce_top": {
+  "title": "e5ebe2a2dd42faff71b3252d29a1598e79a499871e189a01dc8024e1041cc915",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "b5a5b7a4d742a3aaf3f61d5fe4e6444ed274290a64256d8ba703613c26a716dc",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "invoice_empty": {
+  "title": "44e502d2a317597b2f4c7e6ac6f1d624fe3d9b9f049fe2e58909a06f2a935bda",
+  "picture": "63cd08238c41fbda53274b232a76877b61e607f5aded80d1a5b412530b6194e7",
+  "buttons": "bcc4b6ce13c26462a50d930760b37b9f74fd6c097a3b68a6cd5c6877a465fe41"
+ },
+ "scrolled": {
+  "title": "dbbcd8f649bbfdf0fe854f7c722b5c4042d6e8489cfdfdf675bdda2f81219411",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "953f93b8c2221ea65383256d1f27c25be0ac77fc0c504918093a91cca7d33457",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "bounce_end": {
+  "title": "49f14edc301193915a82bd64fc68259c79d60090809877adaa58716509ed1c24",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "f9fa8935a28f85ac4618a7eb4385158f54457709de6beea072e068f9dc244274",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "key_up": {
+  "title": "7967a2229295094100926d49bc26e2f46fa128a29636f1997c94245e9063c05c",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "24d64e954c89c2adcb97fcdd92c0d806e583ccb71e8da071bca32f016ea1cb02",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "gray": {
+  "title": "720ed2123aee03433e2d60d834d9090910ca3c4d7d5dac4aec28764b6e9ee96e",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "7f121bff8f763bba85689afae0336209e5dfc528fba81989289b766d32138812",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "gray_plus": {
+  "title": "720ed2123aee03433e2d60d834d9090910ca3c4d7d5dac4aec28764b6e9ee96e",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "7f121bff8f763bba85689afae0336209e5dfc528fba81989289b766d32138812",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "key_digit": {
+  "title": "dbbcd8f649bbfdf0fe854f7c722b5c4042d6e8489cfdfdf675bdda2f81219411",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "953f93b8c2221ea65383256d1f27c25be0ac77fc0c504918093a91cca7d33457",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "plus": {
+  "title": "c3aff90201a1041b956a71047d15378af149f6a970764fb40dedee3dcbc1fa6c",
+  "quantity": "25c49229bc767fc47823c6cff410886fd13f6b14795f441bc7a4de33d3cb8b5f",
+  "picture": "a122693a7d5fea4228b193d7c5366d4928518711d9fe04eb16b9c309e52c0f1f",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "minus": {
+  "title": "dbbcd8f649bbfdf0fe854f7c722b5c4042d6e8489cfdfdf675bdda2f81219411",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "953f93b8c2221ea65383256d1f27c25be0ac77fc0c504918093a91cca7d33457",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "minus_none": {
+  "title": "dbbcd8f649bbfdf0fe854f7c722b5c4042d6e8489cfdfdf675bdda2f81219411",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "953f93b8c2221ea65383256d1f27c25be0ac77fc0c504918093a91cca7d33457",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "orders": {
+  "title": "18b9d3aaa185a0b000c08b13c32cd0887ec14636c39188a079c8609e26a2065e",
+  "quantity": "25c49229bc767fc47823c6cff410886fd13f6b14795f441bc7a4de33d3cb8b5f",
+  "picture": "a1036f5f8679e55e2aa92f73086dabe610a78f5bf9d5ae39ec4a12fc91b321d7",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "too_dear": {
+  "title": "55021c7ae954dcef08fa1f25d761f00041eb4f127bd20260d028f58b00371735",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "cf7d6e180a48daa6bd11e2700f3acaf3aafd18c39f269d995c113c18a0be3afc",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "invoice": {
+  "title": "44e502d2a317597b2f4c7e6ac6f1d624fe3d9b9f049fe2e58909a06f2a935bda",
+  "picture": "4fa7a40fb5b7f2bb742507643bcdc702cf7f630005cec53d63d9e82fb5baedd0",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "cancelled": {
+  "panel": "89fbf657b01f046f82862288f1980e523cc32a63cfbd21ba84148a9f3cb2909f"
+ },
+ "open_again": {
+  "title": "e5ebe2a2dd42faff71b3252d29a1598e79a499871e189a01dc8024e1041cc915",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "b5a5b7a4d742a3aaf3f61d5fe4e6444ed274290a64256d8ba703613c26a716dc",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "order_last": {
+  "title": "0d5e6d146112422a1df8bffb07a249367ce3e7b78a435d3bfb3659e22c6173db",
+  "quantity": "63a75c23f8e32a784bdd8270fea9c1bfe7333ac59ac0267762f4dbe1d81cf584",
+  "picture": "15019e0978f76827edf7329fb029d14284c1b9fe127e5b339aa4526363bd47f4",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "order_sent": {
+  "panel": "89fbf657b01f046f82862288f1980e523cc32a63cfbd21ba84148a9f3cb2909f",
+  "arrival": "5718154e6c0895bd46b667a6849226b48abb867ef7c11c375b696dc8e4d4566d"
+ },
+ "delivered": {
+  "panel": "89fbf657b01f046f82862288f1980e523cc32a63cfbd21ba84148a9f3cb2909f",
+  "text": "de16d6878bb8590e38c903bf1e53ae679f6384dd5f72256a33593324826473b0"
+ },
+ "after_delivery": {
+  "title": "49f14edc301193915a82bd64fc68259c79d60090809877adaa58716509ed1c24",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "73149785401ffca2df7e8b6045db9c33b7e2faa5fab43c7e4598ded90a11ff98",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "after_delivery_plus": {
+  "title": "49f14edc301193915a82bd64fc68259c79d60090809877adaa58716509ed1c24",
+  "quantity": "b1c19a467a6b227d4ba10f3e9280d967dee86a877fb96262a5adb316db9cfd92",
+  "picture": "73149785401ffca2df7e8b6045db9c33b7e2faa5fab43c7e4598ded90a11ff98",
+  "buttons": "4e98b3577c0cf79fecbc6995ad696ead5744fc3c507483859b03da621ed401d1"
+ },
+ "resumed": {
+  "panel": "89fbf657b01f046f82862288f1980e523cc32a63cfbd21ba84148a9f3cb2909f"
+ }
+}

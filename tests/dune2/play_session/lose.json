@@ -1,0 +1,161 @@
+{
+ "note": "Combat and defeat: a unit of the enemy, an own unit and the whole base are destroyed, the mission is lost and starts again.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {
+  "SCENA001.INI": "lose.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [40, 190],
+ "checkpoints": [
+  {"use": "westwood_logo"},
+  {"use": "main_menu"},
+  {"use": "house_select"},
+  {"use": "house_info"},
+  {"use": "join_question"},
+  {"use": "briefing"},
+  {"use": "briefing_end"},
+  {
+   "name": "mission_start",
+   "proves": "A base of two structures, a siege tank, a soldier and a vehicle of the enemy without a gun.",
+   "actions": [["click", 200, 181]],
+   "regions": [
+    {"name": "top_bar", "box": [0, 0, 284, 17], "min": 0.98},
+    {"name": "credits", "box": [288, 4, 318, 16], "min": 0.99},
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "label", "box": [258, 113, 318, 124], "min": 0.95},
+    {"name": "radar", "box": [262, 136, 318, 196], "min": 0.98}
+   ],
+   "settle": 3,
+   "timeout": 30
+  },
+  {
+   "name": "attack_order",
+   "proves": "The tank is ordered to attack the vehicle: its orders stand in the panel, Attack in red.",
+   "actions": [["click", 40, 144], ["wait", 0.5], ["key", "a"], ["wait", 0.5], ["click", 88, 144]],
+   "regions": [
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97}
+   ]
+  },
+  {
+   "name": "enemy_destroyed",
+   "proves": "The tank has shot the vehicle to pieces, its tile is empty (which hole is left in the rock is chance); the tank goes back to Guard by itself.",
+   "actions": [],
+   "regions": [
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "attack_no_longer_red", "box": [262, 77, 316, 87], "min": 0.1, "changed_from": "attack_order"},
+    {"name": "tile_emptied", "box": [82, 136, 94, 152], "min": 0.6, "changed_from": "mission_start"}
+   ],
+   "timeout": 70
+  },
+  {
+   "name": "unit_lost",
+   "proves": "Units of the enemy have come from the south and destroyed the selected tank: the panel is empty.",
+   "actions": [],
+   "regions": [
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "panel_emptied", "box": [256, 40, 320, 126], "min": 0.2, "changed_from": "attack_order"}
+   ],
+   "timeout": 110
+  },
+  {
+   "name": "base_lost",
+   "proves": "Both structures are destroyed: ruins on the map, no structure on the radar.",
+   "actions": [],
+   "regions": [
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "radar", "box": [262, 136, 318, 196], "min": 0.98},
+    {"name": "windtrap_gone", "box": [96, 72, 128, 104], "min": 0.7, "changed_from": "mission_start"},
+    {"name": "radar_yard_gone", "box": [268, 152, 272, 156], "min": 0.9, "changed_from": "mission_start"},
+    {"name": "radar_windtrap_gone", "box": [274, 152, 278, 156], "min": 0.9, "changed_from": "mission_start"},
+    {"name": "yard_gone", "box": [52, 76, 76, 100], "min": 0.5, "changed_from": "mission_start"}
+   ],
+   "timeout": 110
+  },
+  {
+   "name": "lost",
+   "proves": "Two minutes after the start the end of the mission is noticed: it is lost.",
+   "actions": [],
+   "regions": [
+    {"name": "message", "box": [10, 78, 238, 122], "min": 0.98},
+    {"name": "box_opened", "box": [10, 78, 238, 122], "min": 0.8, "changed_from": "base_lost"}
+   ],
+   "timeout": 150
+  },
+  {
+   "name": "lose_message",
+   "proves": "The mentat is disappointed, with the picture of the ruins.",
+   "actions": [["wait", 1], ["click", 40, 190], ["wait", 2]],
+   "regions": [
+    {"name": "picture_edge", "box": [126, 46, 314, 60], "min": 0.9, "unpinned": true},
+    {"name": "mentat_crest", "box": [56, 136, 76, 150], "min": 0.95}
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "lose_message_end",
+   "proves": "The text ends with Proceed and Repeat.",
+   "actions": [["repeat", 8, [["click", 61, 150], ["wait", 0.5]]]],
+   "regions": [
+    {"name": "proceed_repeat", "box": [208, 170, 316, 198], "min": 0.98}
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "briefing_again",
+   "proves": "After a lost first mission comes no strategic map: the briefing of the same mission.",
+   "actions": [["click", 200, 181], ["wait", 3]],
+   "regions": [
+    {"name": "greeting", "box": [4, 1, 300, 22], "min": 0.98}
+   ],
+   "timeout": 20,
+   "settle": 1
+  },
+  {
+   "name": "briefing_again_end",
+   "proves": "Its end.",
+   "actions": [["repeat", 8, [["click", 61, 150], ["wait", 0.5]]]],
+   "regions": [
+    {"name": "proceed_repeat", "box": [208, 170, 316, 198], "min": 0.98}
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "mission_again",
+   "proves": "The same mission from its start: the credits, the base and the radar are as at first.",
+   "actions": [["click", 200, 181]],
+   "regions": [
+    {"name": "top_bar", "box": [0, 0, 284, 17], "min": 0.98},
+    {"name": "credits", "box": [288, 4, 318, 16], "min": 0.99},
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "label", "box": [258, 113, 318, 124], "min": 0.95},
+    {"name": "radar", "box": [262, 136, 318, 196], "min": 0.98},
+    {"name": "yard_back", "box": [52, 76, 76, 100], "min": 0.5, "changed_from": "base_lost"}
+   ],
+   "settle": 3,
+   "timeout": 30
+  },
+  {
+   "name": "quit_question",
+   "proves": "Quit asks.",
+   "actions": [["click", 142, 8], ["wait", 1], ["click", 112, 165]],
+   "regions": [
+    {"name": "question", "box": [17, 73, 306, 123], "min": 0.98}
+   ]
+  },
+  {
+   "name": "dos",
+   "proves": "The program ends without an error.",
+   "actions": [["click", 60, 109]],
+   "regions": [
+    {"name": "farewell", "box": [0, 0, 240, 16], "min": 0.99}
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  }
+ ]
+}

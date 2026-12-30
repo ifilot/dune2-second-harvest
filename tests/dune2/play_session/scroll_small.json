@@ -1,0 +1,212 @@
+{
+ "note": "Hold the button at each border: small map, one unit.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {
+  "SCENA001.INI": "scroll_small.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [
+  120,
+  110
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "use": "house_info"
+  },
+  {
+   "use": "join_question"
+  },
+  {
+   "use": "briefing"
+  },
+  {
+   "use": "briefing_end"
+  },
+  {
+   "name": "mission_start",
+   "proves": "The mission has begun.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel_name",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.97
+    }
+   ],
+   "settle": 3,
+   "timeout": 30
+  },
+  {
+   "name": "right",
+   "proves": "The view has gone right.",
+   "actions": [
+    [
+     "hold",
+     244,
+     120,
+     3
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.9
+    }
+   ],
+   "may_match_previous": true,
+   "min_drawn": 0
+  },
+  {
+   "name": "left",
+   "proves": "The view has gone left.",
+   "actions": [
+    [
+     "hold",
+     0,
+     120,
+     3
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.9
+    }
+   ],
+   "may_match_previous": true,
+   "min_drawn": 0
+  },
+  {
+   "name": "middle",
+   "proves": "The view has gone right for a moment.",
+   "actions": [
+    [
+     "hold",
+     244,
+     120,
+     1.2
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.9
+    }
+   ],
+   "may_match_previous": true,
+   "min_drawn": 0
+  },
+  {
+   "name": "down",
+   "proves": "The view has gone down.",
+   "actions": [
+    [
+     "hold",
+     120,
+     198,
+     3
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.9
+    }
+   ],
+   "may_match_previous": true,
+   "min_drawn": 0
+  },
+  {
+   "name": "up",
+   "proves": "The view has gone up.",
+   "actions": [
+    [
+     "hold",
+     120,
+     30,
+     3
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.9
+    }
+   ],
+   "may_match_previous": true,
+   "min_drawn": 0
+  }
+ ]
+}

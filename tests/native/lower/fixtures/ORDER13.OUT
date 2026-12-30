@@ -1,0 +1,40 @@
+setc < cb[g]: same
+cb[g] < setuc: same
+setuc < cb[g]: same
+cb[g] & setc: same
+setc & cb[g]: same
+cb[g] & setuc: same
+setuc & cb[g]: same
+cb[g] + setc: X first
+setc + cb[g]: call first
+cb[g] + setuc: X first
+setuc + cb[g]: call first
+(char)g == setc: call first
+setc == (char)g: call first
+(char)g == setuc: call first
+setuc == (char)g: call first
+(char)g < setc: call first
+setc < (char)g: same
+(char)g < setuc: call first
+setuc < (char)g: same
+(char)g & setc: call first
+setc & (char)g: call first
+(char)g & setuc: call first
+setuc & (char)g: call first
+(char)g + setc: X first
+setc + (char)g: call first
+(char)g + setuc: X first
+setuc + (char)g: call first
+(unsigned char)g == setc: call first
+setc == (unsigned char)g: call first
+(unsigned char)g == setuc: call first
+setuc == (unsigned char)g: call first
+(unsigned char)g < setc: call first
+setc < (unsigned char)g: same
+(unsigned char)g < setuc: call first
+setuc < (unsigned char)g: same
+(unsigned char)g & setc: call first
+setc & (unsigned char)g: call first
+(unsigned char)g & setuc: call first
+setuc & (unsigned char)g: call first
+(unsigned char)g + setc: X first

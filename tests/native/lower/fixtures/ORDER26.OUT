@@ -1,0 +1,40 @@
+setv + (g & 6): call first
+(g & 6) - setv: call first
+setv - (g & 6): call first
+(g & 6) == setv: same
+setv == (g & 6): same
+(lg + lg2) + setlv: call first
+setlv + (lg + lg2): call first
+(lg + lg2) - setlv: call first
+setlv - (lg + lg2): call first
+(lg + lg2) < setlv: call first
+setlv < (lg + lg2): call first
+(lg & lg2) + setlv: same
+setlv + (lg & lg2): same
+(lg & lg2) - setlv: same
+setlv - (lg & lg2): same
+(lg & lg2) < setlv: same
+setlv < (lg & lg2): same
+~lg + setlv: call first
+setlv + ~lg: call first
+~lg - setlv: call first
+setlv - ~lg: call first
+~lg < setlv: same
+setlv < ~lg: same
+(lg - 1) + setlv: call first
+setlv + (lg - 1): call first
+(lg - 1) - setlv: call first
+setlv - (lg - 1): call first
+(lg - 1) < setlv: same
+setlv < (lg - 1): same
+(lg - lg2) + setlv: call first
+setlv + (lg - lg2): call first
+(lg - lg2) - setlv: call first
+setlv - (lg - lg2): call first
+(lg - lg2) < setlv: same
+setlv < (lg - lg2): same
+(lg | 4) + setlv: same
+setlv + (lg | 4): same
+(lg | 4) - setlv: same
+setlv - (lg | 4): same
+(lg | 4) < setlv: same

@@ -1,0 +1,390 @@
+{
+ "note": "Build a concrete slab to READY, select the nearby Atreides trike, save the linked unplaced slab and selected unit, then reload in-game.",
+ "clock": "1992-12-01 12:00:00",
+ "runs": 1,
+ "park": [
+  319,
+  199
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "use": "house_info"
+  },
+  {
+   "use": "join_question"
+  },
+  {
+   "use": "briefing"
+  },
+  {
+   "use": "briefing_end"
+  },
+  {
+   "use": "mission_start"
+  },
+  {
+   "name": "slab_started",
+   "proves": "Click the standard construction-yard product button and start the slab.",
+   "actions": [
+    [
+     "click",
+     276,
+     101
+    ],
+    [
+     "wait",
+     1
+    ]
+   ],
+   "regions": [
+    {
+     "name": "status_line",
+     "box": [
+      4,
+      20,
+      316,
+      36
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "yard_panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    }
+   ],
+   "timeout": 30
+  },
+  {
+   "name": "slab_ready",
+   "proves": "Wait for the slab to complete; it remains READY in the yard, still unplaced.",
+   "actions": [
+    [
+     "wait",
+     12
+    ]
+   ],
+   "regions": [
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "yard_panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    }
+   ],
+   "timeout": 35,
+   "settle": 1
+  },
+  {
+   "name": "unit_selected",
+   "proves": "Select the nearby starting Atreides trike while the slab remains linked and READY in the yard.",
+   "actions": [
+    [
+     "click",
+     104,
+     72
+    ]
+   ],
+   "regions": [
+    {
+     "name": "unit_panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    }
+   ],
+   "timeout": 20,
+   "settle": 1
+  },
+  {
+   "name": "save_slot_list",
+   "proves": "Open Save This Game and show the empty first slot.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     160,
+     95
+    ]
+   ],
+   "regions": [
+    {
+     "name": "files",
+     "box": [
+      25,
+      37,
+      311,
+      183
+     ],
+     "min": 0.98
+    }
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "description_typed",
+   "proves": "Type a label that identifies the linked-slab and selected-unit save.",
+   "actions": [
+    [
+     "click",
+     168,
+     82
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "key",
+     "L"
+    ],
+    [
+     "key",
+     "i"
+    ],
+    [
+     "key",
+     "n"
+    ],
+    [
+     "key",
+     "k"
+    ],
+    [
+     "key",
+     "e"
+    ],
+    [
+     "key",
+     "d"
+    ],
+    [
+     "key",
+     "space"
+    ],
+    [
+     "key",
+     "s"
+    ],
+    [
+     "key",
+     "l"
+    ],
+    [
+     "key",
+     "a"
+    ],
+    [
+     "key",
+     "b"
+    ],
+    [
+     "key",
+     "space"
+    ],
+    [
+     "key",
+     "s"
+    ],
+    [
+     "key",
+     "a"
+    ],
+    [
+     "key",
+     "v"
+    ],
+    [
+     "key",
+     "e"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "name",
+     "box": [
+      33,
+      90,
+      287,
+      148
+     ],
+     "min": 0.98,
+     "blinks": true
+    }
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "saved",
+   "proves": "Write _SAVE000.DAT while a slab is still linked to the yard but not placed and the trike is selected.",
+   "actions": [
+    [
+     "click",
+     76,
+     134
+    ],
+    [
+     "wait",
+     2
+    ]
+   ],
+   "regions": [
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "game_panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    }
+   ],
+   "files": [
+    {
+     "name": "_SAVE000.DAT",
+     "rule": "saved_game"
+    }
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "load_list",
+   "proves": "Select Load from Options and verify the saved description in the list.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     160,
+     78
+    ]
+   ],
+   "regions": [
+    {
+     "name": "slot",
+     "box": [
+      40,
+      75,
+      296,
+      90
+     ],
+     "min": 0.99
+    }
+   ],
+   "settle": 2
+  },
+  {
+   "name": "loaded_in_game",
+   "proves": "Load the same slot from the in-game options menu and restore the selected trike and unplaced linked slab.",
+   "actions": [
+    [
+     "click",
+     168,
+     82
+    ]
+   ],
+   "regions": [
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "unit_panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "radar",
+     "box": [
+      262,
+      136,
+      318,
+      196
+     ],
+     "min": 0.97
+    }
+   ],
+   "timeout": 35,
+   "settle": 4
+  }
+ ]
+}

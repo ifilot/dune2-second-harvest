@@ -1,0 +1,40 @@
+ga[c] - setv: X first
+setv + ga[c]: call first
+setv - ga[c]: call first
+ga[uc] + setv: X first
+ga[uc] - setv: X first
+setv + ga[uc]: call first
+setv - ga[uc]: call first
+*gp + setv: call first
+*gp - setv: call first
+setv + *gp: call first
+setv - *gp: call first
+(g ? 1 : 2) + setv: same
+(g ? 1 : 2) - setv: same
+setv + (g ? 1 : 2): same
+setv - (g ? 1 : 2): same
+(g && 1) + setv: same
+(g && 1) - setv: same
+setv + (g && 1): same
+setv - (g && 1): same
+(g == 1) + setv: call first
+(g == 1) - setv: call first
+setv + (g == 1): call first
+setv - (g == 1): call first
+(c == 1) + setv: call first
+(c == 1) - setv: call first
+setv + (c == 1): call first
+setv - (c == 1): call first
+!c + setv: same
+!c - setv: same
+setv + !c: same
+setv - !c: same
+(lg == 1) + setv: call first
+(lg == 1) - setv: call first
+setv + (lg == 1): call first
+setv - (lg == 1): call first
+(int)lg + setv: call first
+(int)lg - setv: call first
+setv + (int)lg: call first
+setv - (int)lg: call first
+(char)lg + setv: X first

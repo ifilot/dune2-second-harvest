@@ -1,0 +1,40 @@
+~uc - setv: X first
+setv + ~uc: call first
+setv - ~uc: call first
+g == setv: call first
+setv == g: call first
+g < setv: call first
+setv < g: same
+g & setv: call first
+setv & g: call first
+c == setv: X first
+setv == c: call first
+c < setv: X first
+setv < c: same
+c & setv: X first
+setv & c: call first
+uc == setv: X first
+setv == uc: call first
+uc < setv: X first
+setv < uc: same
+uc & setv: X first
+setv & uc: call first
+rq->b == setv: same
+setv == rq->b: same
+rq->b < setv: same
+setv < rq->b: same
+rq->b & setv: same
+setv & rq->b: same
+cb[g] == setv: same
+setv == cb[g]: same
+cb[g] < setv: same
+setv < cb[g]: same
+cb[g] & setv: same
+setv & cb[g]: same
+(char)g == setv: X first
+setv == (char)g: call first
+(char)g < setv: X first
+setv < (char)g: same
+(char)g & setv: X first
+setv & (char)g: call first
+c + 1 == setv: same

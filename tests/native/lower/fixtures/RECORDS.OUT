@@ -1,0 +1,52 @@
+sizeof struct Plain       9
+sizeof struct Inner       5
+sizeof struct Outer       24
+sizeof struct WithEnum    5
+sizeof union Either       6
+sizeof struct Odd         18
+sizeof struct One         1
+sizeof Point              4
+sizeof Box                9
+sizeof union Long         4
+sizeof enum Kind          2
+sizeof struct Plain[3]    27
+sizeof char[7]            7
+sizeof long[3][5]         60
+sizeof table 27 element 9 count 3
+offset Plain      c          0
+offset Plain      i          1
+offset Plain      d          3
+offset Plain      l          4
+offset Plain      e          8
+offset Outer      first      0
+offset Outer      inner      1
+offset Outer      inner.value 2
+offset Outer      mid        6
+offset Outer      list       7
+offset Outer      list[1]    12
+offset Outer      list[2].value 18
+offset Outer      last       22
+offset WithEnum   kind       0
+offset WithEnum   c          2
+offset WithEnum   other      3
+offset Either     c          0
+offset Either     l          0
+offset Either     pair[2]    4
+offset Either     inner.value 1
+offset Odd        a          0
+offset Odd        b          3
+offset Odd        c          5
+offset Odd        d          10
+offset Odd        d[1]       14
+offset Box        low        0
+offset Box        low.y      2
+offset Box        high       4
+offset Box        high.y     6
+offset Box        colour     8
+pointer steps 18 2 -2
+union 5678 1234 78 56 34 12
+union -43400
+union 2147440248
+box -5 2 302 306 200 area 90900 5315328
+outer 0 84148994 6 269422094 353637138 5910
+enum 301 4464 2 2

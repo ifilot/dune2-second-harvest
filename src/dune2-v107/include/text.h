@@ -1,0 +1,450 @@
+/* Text: the numbers of the strings in the text files of the game.
+ *
+ * A constant has the number of its string and a name made of the
+ * first words of it. The strings themselves are in ENGLISH.PAK of
+ * version 1.07; python3 tools/dune2_text_table.py --out-dir DIR writes
+ * them out from your own copy, and --check compares the names here
+ * with them.
+ *
+ * Different from version 1.0: string 279 gave way to two others, one was
+ * put in at 282 and three were added at the end, so that the strings
+ * after 280 have numbers higher by 2.
+ *
+ * How a name is made
+ *   1. The prefix of the table, then the words of the string in order,
+ *      in upper case and joined by _: as many leading words as fit in
+ *      31 characters. An apostrophe is dropped (Emperor's gives
+ *      EMPERORS), a format such as %s or %4d is skipped. A hint that
+ *      starts with its subject and a colon has the words of the
+ *      subject only.
+ *   2. A string that would get the name of an earlier one gets _2, _3:
+ *      STR_STOP is string 8 and STR_STOP_2 string 37.
+ *   3. Where the limit of rule 1 leaves different strings with one
+ *      name, the name is made by hand of words of the string, in
+ *      order, with some left out.
+ *      By hand: STR_ARE_YOU_SURE_QUIT_PLAYING,
+ *      STR_ARE_YOU_SURE_CLEAR_SCORES, STR_ARE_YOU_SURE_RESTART,
+ *      STR_ARE_YOU_SURE_PICK_NEW_HOUSE,
+ *      STR_IS_PERCENT_FULL_HARVESTING, STR_IS_PERCENT_FULL_AWAITING,
+ *      HINT_WARNING_SANDWORMS */
+#ifndef DUNE2_TEXT_H
+#define DUNE2_TEXT_H
+
+/* STR_: the strings of the file DUNE, the text resource of the game
+ * (text_string of string.c while "DUNE" is loaded; the text members of
+ * the type rows, of the widgets and of the spoken messages). String 0
+ * is empty and stands for "no text"; string 339 is one blank. Neither
+ * has a name. */
+#define STR_ATTACK                        1
+#define STR_MOVE                          2
+#define STR_RETREAT                       3
+#define STR_GUARD                         4
+#define STR_AREA_GUARD                    5
+#define STR_HARVEST                       6
+#define STR_RETURN                        7
+#define STR_STOP                          8
+#define STR_AMBUSH                        9
+#define STR_SABOTAGE                     10
+#define STR_DIE                          11
+#define STR_HUNT                         12
+#define STR_TARGET                       13
+#define STR_MOVEMENT                     14
+#define STR_INITIALIZING_THE_MT_32       15
+#define STR_OLD_SAVE_GAME_FILE_IS        16
+#define STR_INSUFFICIENT_MEMORY_BY       17
+#define STR_THE_SETUP_PROGRAM_MUST_BE    18
+#define STR_DESTROYED                    19
+#define STR_UNIT_IS_UNABLE_TO_DEPLOY     20
+#define STR_SCORE                        21
+#define STR_TIME_H_M                     22
+#define STR_YOU_HAVE_ATTAINED_THE_RANK   23
+#define STR_UNITS_DESTROYED_BY           24
+#define STR_BUILDINGS_DESTROYED_BY       25
+#define STR_SPICE_HARVESTED_BY           26
+#define STR_PLAY_A_GAME                  27
+#define STR_REPLAY_INTRODUCTION          28
+#define STR_EXIT_GAME                    29
+#define STR_CANCEL                       30
+#define STR_DEPLOY                       31
+#define STR_LOAD                         32
+#define STR_NEXT                         33
+#define STR_REPAIR                       34
+#define STR_REPAIRING                    35
+#define STR_SAVE                         36
+#define STR_STOP_2                       37
+#define STR_PLACE_IT                     38
+#define STR_COMPLETED                    39
+#define STR_ON_HOLD                      40
+#define STR_BUILD_IT                     41
+#define STR_LAUNCH                       42
+#define STR_FREMEN                       43
+#define STR_SABOTEUR                     44
+#define STR_PRE_SPICE_MOUND              45
+#define STR_DONE                         46
+#define STR_MENTAT_BRIEFING              47
+#define STR_SELECT_SUBJECT               48
+#define STR_DMG                          49
+#define STR_HARVESTER_IS_HEADING_TO      50
+#define STR_CONSTRUCTION_COMPLETE        51
+#define STR_ENEMY_UNIT_APPROACHING       52
+#define STR_HARKONNEN_APPROACHING        53
+#define STR_ATREIDES_APPROACHING         54
+#define STR_ORDOS_APPROACHING            55
+#define STR_FREMEN_APPROACHING           56
+#define STR_SARDAUKAR_APPROACHING        57
+#define STR_MERCENARY_APPROACHING        58
+#define STR_SABOTEUR_APPROACHING         59
+#define STR_HARKONNEN_UNIT_DESTROYED     60
+#define STR_ATREIDES_UNIT_DESTROYED      61
+#define STR_ORDOS_UNIT_DESTROYED         62
+#define STR_FREMEN_UNIT_DESTROYED        63
+#define STR_SARDAUKAR_UNIT_DESTROYED     64
+#define STR_MERCENARY_UNIT_DESTROYED     65
+#define STR_HARKONNEN_STRUCTURE          66
+#define STR_ATREIDES_STRUCTURE           67
+#define STR_ORDOS_STRUCTURE_DESTROYED    68
+#define STR_FREMEN_STRUCTURE_DESTROYED   69
+#define STR_SARDAUKAR_STRUCTURE          70
+#define STR_MERCENARY_STRUCTURE          71
+#define STR_HARKONNEN_UNIT_DEPLOYED      72
+#define STR_ATREIDES_UNIT_DEPLOYED       73
+#define STR_ORDOS_UNIT_DEPLOYED          74
+#define STR_FREMEN_UNIT_DEPLOYED         75
+#define STR_SARDAUKAR_UNIT_DEPLOYED      76
+#define STR_MERCENARY_UNIT_DEPLOYED      77
+#define STR_WORMSIGN                     78
+#define STR_SABOTEUR_APPROACHING_2       79
+#define STR_FRIGATE_ARRIVED              80
+#define STR_MISSILE_APPROACHING          81
+#define STR_YOU_HAVE_SUCCESSFULLY        82
+#define STR_YOU_HAVE_FAILED_YOUR         83
+#define STR_SELECT_LOCATION_TO_BUILD     84
+#define STR_PICK_TARGET_T_MINUS          85
+#define STR_SELECT_TARGET                86
+#define STR_SELECT_DESTINATION           87
+#define STR_SPICE_HOLDS_MAX              88
+#define STR_POWER_INFO_NEEDED_OUTPUT     89
+#define STR_BASE_IS_UNDER_ATTACK         90
+#define STR_DUNE_II_THE_BUILDING_OF_A    91
+#define STR_LOAD_A_GAME                  92
+#define STR_SAVE_THIS_GAME               93
+#define STR_GAME_CONTROLS                94
+#define STR_QUIT_PLAYING                 95
+#define STR_CONTINUE_GAME                96
+#define STR_SELECT_A_SAVED_GAME_TO_LOAD  97
+#define STR_SELECT_A_POSITION_TO_SAVE    98
+#define STR_EMPTY_SLOT                   99
+#define STR_ENTER_A_DESCRIPTION_OF_YOUR 100
+#define STR_ARE_YOU_SURE_QUIT_PLAYING   101
+#define STR_PREVIOUS                    102
+#define STR_RESTART_SCENARIO            103
+#define STR_PICK_ANOTHER_HOUSE          104
+#define STR_ON                          105
+#define STR_OFF                         106
+#define STR_YES                         107
+#define STR_NO                          108
+#define STR_HINTS_ARE                   109
+#define STR_GAME_SPEED                  110
+#define STR_MUSIC_IS                    111
+#define STR_SOUNDS_ARE                  112
+#define STR_SLOWEST                     113
+#define STR_SLOW                        114
+#define STR_NORMAL                      115
+#define STR_FAST                        116
+#define STR_FASTEST                     117
+#define STR_ARE_YOU_SURE_RESTART        118
+#define STR_ARE_YOU_SURE_PICK_NEW_HOUSE 119
+#define STR_AUTO_SCROLL_IS              120
+#define STR_IS_PERCENT_FULL             121
+#define STR_IS_PERCENT_FULL_HARVESTING  122
+#define STR_IS_PERCENT_FULL_AND_HEADING 123
+#define STR_IS_PERCENT_FULL_AWAITING    124
+#define STR_IS_EMPTY                    125
+#define STR_IS_EMPTY_AND_HARVESTING     126
+#define STR_IS_EMPTY_AND_HEADING_BACK   127
+#define STR_IS_EMPTY_AND_AWAITING       128
+#define STR_IS_COMPLETE                 129
+#define STR_IS_COMPLETED_AND_READY_TO   130
+#define STR_IS_COMPLETED_AND_AWAITING   131
+#define STR_INSUFFICIENT_FUNDS          132
+#define STR_IS_DESTROYED                133
+#define STR_CAN_NOT_PLACE_HERE          134
+#define STR_CAN_NOT_PLACE_FOUNDATION    135
+#define STR_UNABLE_TO_CREATE_MORE       136
+#define STR_PRODUCTION_OF_HAS_STARTED   137
+#define STR_REPAIRING_STOPS             138
+#define STR_REPAIRING_STARTS            139
+#define STR_UPGRADING_STOPS             140
+#define STR_UPGRADING_STARTS            141
+#define STR_UPGRADE                     142
+#define STR_UPGRADING                   143
+#define STR_UPGRADING_DONE              144
+#define STR_INSUFFICIENT_SPICE_STORAGE  145
+#define STR_RADAR_SCAN_FRIEND_ENEMY     146
+#define STR_HARKONNEN_HARVESTER         147
+#define STR_ATREIDES_HARVESTER_DEPLOYED 148
+#define STR_ORDOS_HARVESTER_DEPLOYED    149
+#define STR_FREMEN_HARVESTER_DEPLOYED   150
+#define STR_SARDAUKAR_HARVESTER         151
+#define STR_MERCENARY_HARVESTER         152
+#define STR_DESTRUCT                    153
+#define STR_HARKONNEN_UNIT_LAUNCHED     154
+#define STR_ATREIDES_UNIT_LAUNCHED      155
+#define STR_ORDOS_UNIT_LAUNCHED         156
+#define STR_FREMEN_UNIT_LAUNCHED        157
+#define STR_SARDAUKAR_UNIT_LAUNCHED     158
+#define STR_MERCENARY_UNIT_LAUNCHED     159
+#define STR_FRIGATE_IN_ORBIT_AND        160
+#define STR_FRIGATE_ARRIVAL_IN_T_MINUS  161
+#define STR_HARKONNEN_VEHICLE_REPAIRED  162
+#define STR_ATREIDES_VEHICLE_REPAIRED   163
+#define STR_ORDOS_VEHICLE_REPAIRED      164
+#define STR_FREMEN_VEHICLE_REPAIRED     165
+#define STR_SARDAUKAR_VEHICLE_REPAIRED  166
+#define STR_MERCENARY_VEHICLE_REPAIRED  167
+#define STR_SAND                        168
+#define STR_ROCK                        169
+#define STR_DUNE                        170
+#define STR_MOUNTAIN                    171
+#define STR_SPICE                       172
+#define STR_SPICE_BLOOM                 173
+#define STR_STRUCTURE                   174
+#define STR_PROCEED                     175
+#define STR_REPEAT                      176
+#define STR_COST                        177
+#define STR_COST_999                    178
+#define STR_QTY                         179
+#define STR_QTY_99                      180
+#define STR_NO_UNITS_ON_ORDER           181
+#define STR_ITEM_NAME_QTY_TOTAL         182
+#define STR_INVOICE_OF_UNITS_ON_ORDER   183
+#define STR_TOTAL_COST                  184
+#define STR_OUT_OF_STOCK                185
+#define STR_NEED_STRUCTURE_UPGRADE      186
+#define STR_UPGRADE_COST                187
+#define STR_RESUME_GAME                 188
+#define STR_UPGRADE_2                   189
+#define STR_SEND_ORDER                  190
+#define STR_BUILD_THIS                  191
+#define STR_INVOICE                     192
+#define STR_EXIT                        193
+#define STR_CARRYALL                    194
+#define STR_ALL_PURPOSE_CARRYALL        195
+#define STR_THOPTER                     196
+#define STR_ORNITHIPTER                 197
+#define STR_INFANTRY                    198
+#define STR_LIGHT_INFANTRY_SQUAD        199
+#define STR_TROOPERS                    200
+#define STR_HEAVY_TROOPER_SQUAD         201
+#define STR_SOLDIER                     202
+#define STR_INFANTRY_SOLDIER            203
+#define STR_TROOPER                     204
+#define STR_HEAVY_TROOPER               205
+#define STR_SABOTEUR_2                  206
+#define STR_INSIDIOUS_SABOTEUR          207
+#define STR_LAUNCHER                    208
+#define STR_ROCKET_LAUNCHER             209
+#define STR_DEVIATOR                    210
+#define STR_DEVIATOR_LAUNCHER           211
+#define STR_TANK                        212
+#define STR_COMBAT_TANK                 213
+#define STR_SIEGE_TANK                  214
+#define STR_HEAVY_SIEGE_TANK            215
+#define STR_DEVASTATOR                  216
+#define STR_DEVASTATOR_TANK             217
+#define STR_SONIC_TANK                  218
+#define STR_SONIC_WAVE_TANK             219
+#define STR_TRIKE                       220
+#define STR_LIGHT_ATTACK_TRIKE          221
+#define STR_RAIDER_TRIKE                222
+#define STR_FAST_RAIDER_TRIKE           223
+#define STR_QUAD                        224
+#define STR_HEAVY_ATTACK_QUAD           225
+#define STR_HARVESTER                   226
+#define STR_SPICE_HARVESTER             227
+#define STR_MCV                         228
+#define STR_MOBILE_CONST_VEHICLE        229
+#define STR_SANDWORM                    230
+#define STR_SANDWORM_2                  231
+#define STR_CONCRETE                    232
+#define STR_SMALL_CONCRETE_SLAB         233
+#define STR_CONCRETE_4                  234
+#define STR_LARGE_CONCRETE_SLAB         235
+#define STR_PALACE                      236
+#define STR_HOUSE_PALACE                237
+#define STR_LIGHT_FCTRY                 238
+#define STR_LIGHT_VEHICLE_FACTORY       239
+#define STR_HEAVY_FCTRY                 240
+#define STR_HEAVY_VEHICLE_FACTORY       241
+#define STR_HI_TECH                     242
+#define STR_HI_TECH_FACTORY             243
+#define STR_IX                          244
+#define STR_HOUSE_OF_IX                 245
+#define STR_WOR                         246
+#define STR_WOR_TROOPER_FACILITY        247
+#define STR_CONST_YARD                  248
+#define STR_CONSTRUCTION_YARD           249
+#define STR_WINDTRAP                    250
+#define STR_WINDTRAP_POWER_CENTER       251
+#define STR_BARRACKS                    252
+#define STR_INFANTRY_BARRACKS           253
+#define STR_STARPORT                    254
+#define STR_STARPORT_FACILITY           255
+#define STR_REFINERY                    256
+#define STR_SPICE_REFINERY              257
+#define STR_REPAIR_2                    258
+#define STR_REPAIR_FACILITY             259
+#define STR_WALL                        260
+#define STR_BASE_DEFENSE_WALL           261
+#define STR_TURRET                      262
+#define STR_CANNON_TURRET               263
+#define STR_R_TURRET                    264
+#define STR_ROCKET_TURRET               265
+#define STR_SPICE_SILO                  266
+#define STR_SPICE_STORAGE_SILO          267
+#define STR_OUTPOST                     268
+#define STR_RADAR_OUTPOST               269
+#define STR_INSUFFICIENT_POWER_WINDTRAP 270
+#define STR_SAND_FLEA                   271
+#define STR_SAND_SNAKE                  272
+#define STR_DESERT_MONGOOSE             273
+#define STR_SAND_WARRIOR                274
+#define STR_DUNE_TROOPER                275
+#define STR_SQUAD_LEADER                276
+#define STR_OUTPOST_COMMANDER           277
+#define STR_BASE_COMMANDER              278
+#define STR_WARLORD                     279
+#define STR_CHIEF_WARLORD               280
+#define STR_RULER_OF_ARRAKIS            281
+#define STR_EMPEROR                     282
+#define STR_THREE_HOUSES_HAVE_COME_TO   283
+#define STR_TO_TAKE_CONTROL_OF_THE_LAND 284
+#define STR_THAT_HAS_BECOME_DIVIDED     285
+#define STR_SELECT_YOUR_NEXT_REGION     286
+#define STR_AT_THE_EMPERORS_PALACE      287
+#define STR_YOU_OF_ALL_PEOPLE_SHOULD    288
+#define STR_YES_YOUR_EXCELLENCY_I       289
+#define STR_YOU_LET_THE_ATREIDES_DEFEAT 290
+#define STR_I_DID_NOT_LET               291
+#define STR_I_WILL_NOT_ALLOW_IT_TO      292
+#define STR_AT_THE_EMPERORS_PALACE_ON   293
+#define STR_FOOLS_I_GAVE_YOU_WEAPONS    294
+#define STR_AND_STILL_YOU_FAIL_TO       295
+#define STR_BUT_EXCELL                  296
+#define STR_ENOUGH_TOGETHER_WE_MUST     297
+#define STR_AT_THE_EMPERORS_PALACE_2    298
+#define STR_I_CANNOT_BELIEVE_THE        299
+#define STR_YOUR_HIGHNESS               300
+#define STR_I_GIVE_YOU_MY_SARDAUKAR_TO  301
+#define STR_WE                          302
+#define STR_DO_NOT_FAIL_ME_AGAIN_YOU    303
+#define STR_AT_THE_EMPERORS_PALACE_ON_2 304
+#define STR_THE_ORDOS_WERE_NOT_SUPPOSED 305
+#define STR_YOUR_HIGHNESS_LET_US        306
+#define STR_NO_MORE_EXPLANATIONS_YOU    307
+#define STR_ONLY_TOGETHER_WILL_WE       308
+#define STR_AT_THE_EMPERORS_PALACE_3    309
+#define STR_YOU_RECEIVE_THE_ASSISTANCE  310
+#define STR_NO_YOUR                     311
+#define STR_MY_SARDAUKAR_COULD_HELP     312
+#define STR_WE_DIDNT_HAVE               313
+#define STR_I_WANT_NO_EXCUSES_DO_NOT    314
+#define STR_AT_THE_EMPERORS_PALACE_ON_3 315
+#define STR_I_SHOULD_HAVE_KNOWN_YOUR    316
+#define STR_EXCELLENCY_THEY_ARE         317
+#define STR_SILENCE                     318
+#define STR_YOU_ARE_TO_DEFEND_MY_PALACE 319
+#define STR_I_WILL_SHOW_YOU_HOW_TO      320
+#define STR_THANK_YOU_FOR_PLAYING_DUNE  321
+#define STR_SPICE_STORAGE_CAPACITY_LOW  322
+#define STR_NAME_AND_RANK               323
+#define STR_BATTLE                      324
+#define STR_SCORE_2                     325
+#define STR_RESUME_GAME_2               326
+#define STR_CLEAR_LIST                  327
+#define STR_ARE_YOU_SURE_CLEAR_SCORES   328
+#define STR_YOU                         329
+#define STR_ENEMY                       330
+#define STR_CREDITS_ARE_LOW_HARVEST     331
+#define STR_NOT_ENOUGH_POWER_FOR_RADAR  332
+#define STR_REPAIR_STRUCTURE_FIRST      333
+#define STR_HALL_OF_FAME                334
+#define STR_SELECT_PLACE_TO_HARVEST     335
+#define STR_HALL_OF_FAME_2              336
+#define STR_THERE_ARE_NO_SAVED_GAMES_TO 337
+#define STR_WARNING_ORIGINAL_SAVED      338
+
+/* INTRO_STR_: the strings of the file INTRO, which text_string reads
+ * while the introduction or a finale plays (titles.c and finale.c load
+ * it). Strings 0 and 38 are empty. */
+#define INTRO_STR_PRESENT                 1
+#define INTRO_STR_THE_BUILDING_OF_A       2
+#define INTRO_STR_THE_PLANET_ARRAKIS      3
+#define INTRO_STR_LAND_OF_SAND            4
+#define INTRO_STR_HOME_OF_THE_SPICE       5
+#define INTRO_STR_THE_SPICE_CONTROLS      6
+#define INTRO_STR_WHOEVER_CONTROLS_DUNE   7
+#define INTRO_STR_THE_EMPEROR_HAS         8
+#define INTRO_STR_THE_HOUSE_THAT          9
+#define INTRO_STR_THERE_ARE_NO_SET       10
+#define INTRO_STR_AND_NO_RULES_OF        11
+#define INTRO_STR_VAST_ARMIES_HAVE       12
+#define INTRO_STR_NOW_THREE_HOUSES       13
+#define INTRO_STR_THE_NOBLE_ATREIDES     14
+#define INTRO_STR_THE_INSIDIOUS_ORDOS    15
+#define INTRO_STR_AND_THE_EVIL           16
+#define INTRO_STR_ONLY_ONE_HOUSE_WILL    17
+#define INTRO_STR_YOUR_BATTLE_FOR_DUNE   18
+#define INTRO_STR_NOW                    19
+#define INTRO_STR_GREETINGS_EMPEROR      20
+#define INTRO_STR_WHAT_IS_THE_MEANING    21
+#define INTRO_STR_YOU_ARE_FORMALLY       22
+#define INTRO_STR_THE_HOUSE_SHALL        23
+#define INTRO_STR_UNTIL_THEN_YOU_SHALL   24
+#define INTRO_STR_YOU_ARE_INDEED_NOT     25
+#define INTRO_STR_YOU_HAVE_LIED_TO_US    26
+#define INTRO_STR_WHAT_LIES_WHAT_ARE     27
+#define INTRO_STR_YOUR_LIES_OF_LOYALTY   28
+#define INTRO_STR_A_CRIME_FOR_WHICH_YOU  29
+#define INTRO_STR_WITH_YOUR_LIFE         30
+#define INTRO_STR_NO_NO_NOOO             31
+#define INTRO_STR_YOU_ARE_AWARE_EMPEROR  32
+#define INTRO_STR_WHAT_GAMES_WHAT_ARE    33
+#define INTRO_STR_I_AM_REFERRING_TO      34
+#define INTRO_STR_WE_WERE_YOUR_PAWNS     35
+#define INTRO_STR_WE_HAVE_DECIDED_TO     36
+#define INTRO_STR_YOU_ARE_TO_BE_OUR      37
+
+/* HINT_: the hints, the strings of the file MESSAGE (hint_show of
+ * gui.c; the hint_text member of the type rows). 0 is no hint; string
+ * 29 is empty. */
+#define HINT_YOU_MUST_BUILD_A_WINDTRAP    1
+#define HINT_CONCRETE                     2
+#define HINT_PALACE                       3
+#define HINT_LIGHT_FACTORY                4
+#define HINT_HEAVY_FACTORY                5
+#define HINT_HI_TECH_FACTORY              6
+#define HINT_HOUSE_IX                     7
+#define HINT_WOR                          8
+#define HINT_CONSTRUCTION_FACILITY        9
+#define HINT_WINDTRAP                    10
+#define HINT_BARRACKS                    11
+#define HINT_STARTPORT                   12
+#define HINT_SPICE_REFINERY              13
+#define HINT_REPAIR_FACILITY             14
+#define HINT_WALL                        15
+#define HINT_GUN_TURRET                  16
+#define HINT_ROCKET_TURRET               17
+#define HINT_SPICE_SILO                  18
+#define HINT_OUTPOST                     19
+#define HINT_THERE_ISNT_ENOUGH_OPEN      20
+#define HINT_SAND                        21
+#define HINT_SAND_DUNES                  22
+#define HINT_ROCK                        23
+#define HINT_MOUNTAIN                    24
+#define HINT_SPICE_FIELD                 25
+#define HINT_STRUCTURES_MUST_BE_PLACED   26
+#define HINT_SEARCH_FOR_SPICE_FIELDS_TO  27
+#define HINT_WARNING_SANDWORMS           28
+
+#endif

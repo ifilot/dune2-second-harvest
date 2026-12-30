@@ -1,0 +1,29 @@
+{
+ "note": "The defender in column 16 is in range. Follow the first sonic blast after it crosses the radar boundary.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {"SCENA001.INI": "native_edge.ini"},
+ "park": [40, 190],
+ "checkpoints": [
+  {"use": "westwood_logo"},
+  {"use": "main_menu"},
+  {"use": "house_select"},
+  {"use": "house_info"},
+  {"use": "join_question"},
+  {"use": "briefing"},
+  {"use": "briefing_end"},
+  {
+   "name": "edge_start",
+   "proves": "The westernmost playable column and its MCV are in view.",
+   "actions": [["click", 200, 181]],
+   "regions": [{"name": "defender", "box": [0, 152, 16, 168], "min": 0.9}],
+   "settle": 3,
+   "timeout": 30
+  },
+  {
+   "name": "edge_selected",
+   "proves": "The attacker can be selected after the first shot.",
+   "actions": [["click", 56, 160], ["wait", 1]],
+   "regions": [{"name": "orders", "box": [258, 42, 318, 125], "min": 0.97}]
+  }
+ ]
+}

@@ -1,0 +1,213 @@
+{
+  "note": "Save the original siege after the Windtrap is destroyed. Inspect the remaining MAP records and rebuild list.",
+  "clock": "1992-12-01 12:00:00",
+  "files": {
+    "SCENA001.INI": "native_siege.ini",
+    "OPTIONS.CFG": {
+      "hex": "0100 0100 0200 0000 0000"
+    }
+  },
+  "park": [
+    319,
+    199
+  ],
+  "checkpoints": [
+    {
+      "use": "westwood_logo"
+    },
+    {
+      "use": "main_menu"
+    },
+    {
+      "use": "house_select"
+    },
+    {
+      "use": "house_info"
+    },
+    {
+      "use": "join_question"
+    },
+    {
+      "use": "briefing"
+    },
+    {
+      "use": "briefing_end"
+    },
+    {
+      "use": "mission_start"
+    },
+    {
+      "name": "windtrap",
+      "proves": "Select the windtrap and inspect the damage meter.",
+      "actions": [
+        [
+          "click",
+          88,
+          94
+        ]
+      ],
+      "regions": [
+        {
+          "name": "panel_name",
+          "box": [
+            256,
+            40,
+            320,
+            75
+          ],
+          "min": 0.97
+        }
+      ]
+    },
+    {
+      "name": "after_attack",
+      "proves": "Check the terrain and radar after 100 seconds of fire.",
+      "actions": [
+        [
+          "wait",
+          100
+        ]
+      ],
+      "regions": [
+        {
+          "name": "radar",
+          "box": [
+            256,
+            136,
+            316,
+            196
+          ],
+          "min": 0.97
+        }
+      ],
+      "timeout": 120,
+      "may_match_previous": true
+    },
+    {
+      "name": "save_slot_list",
+      "proves": "Open Save This Game and show the empty first slot.",
+      "actions": [
+        [
+          "click",
+          142,
+          8
+        ],
+        [
+          "wait",
+          1
+        ],
+        [
+          "click",
+          160,
+          95
+        ]
+      ],
+      "regions": [
+        {
+          "name": "files",
+          "box": [
+            25,
+            37,
+            311,
+            183
+          ],
+          "min": 0.98
+        }
+      ],
+      "timeout": 20
+    },
+    {
+      "name": "description_typed",
+      "proves": "Enter the save description Siege.",
+      "actions": [
+        [
+          "click",
+          168,
+          82
+        ],
+        [
+          "wait",
+          1
+        ],
+        [
+          "key",
+          "S"
+        ],
+        [
+          "key",
+          "i"
+        ],
+        [
+          "key",
+          "e"
+        ],
+        [
+          "key",
+          "g"
+        ],
+        [
+          "key",
+          "e"
+        ]
+      ],
+      "regions": [
+        {
+          "name": "name",
+          "box": [
+            33,
+            90,
+            287,
+            148
+          ],
+          "min": 0.98,
+          "blinks": true
+        }
+      ],
+      "timeout": 20
+    },
+    {
+      "name": "saved",
+      "proves": "Save the surviving yard and the ruins of the Windtrap.",
+      "actions": [
+        [
+          "click",
+          76,
+          134
+        ],
+        [
+          "wait",
+          2
+        ]
+      ],
+      "regions": [
+        {
+          "name": "credits",
+          "box": [
+            288,
+            4,
+            318,
+            16
+          ],
+          "min": 0.99
+        },
+        {
+          "name": "game_panel",
+          "box": [
+            256,
+            40,
+            320,
+            126
+          ],
+          "min": 0.97
+        }
+      ],
+      "files": [
+        {
+          "name": "_SAVE000.DAT",
+          "rule": "saved_game"
+        }
+      ],
+      "timeout": 20
+    }
+  ]
+}

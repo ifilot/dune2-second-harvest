@@ -1,0 +1,32 @@
+# Layout of the row sources of DUNE2.
+# clang-format 18. The formatter gives the first form of a file; a few
+# breaks are then corrected by hand, so do not run it again over a
+# finished file without looking at what it changes.
+BasedOnStyle: LLVM
+IndentWidth: 4
+ContinuationIndentWidth: 4
+ColumnLimit: 79
+UseTab: Never
+BreakBeforeBraces: Linux
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: true
+IndentCaseLabels: false
+PointerAlignment: Right
+SpaceAfterCStyleCast: false
+AlignAfterOpenBracket: Align
+AlignTrailingComments: true
+AlignOperands: Align
+BreakBeforeBinaryOperators: None
+BinPackArguments: true
+BinPackParameters: true
+SortIncludes: Never
+ReflowComments: false
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+PenaltyBreakAssignment: 40
+PenaltyBreakBeforeFirstCallParameter: 60
+# Borland's memory model words stand where an attribute would.
+AttributeMacros: [far, near, huge, cdecl, pascal, interrupt]

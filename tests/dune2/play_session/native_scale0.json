@@ -1,0 +1,171 @@
+{
+ "note": "MapScale=0. Inspect radar pixels and clamped camera positions.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {
+  "SCENA001.INI": "native_scale0.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [
+  40,
+  190
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "use": "house_info"
+  },
+  {
+   "use": "join_question"
+  },
+  {
+   "use": "briefing"
+  },
+  {
+   "use": "briefing_end"
+  },
+  {
+   "name": "mission_start",
+   "proves": "Confirm the yard panel after Proceed. The camera includes the eastern field.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel_name",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 4
+  },
+  {
+   "name": "northwest",
+   "proves": "Center using northwest at scale 0.",
+   "actions": [
+    [
+     "click",
+     256,
+     136
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 1,
+   "may_match_previous": true
+  },
+  {
+   "name": "southeast",
+   "proves": "Center using southeast at scale 0.",
+   "actions": [
+    [
+     "click",
+     319,
+     199
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 1,
+   "may_match_previous": true
+  },
+  {
+   "name": "middle",
+   "proves": "Center using middle at scale 0.",
+   "actions": [
+    [
+     "click",
+     284,
+     166
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 1,
+   "may_match_previous": true
+  },
+  {
+   "name": "home",
+   "proves": "Center using home at scale 0.",
+   "actions": [
+    [
+     "click",
+     285,
+     44
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 1,
+   "may_match_previous": true
+  }
+ ]
+}

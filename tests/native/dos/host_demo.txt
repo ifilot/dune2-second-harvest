@@ -1,0 +1,22 @@
+# The script of host_check.py for host_demo.c; its answers are in
+# host_demo.answers. "at" and "tick" in it: both ways to give a time.
+tick 30
+frame
+key a+b Return
+type Hello, 9%
+frame
+click 80 150
+press right
+wait 0.1
+frame
+mouse 319 199
+release right
+scan E0 48 E0 C8 FF
+at 1.75
+frame
+key c s
+echo saved
+ticks 30
+frame
+key Escape
+exit 1

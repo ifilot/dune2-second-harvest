@@ -1,0 +1,9 @@
+console Demo, 1 arguments
+frame 35 at 0.501000000 mode 13 pixels 40ecc0186bd9c114 palette 2155869dd7f0d026
+frame 81 at 1.161000000 mode 13 pixels b4dd741fc07ca624 palette 2155869dd7f0d026
+frame 98 at 1.411000000 mode 13 pixels 5511f06ce81e456b palette 2155869dd7f0d026
+frame 122 at 1.750000000 mode 13 pixels f56f614b87f46b1c palette cb4010bce850f149
+echo saved
+frame 165 at 2.367000000 mode 13 pixels bc5424f7cbc27e26 palette 2155869dd7f0d026
+console Good bye
+exit 0 at 2.383409500

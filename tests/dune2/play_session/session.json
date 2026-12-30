@@ -1,0 +1,1037 @@
+{
+ "park": [
+  40,
+  190
+ ],
+ "note": "Boxes are left, top, right, bottom in game pixels. min is the fraction of pixels that must match the reference (or differ, for changed_from). blinks: two states are normal, so --record does not wait for this region to hold still and --check waits for the recorded state. unpinned regions blink or are animated, so their exact hash is not in region_sha256.json. again: in --check, a click that the game was not seen to take (the pointer did not follow it) is sent again when the checkpoint does not pass \"after\" session seconds later (8) and the screen shows that nothing happened; never more often than there were such clicks, at most \"most\" times (2). \"when\" says what shows it: \"previous\", the checkpoint before still passes; \"both\", the default, that and the regions of this checkpoint are as before the click; \"unmatched\", no more than that this checkpoint does not pass. \"actions\" is what is sent instead of all actions of the checkpoint. \"why\" says why the repeat is safe or how a double click shows.",
+ "checkpoints": [
+  {
+   "name": "westwood_logo",
+   "proves": "The program starts, sets VGA mode, reads PAK files and draws the first logo.",
+   "actions": [],
+   "regions": [
+    {
+     "name": "logo",
+     "box": [
+      8,
+      45,
+      318,
+      110
+     ],
+     "min": 0.95
+    }
+   ],
+   "settle": 1,
+   "timeout": 25,
+   "min_drawn": 0.4
+  },
+  {
+   "name": "virgin_logo",
+   "proves": "The introduction advances by itself to its second logo.",
+   "actions": [],
+   "regions": [
+    {
+     "name": "logo",
+     "box": [
+      72,
+      12,
+      248,
+      178
+     ],
+     "min": 0.95
+    }
+   ],
+   "settle": 6,
+   "timeout": 25,
+   "min_drawn": 0.7
+  },
+  {
+   "name": "main_menu",
+   "proves": "Escape ends the introduction; the menu is drawn. The pulsing first line is not compared.",
+   "actions": [
+    [
+     "key",
+     "Escape"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "title",
+     "box": [
+      53,
+      58,
+      270,
+      122
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "lines_2_3",
+     "box": [
+      104,
+      161,
+      216,
+      182
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "version",
+     "box": [
+      296,
+      191,
+      320,
+      200
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3,
+   "timeout": 20
+  },
+  {
+   "name": "house_select",
+   "proves": "A mouse click on Play a Game opens the house choice.",
+   "actions": [
+    [
+     "click",
+     125,
+     154
+    ]
+   ],
+   "regions": [
+    {
+     "name": "houses",
+     "box": [
+      18,
+      10,
+      300,
+      148
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3,
+   "again": {
+    "why": "The menu is still shown and the place of the houses is unchanged: the click was not taken. A doubled click was tried: no difference."
+   }
+  },
+  {
+   "name": "house_info",
+   "proves": "A click on the Atreides crest opens the house description.",
+   "actions": [
+    [
+     "click",
+     61,
+     85
+    ]
+   ],
+   "regions": [
+    {
+     "name": "crest",
+     "box": [
+      134,
+      80,
+      218,
+      146
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "no_buttons_yet",
+     "box": [
+      166,
+      166,
+      276,
+      194
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3,
+   "again": {
+    "why": "The house choice is still shown unchanged: the click was not taken. A doubled click was tried: no difference."
+   }
+  },
+  {
+   "name": "join_question",
+   "proves": "Clicks step through the description to the join question.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       61,
+       150
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "question",
+     "box": [
+      5,
+      3,
+      292,
+      22
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "yes_no",
+     "box": [
+      166,
+      166,
+      276,
+      194
+     ],
+     "min": 0.98
+    }
+   ],
+   "again": {
+    "when": "previous",
+    "actions": [
+     [
+      "click",
+      61,
+      150
+     ],
+     [
+      "wait",
+      0.5
+     ]
+    ],
+    "most": 8,
+    "after": 3,
+    "why": "While the crest is shown without Yes and No the description is not at its end, and a click there steps it. At the question this place is no button: seven clicks reach it, the eighth of the script comes after it."
+   }
+  },
+  {
+   "name": "briefing",
+   "proves": "Yes opens the mentat briefing for mission 1.",
+   "actions": [
+    [
+     "click",
+     184,
+     179
+    ]
+   ],
+   "regions": [
+    {
+     "name": "picture",
+     "box": [
+      130,
+      50,
+      310,
+      128
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "no_buttons_yet",
+     "box": [
+      208,
+      170,
+      316,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 3,
+   "again": {
+    "why": "The question is still shown unchanged: the click was not taken. A doubled click was tried: no difference."
+   }
+  },
+  {
+   "name": "briefing_end",
+   "proves": "Clicks step through the briefing to Proceed / Repeat.",
+   "actions": [
+    [
+     "repeat",
+     8,
+     [
+      [
+       "click",
+       61,
+       150
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "picture",
+     "box": [
+      130,
+      50,
+      310,
+      128
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "proceed_repeat",
+     "box": [
+      208,
+      170,
+      316,
+      198
+     ],
+     "min": 0.98
+    }
+   ],
+   "again": {
+    "when": "previous",
+    "actions": [
+     [
+      "click",
+      61,
+      150
+     ],
+     [
+      "wait",
+      0.5
+     ]
+    ],
+    "most": 8,
+    "after": 3,
+    "why": "While the picture is shown without Proceed and Repeat the briefing is not at its end, and a click there steps it. At the end this place is no button: seven clicks reach it, the eighth of the script comes after it."
+   }
+  },
+  {
+   "name": "mission_start",
+   "proves": "Proceed loads mission 1: top bar, credits 999, yard panel, radar and map.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "build_label",
+     "box": [
+      258,
+      113,
+      318,
+      124
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "radar",
+     "box": [
+      262,
+      136,
+      318,
+      196
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "yard_on_map",
+     "box": [
+      114,
+      106,
+      142,
+      134
+     ],
+     "min": 0.95,
+     "unpinned": true
+    },
+    {
+     "name": "rock_on_map",
+     "box": [
+      74,
+      95,
+      108,
+      133
+     ],
+     "min": 0.95
+    }
+   ],
+   "settle": 4,
+   "timeout": 30,
+   "again": {
+    "after": 15,
+    "why": "Proceed and Repeat are still shown unchanged: the click was not taken. A doubled click was tried: no difference."
+   }
+  },
+  {
+   "name": "build_started",
+   "proves": "A click on the slab picture starts production; the status line says so.",
+   "actions": [
+    [
+     "click",
+     276,
+     101
+    ]
+   ],
+   "regions": [
+    {
+     "name": "status_line",
+     "box": [
+      4,
+      20,
+      316,
+      36
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "panel_top",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.97
+    }
+   ],
+   "settle": 1,
+   "again": {
+    "why": "Label BUILD IT and the status line as before: production has not started. A doubled click was tried: it puts the production on hold and slab_ready fails."
+   }
+  },
+  {
+   "name": "unit_selected",
+   "proves": "A click on the trike on the map selects it; its four orders are listed.",
+   "actions": [
+    [
+     "click",
+     152,
+     159
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "status_line",
+     "box": [
+      4,
+      20,
+      316,
+      36
+     ],
+     "min": 0.98
+    }
+   ],
+   "again": {
+    "when": "unmatched",
+    "why": "Selecting a selected unit changes nothing (doubled click tried: no difference), so this click may come twice in any state. The status line changes by itself when the slab is ready, so the screen before the click cannot be asked for."
+   }
+  },
+  {
+   "name": "move_order",
+   "proves": "Key M asks for a destination.",
+   "actions": [
+    [
+     "key",
+     "m"
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    }
+   ],
+   "settle": 0.5
+  },
+  {
+   "name": "unit_moved",
+   "proves": "The trike has left its tile and is on the ordered tile.",
+   "actions": [
+    [
+     "click",
+     120,
+     150
+    ]
+   ],
+   "regions": [
+    {
+     "name": "old_tile",
+     "box": [
+      146,
+      154,
+      158,
+      166
+     ],
+     "min": 0.25,
+     "changed_from": "mission_start"
+    },
+    {
+     "name": "new_tile",
+     "box": [
+      114,
+      136,
+      128,
+      150
+     ],
+     "min": 0.25,
+     "changed_from": "mission_start"
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    }
+   ],
+   "settle": 6,
+   "timeout": 30,
+   "again": {
+    "when": "previous",
+    "why": "The panel still asks for a destination: none was taken. A doubled click was tried: no difference."
+   }
+  },
+  {
+   "name": "map_scrolled",
+   "proves": "Arrow keys scroll the map three tiles right and two down; the radar frame follows.",
+   "actions": [
+    [
+     "repeat",
+     3,
+     [
+      [
+       "key",
+       "Right"
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ],
+    [
+     "repeat",
+     2,
+     [
+      [
+       "key",
+       "Down"
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      262,
+      136,
+      318,
+      196
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "yard_on_map",
+     "box": [
+      66,
+      74,
+      94,
+      102
+     ],
+     "min": 0.95,
+     "unpinned": true
+    }
+   ]
+  },
+  {
+   "name": "map_back",
+   "proves": "Arrow keys scroll back to the first position.",
+   "actions": [
+    [
+     "repeat",
+     3,
+     [
+      [
+       "key",
+       "Left"
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ],
+    [
+     "repeat",
+     2,
+     [
+      [
+       "key",
+       "Up"
+      ],
+      [
+       "wait",
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "regions": [
+    {
+     "name": "radar",
+     "box": [
+      262,
+      136,
+      318,
+      196
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "yard_on_map",
+     "box": [
+      114,
+      106,
+      142,
+      134
+     ],
+     "min": 0.95,
+     "unpinned": true
+    },
+    {
+     "name": "rock_on_map",
+     "box": [
+      74,
+      95,
+      108,
+      133
+     ],
+     "min": 0.95
+    }
+   ]
+  },
+  {
+   "name": "yard_hint",
+   "proves": "A click on the yard shows its hint window.",
+   "actions": [
+    [
+     "click",
+     128,
+     120
+    ]
+   ],
+   "regions": [
+    {
+     "name": "hint_text",
+     "box": [
+      6,
+      78,
+      230,
+      120
+     ],
+     "min": 0.98
+    }
+   ],
+   "again": {
+    "why": "No hint window, and the map there as before: the yard was not clicked. A doubled click was tried: the second closes the hint and yard_hint fails."
+   }
+  },
+  {
+   "name": "slab_ready",
+   "proves": "The yard is selected, production has finished and credits fell from 999 to 994. The wait: a hint window throws away all input of its first half second.",
+   "actions": [
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     20,
+     170
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97,
+     "unpinned": true
+    },
+    {
+     "name": "build_label",
+     "box": [
+      258,
+      113,
+      318,
+      124
+     ],
+     "min": 0.95,
+     "unpinned": true,
+     "blinks": true
+    },
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    }
+   ],
+   "settle": 8,
+   "timeout": 60,
+   "again": {
+    "when": "previous",
+    "why": "The hint window is still shown; one click closes it. A doubled click was tried: no difference."
+   }
+  },
+  {
+   "name": "place_slab",
+   "proves": "A click on the finished slab asks for a location.",
+   "actions": [
+    [
+     "click",
+     276,
+     101
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    }
+   ],
+   "again": {
+    "why": "The panel still says PLACE IT: the click was not taken. A doubled click was tried: no difference."
+   }
+  },
+  {
+   "name": "slab_hint",
+   "proves": "A click beside the yard places the slab and shows the concrete hint.",
+   "actions": [
+    [
+     "click",
+     104,
+     120
+    ]
+   ],
+   "regions": [
+    {
+     "name": "hint_text",
+     "box": [
+      6,
+      78,
+      230,
+      120
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    }
+   ],
+   "again": {
+    "when": "previous",
+    "why": "The panel still asks for a location: no slab was placed. A doubled click was tried: the second closes the hint and slab_hint fails."
+   }
+  },
+  {
+   "name": "slab_placed",
+   "proves": "The slab is on the map. The wait: a hint window throws away all input of its first half second.",
+   "actions": [
+    [
+     "wait",
+     1
+    ],
+    [
+     "click",
+     20,
+     170
+    ]
+   ],
+   "regions": [
+    {
+     "name": "slab_tile",
+     "box": [
+      97,
+      113,
+      111,
+      127
+     ],
+     "min": 0.95
+    },
+    {
+     "name": "slab_tile_changed",
+     "box": [
+      97,
+      113,
+      111,
+      127
+     ],
+     "min": 0.3,
+     "changed_from": "mission_start"
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "build_label",
+     "box": [
+      258,
+      113,
+      318,
+      124
+     ],
+     "min": 0.95
+    }
+   ],
+   "again": {
+    "when": "previous",
+    "why": "The hint window is still shown; one click closes it. A doubled click was tried: no difference."
+   }
+  },
+  {
+   "name": "run_20_s",
+   "proves": "The game keeps running for 20 seconds and the side panel, bar, radar and credits stay correct.",
+   "actions": [],
+   "regions": [
+    {
+     "name": "top_bar",
+     "box": [
+      0,
+      0,
+      284,
+      17
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "credits",
+     "box": [
+      288,
+      4,
+      318,
+      16
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "panel",
+     "box": [
+      256,
+      40,
+      320,
+      126
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "radar",
+     "box": [
+      262,
+      136,
+      318,
+      196
+     ],
+     "min": 0.98
+    },
+    {
+     "name": "yard_on_map",
+     "box": [
+      114,
+      106,
+      142,
+      134
+     ],
+     "min": 0.95,
+     "unpinned": true
+    }
+   ],
+   "settle": 0,
+   "may_match_previous": true,
+   "activity": {
+    "box": [
+     0,
+     40,
+     240,
+     200
+    ],
+    "seconds": 20,
+    "min_distinct": 20,
+    "max_still": 2
+   }
+  },
+  {
+   "name": "options_menu",
+   "proves": "A click on OPTIONS opens the menu.",
+   "actions": [
+    [
+     "click",
+     142,
+     8
+    ]
+   ],
+   "regions": [
+    {
+     "name": "menu",
+     "box": [
+      58,
+      49,
+      262,
+      180
+     ],
+     "min": 0.98
+    }
+   ],
+   "again": {
+    "why": "No window over the map: the click was not taken. A doubled click was tried: no difference."
+   }
+  },
+  {
+   "name": "quit_question",
+   "proves": "Quit playing asks for confirmation.",
+   "actions": [
+    [
+     "click",
+     112,
+     165
+    ]
+   ],
+   "regions": [
+    {
+     "name": "question",
+     "box": [
+      17,
+      73,
+      306,
+      123
+     ],
+     "min": 0.98
+    }
+   ],
+   "again": {
+    "why": "The menu is still shown unchanged: the click was not taken. A doubled click was tried: no difference."
+   }
+  },
+  {
+   "name": "exit_to_dos",
+   "proves": "Yes ends the program; the farewell line is on the text screen.",
+   "actions": [
+    [
+     "click",
+     60,
+     109
+    ]
+   ],
+   "regions": [
+    {
+     "name": "farewell",
+     "box": [
+      0,
+      0,
+      240,
+      16
+     ],
+     "min": 0.99
+    }
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20,
+   "again": {
+    "when": "previous",
+    "why": "The question is still shown: the click was not taken. After the end of the program a click meets the DOS screen only."
+   }
+  }
+ ]
+}

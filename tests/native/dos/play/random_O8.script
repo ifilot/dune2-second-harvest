@@ -1,0 +1,1020 @@
+# Random clicks and keys in mission 8 of house O: play_make.py random O8 3 200.
+#! chance
+#! clock 1992-01-13 07:26:25
+wait 13
+key Escape
+wait 4
+click 125 154
+wait 5
+click 157 100
+wait 4
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+wait 1
+click 184 179
+wait 5
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 200 181
+wait 6
+click 142 8
+wait 1
+click 160 95
+wait 1
+click 168 82
+wait 1
+type s
+wait 0.5
+click 76 134
+wait 3
+click 142 8
+wait 1
+click 112 165
+wait 1
+click 60 109
+exit 10
+#! patch _SAVE000.DAT INFO 252 0800
+#! patch _SAVE000.DAT INFO 254 0300
+#! run
+wait 13
+key Escape
+wait 6
+click 125 172
+wait 2
+click 168 82
+wait 5
+click 142 8
+wait 1
+click 160 129
+wait 1
+click 60 109
+wait 3
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 61 150
+wait 0.7
+click 200 181
+wait 5
+frame # briefed mode 13 pixels 28c8be57a79bd47c palette 5c73bf7827bb6511 state 73a52d61749a4aba
+#= 9777778777788888887777777777777777777777000000300040000399A9006777660665000479990066554444443004AA990044444664443005BAB900024445544420043434000034444441000500010000033443000004000000000020000010030000 mission=8 house=2 level=3 mode=4 asked=0 built=8:1, units=2:3,9:3,14:3,15:4, at=2@48.10,2@56.11,15@51.10,14@55.10,14@49.12,15@55.13,2@53.15,14@54.14,15@51.15,
+click 72 199
+wait 0.55
+click 269 98
+wait 0.17
+click 288 104
+wait 0.90
+click 210 137
+click 154 70
+click 31 83
+wait 0.73
+wait 28.91
+click 80 65
+wait 1.27
+wait 25.22
+click 201 193
+wait 0.17
+click 73 67 right
+wait 0.15
+click 191 96
+wait 0.41
+click 285 86
+wait 0.16
+click 94 187
+wait 0.69
+click 36 117
+wait 0.42
+click 285 104
+wait 0.42
+click 60 169
+wait 0.25
+click 185 99
+wait 0.11
+click 89 153
+wait 0.35
+key a
+wait 0.15
+click 167 85
+wait 1.06
+click 221 197
+wait 0.61
+click 225 8
+wait 0.86
+click 61 150
+wait 0.92
+click 200 181
+wait 0.57
+click 288 104
+wait 1.50
+click 288 104
+wait 0.84
+click 60 8
+wait 2.80
+key Up
+wait 1.26
+key Escape
+wait 1.32
+key Escape
+wait 1.36
+key Escape
+wait 0.99
+click 225 8
+wait 0.86
+click 61 150
+wait 0.67
+click 200 181
+wait 0.83
+click 78 102
+wait 0.41
+click 285 86
+wait 0.31
+click 15 193
+wait 1.49
+wait 28.38
+click 288 104
+wait 0.77
+click 288 104
+wait 1.36
+click 91 115
+wait 0.48
+click 285 77
+wait 0.42
+click 169 134
+wait 0.38
+key Tab
+wait 0.72
+wait 9.53
+click 41 123
+wait 0.40
+click 72 42
+wait 0.43
+key g
+wait 0.22
+click 219 156
+wait 0.95
+frame # s25 mode 13 pixels a8c61f811f84e3c4 palette 8a14e6001e538f73 state ec82f17ca44509e5
+#= 97777787777888888877766676676777777777770000000000000003BAAA0000000000000004CBBB0000000000000004CCBB0000000000000005BAAA00000000000000044434000000000000000500000000000000000104000000000000000000030011 mission=8 house=2 level=3 mode=2 asked=0 built=0:1,8:1, units=2:3,9:3,14:3,15:4, at=2@48.10,2@56.11,15@51.10,14@55.10,14@49.12,15@55.13,2@53.15,14@54.14,15@51.15,
+click 276 62
+wait 1.78
+click 84 185
+wait 0.47
+click 84 68
+wait 0.35
+click 84 95
+wait 0.59
+click 84 195
+wait 0.49
+click 220 192
+wait 0.69
+click 220 192
+wait 0.95
+click 288 104
+wait 0.34
+click 239 154
+click 99 169
+click 24 117
+wait 0.61
+key space
+wait 1.44
+click 288 104
+wait 1.36
+click 288 104
+wait 0.90
+wait 4.97
+wait 8.34
+click 111 177
+wait 0.36
+key End
+key End
+key End
+wait 0.86
+click 288 104
+wait 1.70
+click 288 104
+wait 1.48
+click 225 8
+wait 0.83
+click 61 150
+wait 0.54
+click 200 181
+wait 0.83
+click 225 8
+wait 0.94
+click 61 150
+wait 0.76
+click 200 181
+wait 0.64
+click 288 104
+wait 0.82
+click 288 104
+wait 0.20
+click 30 68
+wait 0.86
+click 63 91
+wait 0.95
+click 223 195
+wait 0.83
+click 256 137
+wait 0.94
+click 225 8
+wait 0.81
+click 61 150
+wait 0.91
+click 200 181
+wait 0.97
+click 225 8
+wait 0.98
+click 61 150
+wait 0.75
+click 200 181
+wait 1.09
+click 225 8
+wait 0.87
+click 61 150
+wait 0.60
+click 200 181
+wait 0.36
+key Left
+key Left
+key Left
+wait 0.56
+click 288 104
+wait 1.83
+click 288 104
+wait 1.08
+click 309 151
+wait 0.24
+click 288 104
+wait 0.64
+click 67 134
+click 120 49
+click 89 101
+wait 1.14
+key Tab
+wait 0.62
+click 276 62
+wait 1.00
+click 24 95
+wait 0.54
+click 84 45
+wait 0.89
+click 220 176
+wait 0.82
+click 220 192
+wait 0.94
+frame # s50 mode 13 pixels bcc4eea0666cf204 palette 7f4b111c36cfc91c state 71678be80d9addbf
+#= 97777787777888888877766677777777777777776544454544300003BAAA1344454444300004A9A9003444443300000498880034444430000005A87900024222000000044434000000000000000500010000000000000004000000000000000000030000 mission=8 house=2 level=3 mode=3 asked=0 built=8:1, units=2:3,9:3,14:3,15:4, at=2@48.10,2@56.11,15*@51.10,14@55.10,14@49.12,15@55.13,2@53.15,14@54.14,15@51.15,
+key Tab
+wait 0.51
+click 288 104
+wait 0.97
+click 288 104
+wait 1.13
+click 276 62
+wait 1.18
+click 24 75
+wait 0.71
+click 84 125
+wait 0.54
+click 84 125
+wait 0.91
+click 24 95
+wait 0.52
+click 220 176
+wait 1.22
+click 220 192
+wait 1.29
+click 276 62
+wait 1.23
+click 84 45
+wait 0.73
+click 84 185
+wait 0.78
+click 220 176
+wait 0.85
+click 220 192
+wait 1.36
+click 288 104
+wait 0.64
+click 86 122
+click 64 189
+click 136 107
+wait 1.11
+key Tab
+wait 0.19
+click 310 102
+wait 1.46
+click 276 62
+wait 1.49
+click 84 45
+wait 0.96
+click 84 45
+wait 0.28
+click 84 125
+wait 0.93
+click 84 185
+wait 0.67
+click 220 176
+wait 1.32
+click 220 192
+wait 0.89
+key F1
+wait 1.24
+click 311 162
+wait 1.44
+click 139 160
+wait 1.33
+click 111 89
+wait 1.10
+click 60 8
+wait 2.40
+key Up
+wait 1.74
+key Down
+wait 1.73
+key Prior
+wait 0.66
+key Escape
+wait 1.82
+key Escape
+wait 1.96
+key Escape
+wait 0.96
+click 225 8
+wait 0.97
+click 61 150
+wait 0.85
+click 200 181
+wait 0.51
+key Down
+key Down
+key Down
+key Down
+key Down
+wait 0.89
+click 288 104
+wait 0.58
+click 160 75
+click 34 168
+click 26 144
+wait 0.20
+click 288 104
+wait 0.66
+click 52 164
+click 205 90
+click 204 58
+wait 0.69
+click 71 47
+wait 0.18
+click 285 104
+wait 0.40
+click 185 174
+wait 0.42
+click 38 193
+wait 1.33
+click 288 104
+wait 1.61
+click 288 104
+wait 1.33
+click 93 151
+wait 0.13
+click 285 77
+wait 0.37
+click 197 198
+wait 0.60
+click 225 8
+wait 0.78
+click 61 150
+wait 0.84
+click 200 181
+wait 0.22
+click 107 196
+wait 0.85
+click 166 114
+wait 0.89
+click 276 62
+wait 1.45
+click 84 125
+wait 0.78
+click 84 195
+wait 0.95
+click 84 45
+wait 0.66
+click 220 176 right
+wait 1.14
+click 220 192
+wait 0.41
+frame # s75 mode 13 pixels 6c954e4d67beb093 palette 6c936eb7badf9669 state 59554a110fad9026
+#= 97777787777888888877766677777777777777770000000000000003BAAA0000000000000004A9A9000000000000000498880000000000000005A88900000000000000044434000000000000000500000000000000000334000000000000000006830001 mission=8 house=2 level=3 mode=3 asked=0 built=8:1, units=2:3,9:3,14:3,15:4, at=2@48.10,2@56.11,15@51.10,14@55.10,14@49.12,15@55.13,2@53.15,14@54.14,15*@51.18,
+click 176 102
+wait 0.11
+click 236 122
+wait 0.29
+click 288 104
+wait 1.89
+click 288 104
+wait 0.16
+click 282 118
+wait 0.37
+click 142 8
+wait 1.39
+click 160 112
+wait 1.01
+click 208 77
+wait 0.35
+click 208 128
+wait 0.10
+click 208 111
+wait 0.17
+click 208 145
+wait 0.14
+click 200 165
+wait 0.90
+click 204 165
+wait 1.39
+click 276 62
+wait 1.42
+click 84 68
+wait 0.41
+click 84 68
+wait 0.65
+click 84 185
+wait 0.51
+click 220 176
+wait 0.93
+click 220 192
+wait 0.71
+click 41 126
+wait 0.13
+key Next
+key Next
+key Next
+key Next
+wait 0.49
+click 307 58
+wait 0.79
+click 288 104
+wait 0.65
+click 288 104
+wait 1.40
+key Left
+key Left
+key Left
+key Left
+key Left
+wait 0.37
+click 206 187
+wait 1.29
+click 6 177 right
+wait 0.73
+click 179 133
+wait 0.42
+key d
+wait 0.18
+click 51 89
+wait 1.05
+key Return
+wait 0.38
+click 288 104
+wait 1.60
+click 288 104
+wait 1.49
+click 288 104
+wait 0.96
+click 288 104
+wait 0.43
+click 180 55
+wait 1.46
+click 101 199
+wait 0.80
+key F2
+wait 1.26
+click 5 199
+wait 0.55
+click 226 92
+wait 0.42
+key g
+wait 0.40
+click 139 178
+wait 1.02
+click 125 198
+wait 0.24
+key g
+wait 0.14
+click 86 44 right
+wait 1.39
+wait 13.81
+click 264 47
+wait 0.54
+frame # s100 mode 13 pixels c74e769206dfd397 palette 9bce385e85b4fbd3 state cc6ac3af09f56416
+#= 433333433334444444333455555555555555555406BBBA9AA9AAAAAAABB706BBBBBBBBBBBBBBBBB706BBBBBAAAAAAABBBBA606BAAAAAAAAAAAAAAAA606BBBBBBBBBBBBBBBBB506BBBBBBBBBBBBBBBBB406BBBBBBBBBBBBA9ABA400111111111111121121 mission=8 house=2 level=3 mode=3 asked=0 built=8:1, units=2:3,9:3,14:3,15:4, at=2@48.10,2@56.11,15@51.10,14@55.10,14@49.12,15@55.13,2@53.15,14@54.14,15*@51.16,
+click 120 174
+wait 0.16
+click 303 125
+wait 0.35
+click 11 105
+wait 0.65
+click 288 104
+wait 0.98
+click 178 91
+click 172 97
+click 170 47
+wait 1.09
+click 22 74
+wait 0.58
+click 296 60
+wait 1.41
+click 120 129
+wait 0.50
+key r
+wait 0.30
+click 40 97
+wait 1.41
+click 125 118
+wait 0.85
+key Home
+key Home
+wait 0.47
+click 288 104
+wait 0.84
+click 288 104
+wait 1.03
+click 206 82
+wait 0.22
+click 98 179
+wait 0.26
+click 302 65
+wait 0.51
+click 276 62
+wait 1.01
+click 24 75
+wait 0.87
+click 84 185
+wait 0.87
+click 84 95
+wait 0.60
+click 220 176
+wait 0.90
+click 220 192
+wait 1.20
+click 35 190
+wait 1.48
+click 276 62
+wait 1.33
+click 84 95
+wait 0.75
+click 84 185
+wait 0.42
+click 84 185
+wait 0.29
+click 220 176
+wait 0.66
+click 220 192
+wait 1.13
+click 288 104
+wait 0.51
+click 288 104
+wait 1.49
+wait 6.31
+click 276 62
+wait 1.26
+click 24 95
+wait 0.95
+click 84 95
+wait 0.49
+click 84 195
+wait 0.35
+click 220 176
+wait 0.55
+click 220 192
+wait 0.99
+click 225 8
+wait 0.64
+click 61 150
+wait 0.90
+click 200 181 right
+wait 0.43
+key Prior
+wait 1.01
+click 276 62
+wait 2.00
+click 84 125
+wait 0.65
+click 84 195
+wait 0.54
+click 220 192
+wait 1.28
+click 220 192
+wait 0.75
+click 276 62
+wait 1.69
+click 24 75
+wait 0.32
+click 84 185
+wait 0.74
+click 84 45 right
+wait 0.91
+click 220 176
+wait 0.74
+click 220 192
+wait 1.47
+click 37 134
+wait 1.26
+click 76 125
+wait 0.43
+key r
+wait 0.30
+click 112 63
+wait 0.34
+frame # s125 mode 13 pixels 03aee673d60b3be0 palette f9693b7930332f64 state 26023ee09bd0d84e
+#= 433333433334444444333333333333333333333300000000000000015555000000010000000244540066666666666667884400A9877777777777793400CBAAAAAAAAABAAAA12004333344444433533000000000000000002000000000000000000010000 mission=8 house=2 level=3 mode=3 asked=0 built=8:1, units=2:3,9:3,14:3,15:4, at=2@48.10,2@56.11,15@51.10,14@55.10,14@49.12,15@55.13,2@53.15,14@54.14,15*@51.16,
+click 201 42
+wait 0.74
+click 288 104
+wait 0.66
+click 288 104
+wait 0.49
+click 276 62
+wait 1.23
+click 84 195
+wait 0.87
+click 220 192
+wait 1.24
+click 220 192
+wait 1.01
+click 179 199
+wait 0.30
+click 285 86
+wait 0.11
+click 149 56
+wait 0.14
+click 221 138
+wait 0.88
+click 66 107
+wait 0.48
+click 285 95
+wait 0.41
+click 151 48
+wait 0.68
+click 225 8
+wait 0.82
+click 61 150
+wait 0.80
+click 200 181
+wait 0.97
+key Tab
+wait 1.38
+click 221 122
+wait 0.43
+key g
+wait 0.43
+click 93 59
+wait 0.37
+click 302 82
+wait 1.31
+click 305 124
+wait 0.58
+key Prior
+key Prior
+key Prior
+key Prior
+key Prior
+wait 0.74
+key F6
+wait 0.71
+click 296 190
+wait 0.84
+click 290 68
+wait 0.10
+click 154 197
+wait 0.47
+click 285 77
+wait 0.41
+click 108 180
+wait 1.23
+click 142 8 right
+wait 1.26
+click 160 112
+wait 1.45
+click 208 77
+wait 0.12
+click 208 94
+wait 0.30
+click 200 165
+wait 1.43
+click 204 165
+wait 1.12
+click 259 43
+wait 1.36
+click 142 8
+wait 1
+click 160 95
+wait 1
+click 168 82
+wait 1
+type dune
+wait 0.5
+click 76 134
+wait 3
+wait 0.21
+key o
+wait 1.38
+click 102 118
+wait 0.47
+click 285 77
+wait 0.14
+click 188 68
+wait 1.24
+click 62 116
+wait 0.41
+key g
+wait 0.29
+click 22 78
+wait 0.91
+click 128 60
+wait 0.43
+key h
+wait 0.43
+click 78 121
+wait 1.45
+click 12 143
+wait 0.14
+key m
+wait 0.19
+click 77 133
+wait 1.24
+key Next
+key Next
+key Next
+key Next
+wait 0.43
+frame # s150 mode 13 pixels 0d44bc979e485757 palette def266279a6a6522 state 864d5ccf11ca378e
+#= 97777787777888888877766677777777777777770000000000000003BAAA0000000000000004A9A9000000000000000498880000000000000005A88900000000000000044434000000000000000500000000000000000004000000000000000000030010 mission=8 house=2 level=3 mode=3 asked=0 built=8:1, units=2:3,9:3,14:3,15:4, at=2@48.10,2@56.11,15@51.10,14@55.10,14@49.12,15@55.13,2@53.15,14@54.14,15*@51.15,
+click 267 151
+wait 0.47
+click 111 125
+wait 0.69
+wait 8.37
+click 17 132
+wait 0.16
+click 285 86
+wait 0.29
+click 78 123 right
+wait 0.70
+wait 10.40
+click 265 98
+wait 0.81
+click 110 73
+wait 0.11
+click 285 77
+wait 0.38
+click 184 64
+wait 0.47
+click 276 62
+wait 1.67
+click 24 75
+wait 0.58
+click 220 192
+wait 0.79
+click 220 192 right
+wait 0.19
+click 190 149
+wait 0.30
+click 285 95
+wait 0.24
+click 1 106
+wait 0.93
+click 225 8
+wait 0.69
+click 61 150
+wait 0.72
+click 200 181
+wait 1.27
+key Tab
+wait 1.05
+key F6
+wait 1.29
+wait 22.93
+click 276 62
+wait 1.72
+click 24 75
+wait 0.35
+click 84 125
+wait 0.23
+click 220 192
+wait 0.65
+click 220 192
+wait 1.28
+click 142 8
+wait 1
+click 160 95
+wait 1
+click 168 99
+wait 1
+type x
+wait 0.5
+click 76 134
+wait 3
+wait 1.01
+click 166 155
+wait 1.13
+key shift+Tab
+wait 0.91
+click 288 104
+wait 0.51
+click 120 95 right
+click 98 49 right
+click 158 149
+wait 0.53
+click 288 104
+wait 0.83
+click 184 194
+click 107 75
+click 229 74
+wait 0.86
+click 139 187
+wait 1.08
+click 142 8
+wait 1.34
+click 160 112
+wait 1.20
+click 208 111
+wait 0.13
+click 208 145
+wait 0.12
+click 200 165
+wait 0.95
+click 204 165
+wait 0.55
+click 273 141
+wait 0.74
+click 142 8
+wait 1.43
+click 160 78
+wait 1.18
+click 168 82
+wait 2.62
+wait 0.19
+click 285 118
+wait 0.53
+click 288 104
+wait 0.89
+click 288 104
+wait 0.54
+frame # s175 mode 13 pixels 4c11c149efee3856 palette d83f40692e098a6a state 94c2ae9c57ad97b5
+#= 97777787777888888878777777777777777777770000000000000003BAAA0000000000000004BBBB0000000000000004BBBB0000000000000005BBAB00000000000000044444000000000000000520000000000000000004000000000000000000030000 mission=8 house=2 level=3 mode=4 asked=0 built=8:1, units=2:3,9:3,14:3,15:4, at=2@48.10,2@56.11,15@51.10,14@55.10,14@49.12,15@55.13,2@53.15,14@54.14,15@22.20,
+click 174 65
+wait 0.70
+click 225 8
+wait 0.73
+click 61 150
+wait 0.53
+click 200 181
+wait 1.46
+click 284 89
+wait 1.40
+click 0 174
+wait 0.35
+click 285 95
+wait 0.26
+click 188 60
+wait 1.45
+click 115 116
+wait 1.32
+click 306 113
+wait 0.51
+key Tab
+wait 0.63
+click 288 104
+wait 0.87
+click 210 123
+click 67 41
+click 192 178
+wait 0.33
+click 288 104
+wait 0.51
+click 151 157
+click 24 65
+click 79 179
+wait 1.00
+click 62 186
+wait 0.20
+key h
+wait 0.45
+click 39 190
+wait 0.94
+key F4
+wait 0.27
+click 276 62
+wait 1.66
+click 84 68
+wait 0.85
+click 84 68
+wait 0.77
+click 220 192
+wait 0.63
+click 220 192
+wait 1.02
+click 46 108
+wait 0.23
+click 285 95
+wait 0.33
+click 225 91
+wait 0.75
+click 288 104
+wait 0.31
+click 288 104
+wait 0.45
+click 122 194
+wait 1.07
+click 163 167
+wait 0.49
+click 288 104
+wait 0.45
+click 3 123
+click 113 164
+click 162 157
+wait 0.76
+click 63 153
+wait 0.46
+key h
+wait 0.11
+click 2 184
+wait 1.03
+click 307 150
+wait 0.56
+click 10 129
+wait 0.11
+key h
+wait 0.43
+click 186 103
+wait 1.38
+click 15 94
+wait 1.40
+mouse 319 108
+wait 1.25
+wait 0.29
+click 288 104
+wait 0.41
+click 288 104
+wait 0.71
+click 288 104
+wait 0.89
+click 288 104
+wait 0.21
+click 276 62
+wait 1.86
+click 24 75
+wait 0.46
+click 24 75
+wait 0.77
+click 84 125
+wait 0.49
+click 24 95
+wait 0.30
+click 220 176
+wait 1.21
+click 220 192
+wait 0.25
+frame # s200 mode 13 pixels bac7539d0dd9b3ee palette 16b938682fade966 state 941c1b2f81656d7b
+#= 97777787777888888878766677777777777777770067765534443003BAAA0054444555443004A9A9001334454444300498880000344444430005A87900003444442000044434000013431100000500010000134310000004000022424443000000030000 mission=8 house=2 level=3 mode=3 asked=0 built=8:1, units=2:3,9:3,14:3,15:4, at=2@48.10,2@56.11,15@51.10,14@55.10,14@49.12,15*@55.13,2@53.15,14@54.14,15@29.20,
+quit

@@ -1,0 +1,334 @@
+local_c                            0000002c
+local_uc                           000000fe
+local_i                            00001170
+local_u                            0000fffd
+local_l                            fffffffb
+local_ul                           fffffff9
+values[0]                          ffff86a0
+values[1]                          ffffffff
+values[2]                          00000078
+c                                  00000078
+uc                                 00000078
+i                                  00005678
+u                                  00005678
+ul                                 12345678
+c                                  fffffffe
+uc                                 000000fe
+i                                  fffffffe
+u                                  0000fffe
+ul                                 fffffffe
+i                                  ffff9c40
+l                                  00009c40
+c                                  00000040
+ul                                 00009c40
+u                                  00009c40
+l                                  ffff9c40
+ul                                 ffff9c40
+uc                                 00000040
+i                                  fffffffd
+u                                  0000fffd
+l                                  fffffffd
+ul                                 fffffffd
+uc                                 000000fd
+i                                  000000fd
+u                                  000000fd
+l                                  000000fd
+c                                  fffffffd
+l                                  fedcba98
+i                                  ffffba98
+u                                  0000ba98
+c                                  ffffff98
+c = 300                            0000002c
+uc = -1                            000000ff
+i = 70000L                         00001170
+u = -1L                            0000ffff
+l = u                              0000ffff
+l = i                              00001170
+ul = i                             00001170
+ul = c                             0000002c
+c = 300                            1 s 0000002c
+uc = 300                           1 s 0000002c
+i = 70000L                         2 s 00001170
+u = 70000L                         2 u 00001170
+l = i                              4 s 00001170
+take_char(300)                     0000002c
+take_char(-129)                    0000007f
+take_uchar(-1)                     000000ff
+take_uchar(256 + 7)                00000007
+take_int(70000L)                   00001170
+take_int(40000u)                   ffff9c40
+take_unsigned(-1)                  0000ffff
+take_unsigned(-1L)                 0000ffff
+take_long(-1)                      ffffffff
+take_long(40000u)                  00009c40
+take_long(65535u)                  0000ffff
+take_long((char)-1)                ffffffff
+take_ulong(-1)                     ffffffff
+take_ulong(40000u)                 00009c40
+take_ulong((char)-1)               ffffffff
+take_ulong((unsigned char)255)     000000ff
+give_char(0x1234ffL)               ffffffff
+give_uchar(-1)                     000000ff
+give_int(0x18000L)                 ffff8000
+give_unsigned(-2)                  0000fffe
+give_long_from_int(-7)             fffffff9
+give_long_from_unsigned(65529u)    0000fff9
+give_long_from_product(300, 300)   00005f90
+give_ulong_from_int(-7)            fffffff9
+half_difference(1, 2)              00007fff
+half_difference(2, 1)              00000000
+take_char(1)                       1 s 00000001
+take_uchar(1)                      1 s 00000001
+take_unsigned(1)                   2 u 00000001
+take_long(1)                       4 s 00000001
+take_ulong(1)                      4 u 00000001
+60 * 600                           ffff8ca0
+a * b                              ffff8ca0
+l                                  ffff8ca0
+l                                  00008ca0
+(ua - ub) / 2                      00007fff
+(ua - ub) / 2 > 0                  00000001
+(a - b) / 2                        ffffffff
+ua - ub                            2 u 0000fffe
+a - b                              2 s fffffffe
+ua - b                             2 u 0000fffe
+a - ub                             2 u 0000fffe
+(long)ua - ub                      4 s fffffffe
+ua * ub                            2 u 0000000f
+ua + 1L                            4 s 00000004
+c                                  ffffff80
+c                                  0000007f
+c++                                0000007f
+c                                  ffffff80
+++c                                ffffff80
+uc                                 00000000
+uc                                 000000ff
+uc++                               000000ff
+uc                                 00000000
+--uc                               000000ff
+i                                  ffff8000
+i                                  00007fff
+i++                                00007fff
+++i                                ffff8001
+i--                                ffff8001
+--i                                00007fff
+u                                  00000000
+u                                  0000ffff
+u++                                0000ffff
+++u                                00000001
+--u                                00000000
+u--                                00000000
+l                                  80000000
+l                                  7fffffff
+l++                                7fffffff
+++l                                80000001
+l--                                80000001
+--l                                7fffffff
+l                                  00010000
+l                                  fffeffff
+l++                                0000ffff
+l                                  00010000
+--l                                0000ffff
+ul                                 00000000
+ul                                 ffffffff
+ul++                               ffffffff
+ul--                               00000000
+++ul                               00000000
+--ul                               ffffffff
+c++                                1 s ffffff80
+uc++                               1 s 000000ff
+i++                                2 s 00007fff
+u++                                2 u 0000ffff
+l++                                4 s 0000ffff
+ul++                               4 u ffffffff
+++c                                1 s ffffff83
+--uc                               1 s 00000000
+gc                                 ffffff80
+guc                                000000ff
+gi                                 ffff8000
+gu                                 0000ffff
+gl                                 80000000
+gul                                ffffffff
+c                                  ffffffc8
+c                                  00000038
+c                                  ffffff80
+c                                  ffffff80
+c                                  ffffff80
+c                                  fffffff0
+c                                  0000004c
+c                                  0000007f
+uc                                 0000002c
+uc                                 000000f6
+uc                                 00000000
+uc                                 0000000f
+uc                                 000000f0
+uc                                 00000042
+uc                                 00000004
+uc                                 00000081
+uc                                 000000c7
+uc                                 00000038
+uc                                 00000001
+uc                                 000000f8
+i                                  ffffea60
+i                                  000015a0
+i                                  00005f90
+i                                  00005f90
+i                                  fffffffd
+i                                  ffffffff
+i                                  00007ffc
+i                                  00000001
+i                                  fffffffc
+i                                  ffff8000
+i                                  ffff8000
+i                                  ffff8704
+i                                  00000001
+i                                  00000001
+i                                  ffffffff
+i                                  00000001
+u                                  00000001
+u                                  0000ffff
+u                                  00000000
+u                                  00004e20
+u                                  00000000
+u                                  00000002
+u                                  00004e20
+u                                  00003880
+u                                  00004e20
+u                                  00003880
+u                                  0000ffff
+u                                  0000ffff
+l                                  ee6b2800
+l                                  00000000
+l                                  fffffffd
+l                                  ffffffff
+l                                  fffffffd
+l                                  fffffffc
+l                                  80000000
+l                                  5f5e1000
+l                                  ffffffff
+l                                  00000005
+l                                  ffffffff
+l                                  fffffffb
+ul                                 00000001
+ul                                 ffffffff
+ul                                 40000000
+ul                                 00000001
+ul                                 80000000
+ul                                 00000000
+ul                                 fffffff6
+c += 1                             1 s ffffff80
+uc += 1                            1 s 000000f9
+i += 1L                            2 s 00000002
+u += 1L                            2 u 00000000
+l += 1                             4 s fffffffc
+ul += 1                            4 u fffffff7
+c <<= 1                            1 s 00000002
+uc >>= 1L                          1 s 0000007d
+i += i += 4                        0000000e
+i                                  0000000e
+i ? a : ua                         2 u 0000ffff
+i ? a : l                          4 s ffffffff
+i ? ua : l                         4 s 00000002
+i ? c : uc                         1 s 000000ff
+i ? c : c                          1 s ffffffff
+i ? uc : uc                        1 s 000000ff
+i ? a : ul                         4 u ffffffff
+i ? l : ul                         4 u 00000003
+i ? c : ua                         2 u 0000ffff
+i ? c : l                          4 s ffffffff
+i ? uc : ul                        4 u 000000ff
+i ? a : 1u                         2 u 0000ffff
+i ? -1 : ua                        2 u 0000ffff
+i ? a : 40000                      4 s ffffffff
+!i ? a : ua                        2 u 00000002
+!i ? l : a                         4 s ffffffff
+i ? ua : -1L                       4 s 00000002
+(i ? a : ua) < 0                   00000000
+(i ? a : l) < 0                    00000001
+(i ? c : uc) < 0                   00000000
+(i ? a : ua) / 2                   00007fff
+sw_char(-1)                        00000001
+sw_char(127)                       00000002
+sw_char('a')                       00000003
+sw_char(-128)                      00000004
+sw_char(255)                       00000001
+sw_char(128)                       00000004
+sw_unsigned(65535u)                00000001
+sw_unsigned(32768u)                00000002
+sw_unsigned(1)                     00000003
+sw_unsigned(-1)                    00000001
+sw_int(-1)                         00000001
+sw_int(-32768)                     00000002
+sw_int(-25536)                     00000003
+sw_int(1)                          00000000
+sw_long(1)                         00000001
+sw_long(65537L)                    00000002
+sw_long(65536L + 65537L)           00000000
+sw_long(-1)                        00000003
+sw_long(65535L)                    00000000
+sw_long(0x80000000)                00000004
+sw_long(-2147483647L - 1)          00000004
+sw_uchar(255)                      00000001
+sw_uchar(0)                        00000003
+sw_uchar(-1)                       00000001
+-c                                 2 s 00000080
+-uc                                2 s ffffff80
+-i                                 2 s ffff8000
+-u                                 2 u 00008000
+-l                                 4 s 80000000
+-ul                                4 u 80000000
+~c                                 2 s 0000007f
+~uc                                2 s ffffff7f
+~i                                 2 s 00007fff
+~u                                 2 u 00007fff
+~l                                 4 s 7fffffff
+~ul                                4 u 7fffffff
++c                                 2 s ffffff80
++uc                                2 s 00000080
++u                                 2 u 00008000
+!c                                 2 s 00000000
+!ul                                2 s 00000000
+!l                                 2 s 00000000
+c && uc                            2 s 00000001
+l || ul                            2 s 00000001
+(c, ul)                            4 u 80000000
+(ul, c)                            1 s ffffff80
+~uc >> 4                           2 s fffffff7
+-uc >> 4                           2 s fffffff8
+uc << 8                            2 s ffff8000
+uc << 9                            2 s 00000000
+c << 8                             2 s ffff8000
+uc * uc                            2 s 00004000
+uc * 256 + uc                      2 s ffff8080
+c * c                              2 s 00004000
+c - uc                             2 s ffffff00
+uc - c                             2 s 00000100
+u * u                              2 u 00000000
+i * i                              2 s 00000000
+l * l                              4 s 00000000
+i * 2L                             4 s ffff0000
+u * 2L                             4 s 00010000
+u * 65537UL                        4 u 80008000
+i < u                              00000000
+i < ul                             00000000
+l < u                              00000001
+l < ul                             00000000
+c < uc                             00000000
+c < u                              00000000
+i == 65535u                        00000001
+l == 65535u                        00000000
+c == uc                            00000001
+c == 255                           00000000
+uc == -1                           00000000
+i < 0                              00000001
+u < 0                              00000000
+(unsigned char)c == uc             00000001
+u > i                              00000000
+l < (long)u                        00000001
+i > l                              00000000
+i >= u                             00000001
+l > ul                             00000001
+(char)uc < 0                       00000001
+sizeof(int) - 3 > 0                00000001
+sizeof(int) > -1                   00000000
+-1 < sizeof(long)                  00000000

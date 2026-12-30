@@ -1,0 +1,108 @@
+{
+ "westwood_logo": {
+  "logo": "b4147512921ff5e8226afbca22f5bcb53bcae78bfcb7c18b37dfc995aa137449"
+ },
+ "main_menu": {
+  "title": "1c73b78ada087399786f71aa5f967b143b7e8b8e9c9686187a0e840b80483293",
+  "lines_2_3": "3e734b2bfbcc936f5c74f653b8f0f105cea3f765bf329ffd4df987034bc11300",
+  "version": "eb1cba8997d50ccb52dbf3cde580b491e5d904c8f2d178ae0614fba8739f8def"
+ },
+ "house_select": {
+  "houses": "3c3bebc16523a76a8686481e87af7eaea08c70f68d8a9308d19f14ef24e4681f"
+ },
+ "harkonnen_info": {
+  "house_name": "4f307eec0dcf9cdbe7392cbb116f5cc454dc8171d402e671df9642f094dd24a1",
+  "crest": "6df208d29b7443a91d661b76621fa42d47082cb46d2583160fb47891d6aa3a6e"
+ },
+ "harkonnen_question": {
+  "question_line": "090abef9f4806b65041833a06fcaa679a549b7f6f569922406bad03a964e952f",
+  "yes_no": "2de0fca5fd35e87b1b276735acbceb67c63b1a562239432ec91a3eb0b47318fe"
+ },
+ "harkonnen_briefing": {
+  "greeting": "41eff5e59d639d1d7d582fb955fe21cd635fd4d3d57ad599c7ce7efb06c76d62"
+ },
+ "harkonnen_briefing_end": {
+  "proceed_repeat": "17cb8b5bf8163f9b5acb005e6db4721b7bbe1bfea0038bd8c80881a9a36e2bd6"
+ },
+ "mission_start": {
+  "top_bar": "fb10bb0f248d7c4c0fda36cf003e8f1e63e8275e9c4b2136b80cc0ab072bcad7",
+  "panel": "e652b37f7672b0774eaac80d72d69a46a9c12d7978b21f928374b742e94e9969",
+  "label": "09477c642bda6a316389d2400c9e094ab17ebbc0d515a589d8d224f580483ed3"
+ },
+ "saved": {
+  "top_bar": "fb10bb0f248d7c4c0fda36cf003e8f1e63e8275e9c4b2136b80cc0ab072bcad7",
+  "panel_name": "78949d4db47280674ebf1c5d15199ba3f9ab12cfb3de0f41cff85e7e426b2ba5"
+ },
+ "first_end": {
+  "farewell": "986c7fe9cbccbe44610d3af7bbbf54ce49fd456efa1a830922b48d8bc16a68f9"
+ },
+ "logo_again": {
+  "logo": "b4147512921ff5e8226afbca22f5bcb53bcae78bfcb7c18b37dfc995aa137449"
+ },
+ "loaded": {
+  "top_bar": "fb10bb0f248d7c4c0fda36cf003e8f1e63e8275e9c4b2136b80cc0ab072bcad7",
+  "panel": "412f5ae35cb7a8d9f921ac4855e0983c9084f2f77d99cf5d3316ec701ca69b2c"
+ },
+ "upgrading": {
+  "panel_name": "8d05cd88459312005ba4d41716ece95fb2e4080b55735454fb652c7736cafb18",
+  "button": "75a6a1acf5fdff23a64c2912e175cec26deaf1de1e1557bbf05b6566e7454b4f",
+  "word": "8af56ea172d04dd4c72c6ae6f8f7604bb7f5f1bfde6e1e48e293e15651cd1f30"
+ },
+ "damaged": {
+  "panel_name": "6f9dbdcb40890573c802f3dbfc4e2924a577362af863e534573f1f0896308e4c",
+  "button": "2a567dffa50a816823e87ba27235c4d0b80bbdba810ea9997dfaa219f2d19e77"
+ },
+ "repairing": {
+  "panel_name": "3922f2bd5b5035a06fd59febe1dfa523841e8c1e4f58eef372fec7cc6a7e31ef",
+  "button": "0d895f678e5d6f8c2f1c3947ce39f00730f7d5d1f05f466e6dcaf03517e4c0f3",
+  "radar_scan": "4030ed4bc475774a90d7736fa35fdc4415f6eca3a413cbb4af2a6b552d2f6ad7"
+ },
+ "starport_window": {
+  "name": "31e334114b4abfb2df5dda9ed935a7c431f4f166939bcd1c9adb122f8bddd98a",
+  "picture": "2045e6db1896b9c36b41fb399e64d30cb1cddfb5c27b8849dd4cef238798cbb3",
+  "buttons": "0f3eac86115304ea584584df371b780fa36556a6cc89804cb119bafcb69bb4ef"
+ },
+ "invoice": {
+  "title": "54ca24fb1d339f19980630f4f318934a11e78bb6675fd3e21ef758c01881035e",
+  "line": "f7b062bbe3113cf8ccd4cd085567b2b8792312939634ef9380d8e77b2cade86a"
+ },
+ "order_sent": {
+  "panel_name": "89fbf657b01f046f82862288f1980e523cc32a63cfbd21ba84148a9f3cb2909f",
+  "arrival": "c0a2a07d5f80a2e32ef175ea4dc73d9870897fe94ead42a049a677a97ea5623f"
+ },
+ "palace": {
+  "panel": "3b05ca992b8e84240daa1fa08435314643a1a90a497036f8583e1edb8b032b53"
+ },
+ "launched": {
+  "panel": "cbc72b48a4bddd7064ab265ad06d943f97ffe97a5092e05be311471a6628ee71"
+ },
+ "deployed": {
+  "panel_name": "e5f08f62b62845caf9c018ede0d2216b8f3ad97cbcb105256710c5862fd01d20",
+  "button": "938f0b749c2cf97b341f638ebf0e50f755c4e9c684f83c6d3b26e4392ae1c2dd",
+  "label": "09477c642bda6a316389d2400c9e094ab17ebbc0d515a589d8d224f580483ed3"
+ },
+ "carryall_ordered": {
+  "panel_name": "927947f30c48ce81c68fb793a0fbef4034527924bec8146255eabd94d47d57ee",
+  "picture": "0c2b8c0065dc3220f822c7d0583d71b57367403c018efd1c5d39c50422a77a58"
+ },
+ "delivered": {
+  "panel_name": "89fbf657b01f046f82862288f1980e523cc32a63cfbd21ba84148a9f3cb2909f",
+  "text": "c95f6c6a7538bf3ceae7c807d384ee46b4b373385137f862d6e3740caac1a4e7"
+ },
+ "repaired": {
+  "panel_name": "7c3a158cf01cd1642eb33278f172ae5ba9634c783fdf610d98b9fe688936d5dd",
+  "no_button": "5c874366769d280ad57bcfe457fe0005d667a8e9a69f8b8a03382e514f4a717c"
+ },
+ "devastator": {
+  "panel": "974709357e81bcbee9ee0635c34926a248afc219882e648ba41bb49eb860a124"
+ },
+ "destruct": {
+  "panel": "5caed2a33b324bccb6cb8e87285a6edb9dd43a3f1be48baedad885e6d8b32861"
+ },
+ "quit_question": {
+  "question": "49d6aa67b5a6f3c9491fb485d8111af76233b7307c046213130715f0bbb10c90"
+ },
+ "dos": {
+  "farewell": "986c7fe9cbccbe44610d3af7bbbf54ce49fd456efa1a830922b48d8bc16a68f9"
+ }
+}

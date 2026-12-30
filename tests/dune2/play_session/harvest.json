@@ -1,0 +1,287 @@
+{
+ "note": "House Ordos: palace weapon, refinery built and placed, harvester, mission won by the quota of credits, strategic map of the Ordos.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {
+  "SCENO001.INI": "harvest.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [40, 190],
+ "checkpoints": [
+  {"use": "westwood_logo"},
+  {"use": "main_menu"},
+  {"use": "house_select"},
+  {
+   "name": "ordos_info",
+   "proves": "The middle crest is House Ordos: its mentat text over the planet of ice.",
+   "actions": [["click", 157, 100]],
+   "regions": [
+    {"name": "house_name", "box": [4, 1, 120, 12], "min": 0.98},
+    {"name": "crest", "box": [134, 80, 218, 146], "min": 0.97}
+   ],
+   "settle": 3
+  },
+  {
+   "name": "ordos_question",
+   "proves": "The question names House Ordos.",
+   "actions": [["repeat", 8, [["click", 61, 150], ["wait", 0.5]]]],
+   "regions": [
+    {"name": "question_line", "box": [0, 2, 260, 22], "min": 0.98},
+    {"name": "yes_no", "box": [166, 166, 276, 194], "min": 0.98}
+   ]
+  },
+  {
+   "name": "ordos_briefing",
+   "proves": "The mentat of House Ordos greets the player.",
+   "actions": [["click", 184, 179]],
+   "regions": [
+    {"name": "greeting", "box": [4, 1, 300, 22], "min": 0.98}
+   ],
+   "settle": 3
+  },
+  {
+   "name": "ordos_briefing_end",
+   "proves": "The end of the briefing.",
+   "actions": [["repeat", 8, [["click", 61, 150], ["wait", 0.5]]]],
+   "regions": [
+    {"name": "proceed_repeat", "box": [208, 170, 316, 198], "min": 0.98}
+   ]
+  },
+  {
+   "name": "mission_start",
+   "proves": "The screen of House Ordos in green, a yard, a palace and two windtraps, credits 900.",
+   "actions": [["click", 200, 181]],
+   "regions": [
+    {"name": "top_bar", "box": [0, 0, 284, 17], "min": 0.98},
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "label", "box": [258, 113, 318, 124], "min": 0.95},
+    {"name": "radar", "box": [262, 136, 318, 196], "min": 0.98}
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "factory_window",
+   "proves": "The picture of the yard opens the window of the things to build; the refinery is selected.",
+   "actions": [["click", 276, 62], ["wait", 2], ["click", 84, 68]],
+   "regions": [
+    {"name": "name_and_cost", "box": [124, 20, 312, 36], "min": 0.98},
+    {"name": "picture", "box": [130, 50, 310, 158], "min": 0.95},
+    {"name": "buttons", "box": [160, 168, 280, 198], "min": 0.98}
+   ]
+  },
+  {
+   "name": "building_started",
+   "proves": "The refinery is being built; the progress stands in the panel.",
+   "actions": [["click", 220, 176]],
+   "regions": [
+    {"name": "top_bar", "box": [0, 0, 284, 17], "min": 0.98},
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "refinery_picture", "box": [260, 90, 290, 112], "min": 0.95}
+   ]
+  },
+  {
+   "name": "on_hold",
+   "proves": "A click on the progress puts the work on hold.",
+   "actions": [["click", 40, 110], ["wait", 1], ["click", 288, 104]],
+   "regions": [
+    {"name": "on_hold", "box": [258, 113, 318, 124], "min": 0.97},
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97}
+   ]
+  },
+  {
+   "name": "place_it",
+   "proves": "Another click goes on with it; it is finished and has to be placed.",
+   "actions": [["click", 288, 104]],
+   "regions": [
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "label_text", "box": [258, 113, 318, 124], "min": 0.97, "unpinned": true},
+    {"name": "label_changed", "box": [258, 113, 318, 124], "min": 0.08, "changed_from": "on_hold"}
+   ],
+   "settle": 42,
+   "timeout": 70
+  },
+  {
+   "name": "refinery_placed",
+   "proves": "The refinery stands next to the yard; its place is on the radar.",
+   "actions": [["click", 288, 104], ["wait", 1], ["click", 56, 112]],
+   "regions": [
+    {"name": "refinery", "box": [48, 106, 78, 134], "min": 0.9, "unpinned": true},
+    {"name": "refinery_new", "box": [48, 106, 78, 134], "min": 0.5, "changed_from": "mission_start"},
+    {"name": "radar", "box": [262, 136, 318, 196], "min": 0.98},
+    {"name": "radar_new", "box": [262, 136, 318, 196], "min": 0.0004, "changed_from": "mission_start"}
+   ],
+   "settle": 6
+  },
+  {
+   "name": "palace_selected",
+   "proves": "The palace offers a saboteur.",
+   "actions": [["click", 24, 150]],
+   "regions": [
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97}
+   ]
+  },
+  {
+   "name": "saboteur_sent",
+   "proves": "The saboteur has left; the palace offers no other until it has waited.",
+   "actions": [["click", 288, 104], ["wait", 1]],
+   "regions": [
+    {"name": "panel", "box": [256, 40, 320, 126], "min": 0.97},
+    {"name": "button_gone", "box": [258, 87, 318, 122], "min": 0.3, "changed_from": "palace_selected"}
+   ]
+  },
+  {
+   "name": "won",
+   "proves": "A harvester comes back by itself and is emptied: only its load brings the credits to the quota of 700, and with them the mission is won.",
+   "actions": [],
+   "regions": [
+    {"name": "message", "box": [10, 78, 238, 122], "min": 0.98},
+    {"name": "box_opened", "box": [10, 78, 238, 122], "min": 0.6, "changed_from": "refinery_placed"},
+    {"name": "credits_risen", "box": [288, 4, 318, 16], "min": 0.05, "changed_from": "refinery_placed"}
+   ],
+   "timeout": 200
+  },
+  {
+   "name": "ordos_praise",
+   "proves": "The mentat of House Ordos praises the player; the other picture of victory.",
+   "actions": [["wait", 1], ["click", 40, 190], ["wait", 2]],
+   "regions": [
+    {"name": "picture_edge", "box": [126, 46, 314, 60], "min": 0.9, "unpinned": true}
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "ordos_praise_end",
+   "proves": "The text ends with Proceed and Repeat.",
+   "actions": [["repeat", 8, [["click", 61, 150], ["wait", 0.5]]]],
+   "regions": [
+    {"name": "proceed_repeat", "box": [208, 170, 316, 198], "min": 0.98}
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "results",
+   "proves": "The results: spice for both sides in bars (the amounts are chance), no unit destroyed.",
+   "actions": [["click", 200, 181]],
+   "regions": [
+    {"name": "spice_title", "box": [70, 82, 250, 92], "min": 0.98},
+    {"name": "units", "box": [8, 118, 312, 152], "min": 0.98},
+    {"name": "units_numbers", "box": [269, 127, 304, 145], "min": 0.985}
+   ],
+   "settle": 11,
+   "timeout": 30
+  },
+  {
+   "name": "fame_open",
+   "proves": "A key leads to the Hall of Fame; the score has a place and waits for a name.",
+   "actions": [["wait", 4], ["click", 40, 190]],
+   "regions": [
+    {"name": "table_head", "box": [8, 80, 312, 90], "min": 0.98}
+   ],
+   "settle": 3
+  },
+  {
+   "name": "fame_name",
+   "proves": "A name is typed.",
+   "actions": [["key", "A"], ["key", "m"], ["key", "m"], ["key", "o"], ["key", "n"]],
+   "regions": [
+    {"name": "row", "box": [8, 92, 200, 104], "min": 0.97, "blinks": true, "unpinned": true}
+   ]
+  },
+  {
+   "name": "fame_table",
+   "proves": "The name with house and rank.",
+   "actions": [["key", "Return"]],
+   "regions": [
+    {"name": "name_and_rank", "box": [8, 92, 230, 104], "min": 0.98},
+    {"name": "buttons", "box": [60, 178, 256, 192], "min": 0.98}
+   ]
+  },
+  {
+   "name": "ordos_map",
+   "proves": "The strategic map for House Ordos: other regions taken, other regions offered.",
+   "actions": [["click", 245, 189]],
+   "regions": [
+    {"name": "map", "box": [8, 24, 312, 142], "min": 0.96, "unpinned": true},
+    {"name": "caption", "box": [62, 164, 250, 178], "min": 0.98},
+    {"name": "title", "box": [60, 0, 260, 16], "min": 0.98}
+   ],
+   "settle": 22,
+   "timeout": 45,
+   "park": [300, 140]
+  },
+  {
+   "name": "question_asked",
+   "proves": "A region is chosen; the mentat asks a question about the manual.",
+   "actions": [["pointer_range", 311, 143], ["click", 125, 125], ["pointer_range", 319, 199], ["wait", 5]],
+   "regions": [
+    {"name": "mentat_talk", "box": [4, 1, 300, 22], "min": 0.98},
+    {"name": "crest", "box": [134, 80, 218, 146], "min": 0.97}
+   ],
+   "settle": 0,
+   "timeout": 20
+  },
+  {
+   "name": "right_typed",
+   "proves": "The right answer to this question, read from the screen, stands in the box.",
+   "actions": [["click", 40, 150], ["wait", 1], ["click", 40, 150], ["answer"]],
+   "regions": [
+    {"name": "word_there", "box": [16, 175, 40, 187], "min": 0.1, "changed_from": "question_asked"}
+   ]
+  },
+  {
+   "name": "next_briefing",
+   "proves": "The right answer is accepted: no other question but the briefing of the second mission.",
+   "actions": [["key", "Return"], ["wait", 5]],
+   "regions": [
+    {"name": "greeting", "box": [4, 1, 310, 22], "min": 0.98}
+   ],
+   "timeout": 20,
+   "settle": 1
+  },
+  {
+   "name": "next_briefing_end",
+   "proves": "Its end.",
+   "actions": [["repeat", 8, [["click", 61, 150], ["wait", 0.5]]]],
+   "regions": [
+    {"name": "proceed_repeat", "box": [208, 170, 316, 198], "min": 0.98}
+   ],
+   "timeout": 20
+  },
+  {
+   "name": "second_mission",
+   "proves": "The second mission of the Ordos from the archive of the game: the units of the player around the yard.",
+   "actions": [["click", 200, 181]],
+   "regions": [
+    {"name": "top_bar", "box": [0, 0, 284, 17], "min": 0.98},
+    {"name": "panel_name", "box": [256, 40, 320, 84], "min": 0.97},
+    {"name": "label", "box": [258, 113, 318, 124], "min": 0.95},
+    {"name": "radar", "box": [262, 136, 318, 196], "min": 0.98}
+   ],
+   "settle": 4,
+   "timeout": 30
+  },
+  {
+   "name": "quit_question",
+   "proves": "Quit asks.",
+   "actions": [["click", 142, 8], ["wait", 1], ["click", 112, 165]],
+   "regions": [
+    {"name": "question", "box": [17, 73, 306, 123], "min": 0.98}
+   ]
+  },
+  {
+   "name": "dos",
+   "proves": "The program ends without an error.",
+   "actions": [["click", 60, 109]],
+   "regions": [
+    {"name": "farewell", "box": [0, 0, 240, 16], "min": 0.99}
+   ],
+   "screen": "text",
+   "exit": true,
+   "settle": 2,
+   "timeout": 20
+  }
+ ]
+}

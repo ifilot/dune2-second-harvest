@@ -1,0 +1,104 @@
+{
+ "note": "Capture stock v1.0 construction-yard factory and product-selection screens. Uses the unmodified scenario archive (no loose SCENA001.INI).",
+ "clock": "1992-12-01 12:00:00",
+ "park": [
+  319,
+  199
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "use": "house_info"
+  },
+  {
+   "use": "join_question"
+  },
+  {
+   "use": "briefing"
+  },
+  {
+   "use": "briefing_end"
+  },
+  {
+   "use": "mission_start"
+  },
+  {
+   "name": "factory_open",
+   "proves": "Clicking the Atreides construction yard icon opens the product window.",
+   "actions": [
+    [
+     "click",
+     274,
+     62
+    ]
+   ],
+   "regions": [
+    {
+     "name": "factory_main",
+     "box": [
+      0,
+      0,
+      320,
+      180
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "factory_buttons",
+     "box": [
+      0,
+      180,
+      300,
+      200
+     ],
+     "min": 0.99
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  },
+  {
+   "name": "factory_windtrap",
+   "proves": "With no loose SCENA001.INI, selecting the only available product after concrete shows the original windtrap preview and its 300-credit price.",
+   "actions": [
+    [
+     "click",
+     84,
+     64
+    ]
+   ],
+   "regions": [
+    {
+     "name": "windtrap_main",
+     "box": [
+      0,
+      0,
+      320,
+      180
+     ],
+     "min": 0.99
+    },
+    {
+     "name": "windtrap_buttons",
+     "box": [
+      0,
+      180,
+      300,
+      200
+     ],
+     "min": 0.99
+    }
+   ],
+   "settle": 2,
+   "timeout": 20
+  }
+ ]
+}

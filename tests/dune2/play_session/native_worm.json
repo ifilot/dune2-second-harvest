@@ -1,0 +1,95 @@
+{
+ "note": "Fremen worm on sand south of a stationary Soldier and Trike.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {
+  "SCENA001.INI": "native_worm.ini",
+  "OPTIONS.CFG": {
+   "hex": "0100 0100 0200 0000 0000"
+  }
+ },
+ "park": [
+  319,
+  199
+ ],
+ "checkpoints": [
+  {
+   "use": "westwood_logo"
+  },
+  {
+   "use": "main_menu"
+  },
+  {
+   "use": "house_select"
+  },
+  {
+   "use": "house_info"
+  },
+  {
+   "use": "join_question"
+  },
+  {
+   "use": "briefing"
+  },
+  {
+   "use": "briefing_end"
+  },
+  {
+   "name": "mission_start",
+   "proves": "Check the initial selection at the Atreides yard.",
+   "actions": [
+    [
+     "click",
+     200,
+     181
+    ]
+   ],
+   "regions": [
+    {
+     "name": "panel_name",
+     "box": [
+      256,
+      40,
+      320,
+      84
+     ],
+     "min": 0.97
+    },
+    {
+     "name": "radar",
+     "box": [
+      256,
+      136,
+      320,
+      200
+     ],
+     "min": 0.98
+    }
+   ],
+   "settle": 2
+  },
+  {
+   "name": "worm",
+   "proves": "Wait for the sandworm to choose and approach a unit.",
+   "actions": [
+    [
+     "wait",
+     32
+    ]
+   ],
+   "regions": [
+    {
+     "name": "base",
+     "box": [
+      0,
+      0,
+      320,
+      40
+     ],
+     "min": 0.8,
+     "unpinned": true
+    }
+   ],
+   "may_match_previous": true
+  }
+ ]
+}

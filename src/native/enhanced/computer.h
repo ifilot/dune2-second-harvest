@@ -1,0 +1,25 @@
+// The computer opponent: it looks at the match once a second and gives the same
+// orders as the player, with match_order. It pays the same prices and gets
+// nothing for free. As long as there is no fog it sees the whole map, like the
+// player.
+#pragma once
+#include "match.h"
+
+typedef struct {
+    int player;
+    uint32_t random;   // of its own, so that a match can be repeated
+    int32_t home;      // a tile in its base
+    int32_t enemy;     // a tile of the nearest building of an enemy, or NOWHERE
+    int32_t rally;     // where its units wait
+    int waves;         // attacks so far
+    uint32_t rested;   // the tick from which it has had nobody out
+    UnitId *strike;    // the units that are out to attack
+    int strike_count, strike_room;
+    int32_t stage;     // where they come together before they go in, or NOWHERE
+    uint32_t left;     // the tick at which they went off
+    uint32_t blocked[BUILDING_TYPES]; // there is no place for it: not before this tick again
+} Computer;
+
+void computer_open(Computer *c, int player, int32_t home, uint32_t seed);
+void computer_close(Computer *c);
+void computer_tick(Computer *c, Match *m); // before each match_tick

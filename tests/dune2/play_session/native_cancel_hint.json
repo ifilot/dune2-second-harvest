@@ -1,0 +1,44 @@
+{
+ "note": "Replace a slab partly paid for, check the concrete warning and start the Windtrap from the yard panel.",
+ "clock": "1992-12-01 12:00:00",
+ "files": {"OPTIONS.CFG": {"hex": "0100 0100 0200 0100 0000"}},
+ "park": [319, 199],
+ "checkpoints": [
+  {"use": "westwood_logo"},
+  {"use": "main_menu"},
+  {"use": "house_select"},
+  {"use": "house_info"},
+  {"use": "join_question"},
+  {"use": "briefing"},
+  {"use": "briefing_end"},
+  {"use": "mission_start"},
+  {
+   "name": "replace_slab",
+   "proves": "Start a slab, then open the factory during work to order the Windtrap.",
+   "actions": [["click",276,101],["wait",1.3],["click",274,62],["wait",2],["click",84,64]],
+   "regions": [{"name":"preview","box":[128,48,312,160],"min":0.99}],
+   "settle": 2
+  },
+  {
+   "name": "cancel_hint",
+   "proves": "The slab panel remains visible during the concrete warning.",
+   "actions": [["click",202,176]],
+   "regions": [{"name":"dialog","box":[8,75,240,148],"min":0.99}],
+   "settle": 3
+  },
+  {
+   "name": "cancel_selected",
+   "proves": "The Windtrap is selected. No product is under construction.",
+   "actions": [["click",40,110]],
+   "regions": [{"name":"panel","box":[256,40,320,126],"min":0.99}],
+   "settle": 3
+  },
+  {
+   "name": "panel_work",
+   "proves": "The yard's Build It button begins work directly.",
+   "actions": [["click",276,101]],
+   "regions": [{"name":"status","box":[0,20,320,40],"min":0.99}],
+   "settle": 3
+  }
+ ]
+}

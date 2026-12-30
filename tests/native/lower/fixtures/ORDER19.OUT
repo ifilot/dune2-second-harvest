@@ -1,0 +1,40 @@
+setlv < (unsigned long)g: same
+(unsigned long)g / setlv: call first
+setlv / (unsigned long)g: X first
+(unsigned long)g & setlv: X first
+setlv & (unsigned long)g: call first
+(unsigned long)g * setlv: X first
+setlv * (unsigned long)g: call first
+lg << setv: call first
+setv << lg: call first
+lg + 1 << setv: call first
+setv << lg + 1: call first
+lg * 3 << setv: X first
+setv << lg * 3: call first
+(long)g << setv: X first
+setv << (long)g: call first
+la[g] << setv: call first
+setv << la[g]: call first
+lg << 1 << setv: X first
+setv << lg << 1: call first
+g << setv: call first
+setv << g: call first
+c << setv: X first
+setv << c: call first
+uc << setv: X first
+setv << uc: call first
+(char)g << setv: X first
+setv << (char)g: call first
+lg + setv: call first
+setv + lg: call first
+lg - setv: call first
+lg * 3 + setv: X first
+setv + lg * 3: call first
+lg * 3 - setv: X first
+(long)g + setv: X first
+setv + (long)g: call first
+(long)g - setv: X first
+la[g] + setv: call first
+setv + la[g]: call first
+la[g] - setv: call first
+g + setlv: X first

@@ -1,0 +1,127 @@
+char, (unsigned char)0    aaaa3555 55553aaa 88883666
+char, (unsigned char)1    aaaaa355 555553aa 88888366
+char, (unsigned char)126  aaaaaa35 5555553a 88888836
+char, (unsigned char)127  ccccaaa3 cccc5553 cccc8883
+char, (unsigned char)128  3555aaaa 3aaa5555 36668888
+char, (unsigned char)129  a355aaaa 53aa5555 83668888
+char, (unsigned char)254  aa35aaaa 553a5555 88368888
+char, (unsigned char)255  aaa3aaaa 55535555 88838888
+char, (unsigned char)(100 + 27) ccccaaa3 cccc5553 cccc8883
+char, (unsigned char)(100 + 28) 3555aaaa 3aaa5555 36668888
+char, (unsigned char)sizeof(long) aaaaaa55 555555aa 88888866
+char, (unsigned char)'\177' ccccaaa3 cccc5553 cccc8883
+char, (unsigned char)0x80 3555aaaa 3aaa5555 36668888
+unsigned char, (char)-128 aaaa3555 55553aaa 88883666
+unsigned char, (char)-127 aaaaa355 555553aa 88888366
+unsigned char, (char)-2   aaaaaa35 5555553a 88888836
+unsigned char, (char)-1   aaaaaaa3 55555553 88888883
+unsigned char, (char)0    35555555 3aaaaaaa 36666666
+unsigned char, (char)1    a3555555 53aaaaaa 83666666
+unsigned char, (char)126  aa355555 553aaaaa 88366666
+unsigned char, (char)127  aaa35555 5553aaaa 88836666
+int constant -129 44444444 44444444
+int constant -128 34444444 44444444
+int constant -1   99934444 44444444
+int constant 0    99993444 34444444
+int constant 127  99999993 99934444
+int constant 128  99999999 99993444
+int constant 255  99999999 99999993
+int constant 256  99999999 99999999
+int constant '\377' 99934444 44444444
+int constant 255u 44449999 99999993
+int constant -1L  99934444 44444444
+char -128: 55553888 55553888 1111d555
+char -127: 55555388 55555388 15115d55
+char   -2: 55555538 55555538 115555d5
+char   -1: 55555553 55555553 1555555d
+char    0: 38888888 38888888 80001111
+char    1: 53888888 53888888 0c001111
+char  126: 55388888 55388888 00c41111
+char  127: 55538888 55538888 044c1111
+c & uc                             1 s 000000ff
+c | uc                             1 s 000000ff
+c ^ c                              1 s 00000000
+uc & uc2                           1 s 00000081
+c & c2                             1 s 00000003
+c & (unsigned char)0x7f            1 s 0000007f
+c | (unsigned char)0x80            1 s 000000ff
+uc & (char)-2                      1 s 000000fe
+c & 0x7f                           2 s 0000007f
+uc | 0x100                         2 s 000001ff
+c & 'a'                            2 s 00000061
+uc ^ '\377'                        2 s ffffff00
+c & 255u                           2 u 000000ff
+uc & 1L                            4 s 00000001
+(c & uc) + 0                       2 s 000000ff
+(c & uc) == 255                    2 s 00000001
+(c & uc) == -1                     2 s 00000000
+(c | 0x80) == c                    2 s 00000001
+(uc & c2) < 0                      2 s 00000000
+~(c & uc)                          2 s ffffff00
+-(c & uc)                          2 s ffffff01
+(c & uc) + (c & uc)                2 s 000001fe
+(c & uc) & 0x1ff                   2 s 000000ff
+(c & uc) & (c | uc)                1 s 000000ff
+(c & uc) << 4                      2 s 00000ff0
+(c & uc) * 2                       2 s 000001fe
+!(c ^ uc)                          2 s 00000001
+i ? c : uc                         1 s 000000ff
+i ? c : c2                         1 s ffffffff
+i ? uc : uc2                       1 s 000000ff
+i ? c : 255                        2 s ffffffff
+i ? uc : -1                        2 s 000000ff
+i ? c : 'a'                        2 s ffffffff
+i ? uc : (unsigned char)1          1 s 000000ff
+i ? c : (char)1                    1 s ffffffff
+0 ? c : uc                         1 s 000000ff
+(i ? c : uc) + 1                   2 s 00000100
+i ? (c & uc) : c                   1 s 000000ff
+i ? c & uc : 300                   2 s 000000ff
+c == uc                            2 s 00000001
+c != uc                            2 s 00000000
+c < uc                             2 s 00000000
+uc > c                             2 s 00000000
+c == 255                           2 s 00000000
+uc == -1                           2 s 00000000
+c == '\377'                        2 s 00000001
+uc == '\377'                       2 s 00000000
+c == (unsigned char)255            2 s 00000001
+uc == (char)-1                     2 s 00000001
+uc < (char)-1                      2 s 00000000
+c < (unsigned char)1               2 s 00000001
+c > (unsigned char)127             2 s 00000001
+c + uc                             2 s 000000fe
+c - uc                             2 s ffffff00
+c * uc                             2 s ffffff01
+uc / c2                            2 s 00000055
+uc % c2                            2 s 00000000
+c << 1                             2 s fffffffe
+uc >> 1                            2 s 0000007f
+c >> c2                            2 s ffffffff
+-c                                 2 s 00000001
+~uc                                2 s ffffff00
++c                                 2 s ffffffff
+!c                                 2 s 00000000
+i                                  000000ff
+l                                  000000ff
+u                                  0000ffff
+switch 255
+variadic 255 -1 255 1
+divide   0: 927aa8bf add893e4 00000000
+divide   1: 0fba0172 1e68365d 1837d8f4
+divide 126: a25836d3 dca29729 8680e858
+divide 127: 1f978b3c c28075ad a67c6940
+divide 128: 06d31e44 66b4f310 83487588
+divide 129: 3f931cf3 552e296f f7a51c84
+divide 254: 95afc60d 701b0d5c c0d63d74
+divide 255: b6c998f6 539496bf 28d711b0
+y                                  00000000
+y                                  000000c8
+y                                  0000009c
+y                                  00000070
+y                                  00000064
+y                                  000000c7
+y                                  0000002c
+x                                  00000000
+x                                  fffffffe
+x                                  ffffff80

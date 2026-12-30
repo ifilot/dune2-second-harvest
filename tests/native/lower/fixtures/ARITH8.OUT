@@ -1,0 +1,96 @@
+unary - char : 2 s 090ccd7f
+unary - unsigned char : 2 s 0001985f
+unary - int : 2 s e4a13fdf
+unary - unsigned : 2 u 8e631441
+unary - long : 4 s 6b2dd162
+unary - unsigned long : 4 u 0a749c41
+unary ~ char : 2 s f705d47e
+unary ~ unsigned char : 2 s ffeddf5e
+unary ~ int : 2 s 479c819d
+unary ~ unsigned : 2 u 9c43cda3
+unary ~ long : 4 s 98320e9d
+unary ~ unsigned long : 4 u c3717ddc
+unary ! char : 2 s 00000441
+unary ! unsigned char : 2 s 00121881
+unary ! int : 2 s 00121881
+unary ! unsigned : 2 s 025528a1
+unary ! long : 2 s 00121881
+unary ! unsigned long : 2 s 4cfa3cc1
+unary + char : 2 s 090bb381
+unary + unsigned char : 2 s 0001a0a1
+unary + int : 2 s e4a1799d
+unary + unsigned : 2 u 01fc3583
+unary + long : 4 s 94ffd162
+unary + unsigned long : 4 u f1d7e603
+cast char char: 1 s 66583060
+cast char unsigned char: 1 s adf05060
+cast char int: 2 s 66583060
+cast char unsigned: 2 u 2b943060
+cast char long: 4 s 66583060
+cast char unsigned long: 4 u 66583060
+cast unsigned char char: 1 s 324eb060
+cast unsigned char unsigned char: 1 s 3292d060
+cast unsigned char int: 2 s 3292d060
+cast unsigned char unsigned: 2 u 3292d060
+cast unsigned char long: 4 s 3292d060
+cast unsigned char unsigned long: 4 u 3292d060
+cast int char: 1 s 3b4618e0
+cast int unsigned char: 1 s ec2218e0
+cast int int: 2 s af3510e0
+cast int unsigned: 2 u 575510e0
+cast int long: 4 s af3510e0
+cast int unsigned long: 4 u af3510e0
+cast unsigned char: 1 s d06060a0
+cast unsigned unsigned char: 1 s 612468a0
+cast unsigned int: 2 s eeef60a0
+cast unsigned unsigned: 2 u 220760a0
+cast unsigned long: 4 s 220760a0
+cast unsigned unsigned long: 4 u 220760a0
+cast long char: 1 s a6765900
+cast long unsigned char: 1 s 48668700
+cast long int: 2 s 35055900
+cast long unsigned: 2 u 18115900
+cast long long: 4 s 78075900
+cast long unsigned long: 4 u 78075900
+cast unsigned long char: 1 s 69fa80a0
+cast unsigned long unsigned char: 1 s 3be088a0
+cast unsigned long int: 2 s 69fa80a0
+cast unsigned long unsigned: 2 u fd7880a0
+cast unsigned long long: 4 s 0d9480a0
+cast unsigned long unsigned long: 4 u 0d9480a0
+?: char char: 1 s 6bf28260
+?: char unsigned char: 1 s 7594b500
+?: char int: 2 s 7a837b9d
+?: char unsigned: 2 u 3ade7ca3
+?: char long: 4 s b51518a3
+?: char unsigned long: 4 u 33c9b542
+?: unsigned char char: 1 s 3f71c980
+?: unsigned char unsigned char: 1 s 9a540220
+?: unsigned char int: 2 s 24158b9d
+?: unsigned char unsigned: 2 u 653516a3
+?: unsigned char long: 4 s 637197c3
+?: unsigned char unsigned long: 4 u 990f96a2
+?: int char: 2 s 6f980fdd
+?: int unsigned char: 2 s 713403dd
+?: int int: 2 s ce055c80
+?: int unsigned: 2 u bc77dba0
+?: int long: 4 s eea78f1d
+?: int unsigned long: 4 u 18dddebd
+?: unsigned char: 2 u 5cadf963
+?: unsigned unsigned char: 2 u e55ce0a3
+?: unsigned int: 2 u 215e5dc0
+?: unsigned unsigned: 2 u 2b737620
+?: unsigned long: 4 s c7a18303
+?: unsigned unsigned long: 4 u ccd1b1c3
+?: long char: 4 s 8b0f42c3
+?: long unsigned char: 4 s 1cda95e3
+?: long int: 4 s 0d852b9d
+?: long unsigned: 4 s b05f40c3
+?: long long: 4 s c8a8b400
+?: long unsigned long: 4 u 8062c741
+?: unsigned long char: 4 u 237cf102
+?: unsigned long unsigned char: 4 u faa90f62
+?: unsigned long int: 4 u 96af80dd
+?: unsigned long unsigned: 4 u 8f0e9523
+?: unsigned long long: 4 u 3e5380a1
+?: unsigned long unsigned long: 4 u e40d64a0

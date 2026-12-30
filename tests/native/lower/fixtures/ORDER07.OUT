@@ -1,0 +1,40 @@
+cb[g] - setv: X first
+setv + cb[g]: call first
+setv - cb[g]: call first
+cb[1] + setv: same
+cb[1] - setv: same
+setv + cb[1]: same
+setv - cb[1]: same
+-c + setv: X first
+-c - setv: X first
+setv + -c: call first
+setv - -c: call first
+g * g2 + setv: call first
+g * g2 - setv: call first
+setv + g * g2: call first
+setv - g * g2: call first
+g / 2 + setv: call first
+g / 2 - setv: call first
+setv + g / 2: call first
+setv - g / 2: call first
+g % 3 + setv: call first
+g % 3 - setv: call first
+setv + g % 3: call first
+setv - g % 3: call first
+g << 1 + setv: call first
+g << 1 - setv: call first
+setv + g << 1: call first
+setv - g << 1: call first
+g >> 1 + setv: call first
+g >> 1 - setv: call first
+setv + g >> 1: call first
+setv - g >> 1: call first
+g << g2 + setv: call first
+g << g2 - setv: call first
+setv + g << g2: call first
+setv - g << g2: call first
+ga[g] + setv: call first
+ga[g] - setv: call first
+setv + ga[g]: call first
+setv - ga[g]: call first
+ga[c] + setv: X first
