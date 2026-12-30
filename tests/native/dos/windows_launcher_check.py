@@ -58,12 +58,15 @@ README = """Dune II: Second Harvest for Windows x64. Start dune2.exe.
 
 It needs your own copy of Dune II, version 1.0 or 1.07, in English. At the
 first start, drop its folder (the one with DUNE.PAK) on the window, or paste
-its place with Ctrl+V and press Enter. Nothing is written into that folder. Saved games go to the folder saves
-beside dune2.exe, one for each version of Classic (classic100, classic107,
-classic107plus), and second-harvest.cfg remembers the place of the game and
-what you chose in the menu.
-Enhanced is in development and keeps no saved games yet. F1 there shows the
-keys, and F10 goes back to the menu.
+its place with Ctrl+V and press Enter. Nothing is written into that folder.
+
+Saved games go to the folder saves beside dune2.exe, with a folder in it for
+each version of Classic (classic100, classic107, classic107plus) and one for
+Enhanced (enhanced). second-harvest.cfg remembers the place of the game and what
+you chose in the menu.
+
+Enhanced is in development. In a match F1 shows the keys, F10 opens the menu,
+F5 saves and F9 loads.
 F11: full screen. dune2.exe --help lists the options.
 """
 

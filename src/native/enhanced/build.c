@@ -532,8 +532,10 @@ static void mend_step(Match *m, Building *b) {
     b->paid = cost % (STEP * PRICE_PART);
     b->progress = points % all;
     u->hitpoints += points / all;
-    if (u->hitpoints > rule->hitpoints)
-        u->hitpoints = rule->hitpoints;
+    if (u->hitpoints < rule->hitpoints)
+        return;
+    u->hitpoints = rule->hitpoints;
+    match_noise(m, (Noise){.kind = NOISE_REPAIRED, .player = b->player, .type = u->type, .by = NOBODY});
 }
 
 static void production_step(Match *m, Building *b) {
@@ -552,6 +554,8 @@ static void production_step(Match *m, Building *b) {
     b->paid = due;
     b->progress = progress;
     b->ready = progress == all;
+    if (b->ready && b->type == BUILDING_CONSTRUCTION_YARD)
+        match_noise(m, (Noise){.kind = NOISE_BUILT, .player = b->player, .type = b->queue[0], .by = NOBODY});
 }
 
 void build_work(Match *m) {
@@ -626,6 +630,10 @@ static Unit *come_out(Match *m, const Building *b, UnitType type) {
                                                        tile / m->width, facing));
 }
 
+static void deployed(Match *m, const Unit *u) {
+    match_noise(m, (Noise){.kind = NOISE_DEPLOYED, .player = u->player, .type = u->type, .by = NOBODY});
+}
+
 static void to_rally(Match *m, const Building *b, Unit *u) {
     int32_t place;
     search_places(m, b->rally, &u, 1, &place);
@@ -686,6 +694,7 @@ void build_round(Match *m) {
         Unit *u = come_out(m, b, b->queue[0]);
         if (!u)
             continue; // no room: it waits inside
+        deployed(m, u);
         if (b->rally != NOWHERE) {
             to_rally(m, b, u);
             if (u->type == UNIT_HARVESTER && has_spice(m, b->rally))
@@ -707,8 +716,10 @@ void build_harvesters(Match *m) {
             if (!b->id || b->player != player || b->type != BUILDING_REFINERY)
                 continue;
             Unit *u = come_out(m, b, UNIT_HARVESTER);
-            if (u)
+            if (u) {
                 u->work = WORK_HARVEST;
+                deployed(m, u);
+            }
             there = u;
         }
     }

@@ -9,7 +9,21 @@
 #include <unistd.h>
 #endif
 
-Choices choices = {"", -1, -1};
+enum { USUAL_HOUSE = 1, USUAL_OPPONENTS = 1, USUAL_DIFFICULTY = 1, USUAL_SIDE = 64, USUAL_CREDITS = 2500 };
+enum { USUAL_MUSIC = 8, USUAL_SOUND = 10, LOUDEST = 10 };
+Choices choices = {"", -1, -1, USUAL_HOUSE, USUAL_OPPONENTS, USUAL_DIFFICULTY, USUAL_SIDE, USUAL_CREDITS, USUAL_MUSIC, USUAL_SOUND, false, false, 0};
+static const int usual[MATCH_SETTINGS] = {USUAL_HOUSE, USUAL_OPPONENTS, USUAL_DIFFICULTY, USUAL_SIDE, USUAL_CREDITS};
+const int match_choices[MATCH_SETTINGS][MATCH_CHOICES] = {
+    {0, 1, 2, -1}, {1, 2, 3, -1}, {0, 1, 2, -1}, {64, 96, 128, 256}, {1000, 2500, 5000, 10000}};
+static const char *const match_names[MATCH_SETTINGS] = {"house", "opponents", "difficulty", "map", "credits"};
+// The values that are a word in the file.
+static const char *const words[MATCH_SETTINGS][MATCH_CHOICES] = {[MATCH_HOUSE] = {"harkonnen", "atreides", "ordos"},
+                                                     [MATCH_DIFFICULTY] = {"easy", "normal", "hard"}};
+
+int *match_setting(int which) {
+    int *const all[MATCH_SETTINGS] = {&choices.house, &choices.opponents, &choices.difficulty, &choices.side, &choices.credits};
+    return all[which];
+}
 // In use, and as remembered: --game does not change the second.
 static char folders[FILE_SETS][STORE_PATH], kept[FILE_SETS][STORE_PATH], file[STORE_PATH];
 
@@ -56,6 +70,21 @@ static void choice(const char *line) {
     for (int i = 0; i < 2; i++)
         if ((value = value_of(line, names[i])))
             *switches[i] = !strcmp(value, "on") ? 1 : !strcmp(value, "off") ? 0 : -1;
+    if ((value = value_of(line, "music")) && *value >= '0' && *value <= '9' && atoi(value) <= LOUDEST)
+        choices.music = atoi(value);
+    if ((value = value_of(line, "sound")) && *value >= '0' && *value <= '9' && atoi(value) <= LOUDEST)
+        choices.sound = atoi(value);
+    if ((value = value_of(line, "ticks")))
+        choices.coins = !strcmp(value, "coins");
+    if ((value = value_of(line, "text")))
+        choices.text = !strcmp(value, "on");
+    for (int which = 0; which < MATCH_SETTINGS; which++) {
+        if (!(value = value_of(line, match_names[which])))
+            continue;
+        for (int i = 0; i < MATCH_CHOICES && match_choices[which][i] >= 0; i++)
+            if (words[which][0] ? !strcmp(value, words[which][i]) : atoi(value) == match_choices[which][i])
+                *match_setting(which) = match_choices[which][i];
+    }
 }
 
 const char *settings_folder(FileSet set) { return folders[set]; }
@@ -128,6 +157,23 @@ bool settings_save(void) {
         fprintf(f, "questions = %s\n", choices.questions ? "on" : "off");
     if (choices.full_screen >= 0)
         fprintf(f, "full screen = %s\n", choices.full_screen ? "on" : "off");
+    for (int which = 0; which < MATCH_SETTINGS; which++) {
+        const int value = *match_setting(which);
+        if (value == usual[which])
+            continue;
+        if (words[which][0])
+            fprintf(f, "%s = %s\n", match_names[which], words[which][value]);
+        else
+            fprintf(f, "%s = %d\n", match_names[which], value);
+    }
+    if (choices.music != USUAL_MUSIC)
+        fprintf(f, "music = %d\n", choices.music);
+    if (choices.sound != USUAL_SOUND)
+        fprintf(f, "sound = %d\n", choices.sound);
+    if (choices.text)
+        fprintf(f, "text = on\n");
+    if (choices.coins)
+        fprintf(f, "ticks = coins\n");
     bool good = !ferror(f);
     return !fclose(f) && good;
 }

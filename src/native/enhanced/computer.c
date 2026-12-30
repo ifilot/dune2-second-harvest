@@ -9,27 +9,38 @@ enum {
     ALARM = 8,           // tiles around its buildings in which it wants no enemy
     FRONT = 7,           // tiles from home to where its units wait
     GATHERED = 10,       // tiles from there that are near enough
-    ARMY_MOST = 60,      // units with a weapon
-    HARVESTERS = 2,      // for each refinery
-    HARVESTERS_MOST = 8,
-    FIRST_WAVE = 1500,   // credits that the units of an attack have cost
-    NEXT_WAVE = 700,     // more for each one after it
-    LAST_WAVE = 9000,
-    TOO_LONG = 5 * MINUTE,   // it does not wait longer than this for more units
     STAGE = 14,          // tiles from the target: out of reach of what is there
     DEFENDERS = 9,       // tiles from its first unit within which an attack fights units before turrets
+    NEXT_WAVE = 700,     // credits more for each attack after the first
+    LAST_WAVE = 9000,
+    TOO_LONG = 5 * MINUTE,   // it does not wait longer than this for more units
     TOGETHER = 6,        // tiles from there that are near enough
     STAGE_TIME = MINUTE, // at most, for those that are slow
     RESERVE = 700,       // credits that it keeps for the base until that has all it needs
 };
+
+// How well it plays: with more or less of what the player can have too. Normal
+// is the one that the others are measured by (tests/native/enhanced/computer.c).
+typedef struct {
+    int army;       // units with a weapon, at most
+    int harvesters; // for each refinery
+    int refineries; // at most
+    int first_wave; // credits that the units of its first attack have cost
+    int peace;      // minutes before that
+    int rest;       // minutes between two attacks, at least
+} Style;
+static const Style styles[DIFFICULTIES] = {[EASY] = {15, 1, 2, 1000, 12, 4},
+                                           [NORMAL] = {60, 2, 3, 1500, 0, 0},
+                                           [HARD] = {60, 3, 5, 1000, 0, 0}};
+static const Style *style(const Computer *c) { return styles + c->difficulty; }
 
 static uint32_t draw(Computer *c, int below) {
     c->random = c->random * 1664525u + 1013904223u;
     return (c->random >> 8) % (uint32_t)below;
 }
 
-void computer_open(Computer *c, int player, int32_t home, uint32_t seed) {
-    *c = (Computer){.player = player, .random = seed * 31 + (uint32_t)player * 7919, .home = home,
+void computer_open(Computer *c, int player, Difficulty difficulty, int32_t home, uint32_t seed) {
+    *c = (Computer){.player = player, .difficulty = difficulty, .random = seed * 31 + (uint32_t)player * 7919, .home = home,
                     .enemy = NOWHERE, .rally = home, .stage = NOWHERE};
 }
 
@@ -202,7 +213,7 @@ static int next_building(const Computer *c, const Match *m, const Building *yard
         {BUILDING_WOR, !have[BUILDING_WOR]},
         {BUILDING_ROCKET_TURRET, have[BUILDING_ROCKET_TURRET] < 1 + minutes / 10 && have[BUILDING_ROCKET_TURRET] < 3},
         {BUILDING_TURRET, have[BUILDING_TURRET] < 2 + minutes / 10 && have[BUILDING_TURRET] < 4},
-        {BUILDING_REFINERY, have[BUILDING_REFINERY] < 3 && minutes >= 10},
+        {BUILDING_REFINERY, have[BUILDING_REFINERY] < style(c)->refineries && minutes >= 10},
         {BUILDING_REPAIR, !have[BUILDING_REPAIR] && minutes >= 8},
         {BUILDING_STARPORT, !have[BUILDING_STARPORT] && (rich || minutes >= 18)},
         {BUILDING_PALACE, !have[BUILDING_PALACE] && (rich || minutes >= 22)},
@@ -282,9 +293,8 @@ static void run_factory(Computer *c, Match *m, const Building *b, const Counts *
         order_at(c, m, ORDER_QUEUE, b, UNIT_MCV, NOWHERE);
         return;
     }
-    const int harvesters = HARVESTERS * have[BUILDING_REFINERY];
-    if (building_offers(m, b, UNIT_HARVESTER) && n->units[UNIT_HARVESTER] < harvesters &&
-        n->units[UNIT_HARVESTER] < HARVESTERS_MOST && spice_left(m)) {
+    const int harvesters = style(c)->harvesters * have[BUILDING_REFINERY];
+    if (building_offers(m, b, UNIT_HARVESTER) && n->units[UNIT_HARVESTER] < harvesters && spice_left(m)) {
         order_at(c, m, ORDER_QUEUE, b, UNIT_HARVESTER, NOWHERE);
         return;
     }
@@ -295,7 +305,7 @@ static void run_factory(Computer *c, Match *m, const Building *b, const Counts *
     // A few light units to begin with.
     if (!heavy && n->army < 6 && have[BUILDING_REFINERY])
         least = RESERVE;
-    if (credits < least || n->army >= ARMY_MOST)
+    if (credits < least || n->army >= style(c)->army)
         return;
     int all = 0;
     for (const int *made = building_rules[b->type].products; *made != NO_PRODUCT; made++)
@@ -318,14 +328,14 @@ static void run_port(Computer *c, Match *m, const Building *b, const Counts *n) 
     if (upkeep(c, m, b, false) || b->queue_count >= AT_ONCE)
         return;
     const int *have = n->buildings, credits = credits_of(c, m);
-    const int harvesters = HARVESTERS * have[BUILDING_REFINERY];
+    const int harvesters = style(c)->harvesters * have[BUILDING_REFINERY];
     int wanted = NO_PRODUCT;
     if (!have[BUILDING_CONSTRUCTION_YARD] && !n->units[UNIT_MCV])
         wanted = UNIT_MCV;
-    else if (n->units[UNIT_HARVESTER] < harvesters && n->units[UNIT_HARVESTER] < HARVESTERS_MOST && spice_left(m) &&
+    else if (n->units[UNIT_HARVESTER] < harvesters && spice_left(m) &&
              (!have[BUILDING_HEAVY_FACTORY] || building_price(m, b, UNIT_HARVESTER) <= unit_rules[UNIT_HARVESTER].cost))
         wanted = UNIT_HARVESTER;
-    else if (n->army < ARMY_MOST) {
+    else if (n->army < style(c)->army) {
         static const UnitType liked[] = {UNIT_SIEGE_TANK, UNIT_LAUNCHER, UNIT_TANK};
         for (size_t i = 0; i < sizeof liked / sizeof *liked && wanted == NO_PRODUCT; i++)
             if (building_offers(m, b, liked[i]) && 10 * building_price(m, b, liked[i]) <= CHEAP * unit_rules[liked[i]].cost)
@@ -596,13 +606,16 @@ static void run_army(Computer *c, Match *m) {
         advance(c, m, ids, count, danger);
     else if (now % 10 == 0)
         advance(c, m, ids, count, c->rally);
-    int wanted = FIRST_WAVE + NEXT_WAVE * c->waves;
+    const Style *s = style(c);
+    const uint32_t rested = m->tick - c->rested;
+    int wanted = s->first_wave + NEXT_WAVE * c->waves;
     const int enemy = c->enemy == NOWHERE ? 0 : strength_of_enemy(c, m);
     wanted = wanted < enemy ? enemy : wanted;
     wanted = wanted > LAST_WAVE ? LAST_WAVE : wanted;
-    if (m->tick - c->rested > TOO_LONG)
-        wanted = FIRST_WAVE;
-    if (danger == NOWHERE && m->tick > m->peace && worth >= wanted && c->enemy != NOWHERE && !c->strike_count) {
+    if (rested > TOO_LONG)
+        wanted = s->first_wave;
+    const bool may = m->tick >= (uint32_t)s->peace * MINUTE && (!c->waves || rested >= (uint32_t)s->rest * MINUTE);
+    if (may && danger == NOWHERE && m->tick > m->peace && worth >= wanted && c->enemy != NOWHERE && !c->strike_count) {
         c->waves++;
         c->left = m->tick;
         const int x = c->enemy % m->width, y = c->enemy / m->width;

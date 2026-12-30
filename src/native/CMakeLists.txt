@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(dune2_native VERSION 0.1.0 LANGUAGES C)
+project(dune2_native VERSION 0.2.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -43,11 +43,11 @@ add_custom_command(OUTPUT classic107plus.inc
 install(FILES vendor/nuked-opl3/LICENSE DESTINATION . RENAME LICENSE-Nuked-OPL3.txt)
 # The player's files and settings, for any program. No file of the game takes
 # part in the build: they are read when the program runs.
-add_library(dune_files STATIC ui/surface.c app/settings.c app/store.c app/patches.c app/rules.c
+add_library(dune_files STATIC ui/surface.c app/pieces.c app/title.c app/settings.c app/saved.c app/store.c app/patches.c app/rules.c
     v100-v107.inc v107-v100.inc classic107plus.inc)
 target_include_directories(dune_files PUBLIC . PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 # The launcher without its window.
-add_library(dune_core STATIC app/menu.c app/look.c app/title.c app/blur.c app/engines.c)
+add_library(dune_core STATIC app/menu.c app/look.c app/blur.c app/engines.c)
 target_link_libraries(dune_core PUBLIC dune_files)
 if(UNIX)
     target_link_libraries(dune_core PUBLIC m)
@@ -137,9 +137,10 @@ add_custom_command(OUTPUT text_tables.inc
 # a screen, what the player sees of them, the match in a window, which the
 # launcher starts too, and a program of its own to work on it.
 add_library(enhanced_rules STATIC enhanced/build.c enhanced/fight.c enhanced/harvest.c enhanced/match.c enhanced/move.c
-    enhanced/path.c enhanced/rules.c enhanced/terrain.c enhanced/computer.c enhanced/skirmish.c)
+    enhanced/path.c enhanced/rules.c enhanced/terrain.c enhanced/computer.c enhanced/skirmish.c enhanced/record.c)
 target_include_directories(enhanced_rules PUBLIC enhanced)
-add_library(enhanced_view STATIC enhanced/view.c enhanced/cursors.c enhanced/paint.c enhanced/blasts.c enhanced/panel.c enhanced/art.c enhanced/demo.c
+add_library(enhanced_view STATIC enhanced/view.c enhanced/cursors.c enhanced/paint.c enhanced/blasts.c enhanced/panel.c enhanced/art.c enhanced/sounds.c enhanced/pause.c enhanced/music.c enhanced/demo.c
+    sound/alfx.c vendor/nuked-opl3/opl3.c
     assets/decode.c text_tables.inc)
 target_include_directories(enhanced_view PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(enhanced_view PUBLIC enhanced_rules dune_files)
@@ -147,8 +148,8 @@ if(UNIX)
     target_link_libraries(enhanced_view PUBLIC m)
 endif()
 # The program has the window_files.
-add_library(enhanced_play STATIC enhanced/play.c enhanced/layers.c)
-target_link_libraries(enhanced_play PUBLIC enhanced_view glfw GLEW::GLEW OpenGL::GL)
+add_library(enhanced_play STATIC enhanced/play.c enhanced/layers.c enhanced/speaker.c)
+target_link_libraries(enhanced_play PUBLIC enhanced_view glfw GLEW::GLEW OpenGL::GL OpenAL::OpenAL)
 add_executable(enhanced enhanced/main.c ${window_files})
 target_link_libraries(enhanced PRIVATE enhanced_play)
 if(WIN32)
@@ -183,7 +184,7 @@ if(BUILD_TESTING)
     add_game_test(menu menu_checks)
     add_test(NAME reject_engine COMMAND dune2 --engine missing)
     set_tests_properties(reject_engine PROPERTIES WILL_FAIL TRUE)
-    foreach(name rules view travel economy combat special computer)
+    foreach(name rules view travel economy combat special computer sounds saving pause music)
         add_executable(enhanced_${name}_checks "${root}/tests/native/enhanced/${name}.c")
         target_link_libraries(enhanced_${name}_checks PRIVATE enhanced_view)
     endforeach()
@@ -193,12 +194,16 @@ if(BUILD_TESTING)
     add_test(NAME enhanced_combat COMMAND enhanced_combat_checks)
     add_test(NAME enhanced_special COMMAND enhanced_special_checks)
     add_test(NAME enhanced_computer COMMAND enhanced_computer_checks)
+    add_test(NAME enhanced_saving COMMAND enhanced_saving_checks)
+    add_test(NAME enhanced_pause COMMAND enhanced_pause_checks)
     add_test(NAME enhanced_values COMMAND Python3::Interpreter
         "${root}/tests/native/enhanced/values_check.py" $<TARGET_FILE:enhanced_economy_checks>)
     foreach(map 1 7 1234 31337)
         add_test(NAME enhanced_crossing_${map} COMMAND enhanced_rules_checks ${map})
     endforeach()
     add_game_test(enhanced_view enhanced_view_checks "{game}")
+    add_game_test(enhanced_sounds enhanced_sounds_checks "{game}")
+    add_game_test(enhanced_music enhanced_music_checks "{game}")
     if(TEST_DISPLAY)
         if(WIN32)
             add_executable(event_checks "${root}/tests/native/events.c" platform/events.c)
@@ -208,6 +213,7 @@ if(BUILD_TESTING)
             set_tests_properties(message_burst PROPERTIES TIMEOUT 20)
         endif()
         add_game_test(enhanced_window enhanced --game "{game}" --map 1234 --try)
+        set_tests_properties(enhanced_window PROPERTIES ENVIRONMENT "ALSOFT_DRIVERS=null")
         add_test(NAME menu_display COMMAND Python3::Interpreter
             "${root}/tests/native/menu_display.py" $<TARGET_FILE:dune2>)
         set_tests_properties(menu_display PROPERTIES ENVIRONMENT "ALSOFT_DRIVERS=null" TIMEOUT 60)

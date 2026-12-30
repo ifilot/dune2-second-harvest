@@ -461,8 +461,34 @@ key Down
 wait 2
 picture ready.ppm
 key Enter
+wait 2
+picture setup.ppm
+key Right
+key Enter
+wait 2
+picture saved.ppm
+key Escape
+key Left
+key Up
+key Enter
+key Up
+key Enter
+key Up
+key Enter
+key Up
+key Right
+key Enter
+key Up
+key Left
+key Enter
+key Escape
+key Enter
+wait 2
+picture match.ppm
+key Enter
 wait 30
 picture back-0.ppm
+key Escape
 key Up
 key Enter
 wait 2
@@ -515,7 +541,7 @@ picture settings.ppm
 key Escape
 wait 2
 """
-PICTURES = ('asked', 'refused', 'before', 'enhanced', 'question', 'linked', 'ready', 'classic', 'plus', 'chosen', 'play-plus')
+PICTURES = ('asked', 'refused', 'before', 'enhanced', 'question', 'linked', 'ready', 'setup', 'saved', 'match', 'classic', 'plus', 'chosen', 'play-plus')
 BAR = 16                        # rows of the menu at its lower edge
 
 
@@ -533,6 +559,11 @@ key Up
 key Enter
 wait 2
 picture chosen-again.ppm
+key Escape
+key Down
+key Enter
+wait 2
+picture match-again.ppm
 key Escape
 """
 
@@ -558,8 +589,9 @@ def check_rehearsed(side, place, exe, game, *before, **environment):
     picture = lambda name: pictures.get(name + '.ppm')
     check(None not in map(picture, PICTURES) and len(set(map(picture, PICTURES))) == len(PICTURES),
           'menu, %s: the pages do not differ' % side)
+    check('Harkonnen against 2, easy, map 64, 1000 credits\n' in text, 'menu, %s: Enhanced plays another match\n%s' % (side, text[-1500:]))
     check(text.count('the window is off by') == 4, 'menu, %s: Enhanced was not in the window\n%s' % (side, text[-1500:]))
-    for name, same in ('back-0', 'ready'), ('back-1', 'classic'), ('back-2', 'chosen'), ('back-3', 'chosen'), ('back-4', 'play-plus'):
+    for name, same in ('back-0', 'match'), ('back-1', 'classic'), ('back-2', 'chosen'), ('back-3', 'chosen'), ('back-4', 'play-plus'):
         check(picture(name) == picture(same), 'menu, %s: %s is not %s' % (side, name, same))
     played = sorted(p.name for p in (place / 'saves').iterdir()) if (place / 'saves').is_dir() else []
     check(played == ['classic100', 'classic107', 'classic107plus'], 'menu, %s: played %s' % (side, played))
@@ -569,8 +601,9 @@ def check_rehearsed(side, place, exe, game, *before, **environment):
     check(len(one) == len(two) > 700000 and .05 < moved < .99, 'menu, %s: %.2f of the battle has moved' % (side, moved))
     check(re.findall('^full screen: .*', text, re.M) == ['full screen: on'], 'menu, %s: the screen\n%s' % (side, text))
     settings = (place / 'second-harvest.cfg').read_text(encoding='utf-8').splitlines()
-    check(len(settings) == 4 and settings[0].startswith('v1.0 = ') and
-          settings[1:] == ['engine = classic107plus', 'questions = off', 'full screen = on'],
+    check(len(settings) == 8 and settings[0].startswith('v1.0 = ') and
+          settings[1:] == ['engine = classic107plus', 'questions = off', 'full screen = on', 'house = harkonnen',
+                           'opponents = 2', 'difficulty = easy', 'credits = 1000'],
           'menu, %s: remembered %s' % (side, settings))
     status, more, after = rehearse(place, exe, game, *before, script=AGAIN, **environment)
     check(status == 0 and re.findall('^full screen: .*', more, re.M) == ['full screen: on', 'full screen: off'],
@@ -578,6 +611,7 @@ def check_rehearsed(side, place, exe, game, *before, **environment):
     # The top page and not the question; what was chosen holds; F11 is not remembered.
     check(after.get('again.ppm') == pictures.get('linked.ppm'), 'menu, %s: the next start has another first page' % side)
     check(after.get('chosen-again.ppm') == pictures.get('play-plus.ppm'), 'menu, %s: the choices are forgotten' % side)
+    check(after.get('match-again.ppm') == pictures.get('match.ppm'), 'menu, %s: the match is forgotten' % side)
     check((place / 'second-harvest.cfg').read_text(encoding='utf-8').splitlines() == settings, 'menu, %s: F11 is remembered' % side)
     print('menu, %s: every page, folder refused and dropped, 4 runs of Classic and one of Enhanced and back, titles %s; '
           '%.0f%% of the window moves; the choices hold at the next start' % (

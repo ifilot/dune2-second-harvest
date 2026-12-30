@@ -3,10 +3,11 @@
 // game. It uses nothing of the game, because it comes before its files.
 #pragma once
 #include "engines.h"
+#include "saved.h"
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef enum { PAGE_TOP, PAGE_CLASSIC, PAGE_SETTINGS, PAGE_SCREEN, PAGE_FILES, PAGES } MenuPage;
+typedef enum { PAGE_TOP, PAGE_CLASSIC, PAGE_ENHANCED, PAGE_SAVED, PAGE_SETTINGS, PAGE_SCREEN, PAGE_FILES, PAGES } MenuPage;
 typedef enum {
     NO_ITEM = -1,
     // The top page
@@ -22,6 +23,20 @@ typedef enum {
     QUESTIONS_OFF,
     CLASSIC_PLAY,
     CLASSIC_BACK,
+    // Enhanced: the match, a row for each of match_choices (settings.h)
+    MATCH_FIRST,
+    HOUSE_ITEMS = MATCH_FIRST,
+    OPPONENT_ITEMS = HOUSE_ITEMS + 3,
+    DIFFICULTY_ITEMS = OPPONENT_ITEMS + 3,
+    SIDE_ITEMS = DIFFICULTY_ITEMS + 3,
+    CREDIT_ITEMS = SIDE_ITEMS + 4,
+    MATCH_END = CREDIT_ITEMS + 4,
+    ENHANCED_PLAY = MATCH_END,
+    ENHANCED_LOAD,
+    ENHANCED_BACK,
+    // The saved matches, a row for each place
+    SAVED_FIRST,
+    SAVED_BACK = SAVED_FIRST + SAVED_PLACES,
     // Settings
     FULL_ON,
     FULL_OFF,
@@ -40,6 +55,8 @@ typedef struct {
     bool questions;         // about the manual
     bool full_screen;       // main.c makes the window so
     bool ask_screen;        // PAGE_SCREEN is still to come
+    char saved[SAVED_PLACES][SAVED_TEXT]; // of PAGE_SAVED, since it was opened
+    bool there[SAVED_PLACES];             // and whether it can be played
     char message[256];      // in place of the bar's words
     char path[4096];        // being typed on PAGE_FILES, UTF-8
     uint64_t tick, entered; // in sixtieths of a second: now, and of the first picture
@@ -56,6 +73,7 @@ const char *menu_name(const Menu *m, MenuItem item);
 // False for what cannot be had now. Choosing Classic without the files of the
 // game asks for them.
 bool menu_ready(const Menu *m, MenuItem item);
+bool menu_row(MenuItem item);                            // a saved match
 bool menu_choice(MenuItem item);                         // one of a row, of which one holds
 bool menu_holds(const Menu *m, MenuItem item);           // this one
 const Engine *menu_engine(const Menu *m, MenuItem item); // it stands for, or NULL

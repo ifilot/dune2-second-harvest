@@ -9,6 +9,7 @@ typedef struct {
     House house;   // of the first player; the others get those that follow
     int players;   // at least 2
     bool watched;  // the computer plays for the first one too
+    Difficulty difficulty; // of all the computers
     int32_t credits;
     uint32_t peace;
 } SkirmishSetup;

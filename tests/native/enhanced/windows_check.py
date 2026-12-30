@@ -9,7 +9,8 @@ same with the UCRT64 tools of MSYS2 (DUNE2_MSYS2, else /mnt/c/msys64) in a new
 folder of the Windows TEMP, which is removed at the end. There, without a
 window:
   - the checks of the rules, the economy, the travel times, the fights, the
-    computer opponent and the mouse pass;
+    computer opponent, the sounds and the mouse pass;
+  - saved matches have the same bytes as on Linux, and the music the same samples;
   - a match and its picture after 14 minutes, and one of 40 minutes, are those of Linux;
   - a hidden window shows that picture too.
 --install DIR keeps the program there. It has nothing of the game in it.
@@ -34,7 +35,8 @@ BUILD = r'''here=$(cygpath -m "$PWD")
 cmake -S tree/src/native -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
     "-DCLASSIC100_TRANSLATED=$here/translated-v100" "-DCLASSIC107_TRANSLATED=$here/translated-v107"
 cmake --build build --target enhanced enhanced_rules_checks enhanced_view_checks \
-    enhanced_travel_checks enhanced_economy_checks enhanced_combat_checks enhanced_special_checks enhanced_computer_checks
+    enhanced_travel_checks enhanced_economy_checks enhanced_combat_checks enhanced_special_checks enhanced_computer_checks \
+    enhanced_sounds_checks enhanced_saving_checks enhanced_pause_checks enhanced_music_checks
 mkdir -p program
 strip -o program/enhanced.exe build/enhanced.exe
 cp build/enhanced_*_checks.exe program/
@@ -75,7 +77,8 @@ def main():
         if built.returncode:
             sys.exit('FAIL: the Windows build\n' + (built.stdout + built.stderr)[-4000:])
         print('warnings of the compiler: %d' % (built.stdout + built.stderr).count('warning:'))
-        there, here = stage / 'program', options.linux
+        there, here, apart = stage / 'program', options.linux, stage / 'apart'
+        apart.mkdir()
         with ThreadPoolExecutor() as pool:
             jobs = {'travel': pool.submit(run, there / 'enhanced_travel_checks.exe'),
                     'economy': pool.submit(run, there / 'enhanced_economy_checks.exe'),
@@ -88,6 +91,12 @@ def main():
                     'crossing': pool.submit(run, there / 'enhanced_rules_checks.exe', 1234),
                     'crossing here': pool.submit(run, here / 'enhanced_rules_checks', 1234),
                     'view': pool.submit(run, there / 'enhanced_view_checks.exe', '../game', cwd=there),
+                    'sounds': pool.submit(run, there / 'enhanced_sounds_checks.exe', '../game', cwd=there),
+                    'saving': pool.submit(run, there / 'enhanced_saving_checks.exe', cwd=stage),
+                    'pause': pool.submit(run, there / 'enhanced_pause_checks.exe', cwd=stage),
+                    'music': pool.submit(run, there / 'enhanced_music_checks.exe', '../game', cwd=there),
+                    'music here': pool.submit(run, here / 'enhanced_music_checks', game),
+                    'saving here': pool.submit(run, (here / 'enhanced_saving_checks').resolve(), cwd=apart),
                     'window': pool.submit(run, there / 'enhanced.exe', '--game', '../game', '--map', 1234, '--try',
                                           cwd=there),
                     'picture': pool.submit(run, there / 'enhanced.exe', '--game', '../game', *PICTURE, '../there.ppm',
@@ -99,7 +108,7 @@ def main():
             if status:
                 good = False
                 print('FAIL: %s: exit %d\n%s' % (name, status, text[-1500:]))
-        for name in ('crossing', 'match', 'picture'):
+        for name in ('crossing', 'match', 'picture', 'saving', 'music'):
             if results[name] != results[name + ' here']:
                 good = False
                 print('FAIL: %s: Windows\n%sLinux\n%s' % (name, results[name][1], results[name + ' here'][1]))

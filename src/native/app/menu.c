@@ -2,6 +2,7 @@
 #include "look.h"
 #include "settings.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static const struct {
@@ -19,6 +20,35 @@ static const struct {
                        [QUESTIONS_OFF] = {PAGE_CLASSIC, "OFF", NULL},
                        [CLASSIC_PLAY] = {PAGE_CLASSIC, "PLAY", NULL},
                        [CLASSIC_BACK] = {PAGE_CLASSIC, "BACK", NULL},
+                       [HOUSE_ITEMS] = {PAGE_ENHANCED, "HARKONNEN", NULL},
+                       [HOUSE_ITEMS + 1] = {PAGE_ENHANCED, "ATREIDES", NULL},
+                       [HOUSE_ITEMS + 2] = {PAGE_ENHANCED, "ORDOS", NULL},
+                       [OPPONENT_ITEMS] = {PAGE_ENHANCED, "1", NULL},
+                       [OPPONENT_ITEMS + 1] = {PAGE_ENHANCED, "2", NULL},
+                       [OPPONENT_ITEMS + 2] = {PAGE_ENHANCED, "3", NULL},
+                       [DIFFICULTY_ITEMS] = {PAGE_ENHANCED, "EASY", NULL},
+                       [DIFFICULTY_ITEMS + 1] = {PAGE_ENHANCED, "NORMAL", NULL},
+                       [DIFFICULTY_ITEMS + 2] = {PAGE_ENHANCED, "HARD", NULL},
+                       [SIDE_ITEMS] = {PAGE_ENHANCED, "64", NULL},
+                       [SIDE_ITEMS + 1] = {PAGE_ENHANCED, "96", NULL},
+                       [SIDE_ITEMS + 2] = {PAGE_ENHANCED, "128", NULL},
+                       [SIDE_ITEMS + 3] = {PAGE_ENHANCED, "256", NULL},
+                       [CREDIT_ITEMS] = {PAGE_ENHANCED, "1000", NULL},
+                       [CREDIT_ITEMS + 1] = {PAGE_ENHANCED, "2500", NULL},
+                       [CREDIT_ITEMS + 2] = {PAGE_ENHANCED, "5000", NULL},
+                       [CREDIT_ITEMS + 3] = {PAGE_ENHANCED, "10000", NULL},
+                       [ENHANCED_PLAY] = {PAGE_ENHANCED, "PLAY", NULL},
+                       [ENHANCED_LOAD] = {PAGE_ENHANCED, "LOAD", NULL},
+                       [ENHANCED_BACK] = {PAGE_ENHANCED, "BACK", NULL},
+                       [SAVED_FIRST] = {PAGE_SAVED, "", NULL},
+                       [SAVED_FIRST + 1] = {PAGE_SAVED, "", NULL},
+                       [SAVED_FIRST + 2] = {PAGE_SAVED, "", NULL},
+                       [SAVED_FIRST + 3] = {PAGE_SAVED, "", NULL},
+                       [SAVED_FIRST + 4] = {PAGE_SAVED, "", NULL},
+                       [SAVED_FIRST + 5] = {PAGE_SAVED, "", NULL},
+                       [SAVED_FIRST + 6] = {PAGE_SAVED, "", NULL},
+                       [SAVED_FIRST + 7] = {PAGE_SAVED, "", NULL},
+                       [SAVED_BACK] = {PAGE_SAVED, "BACK", NULL},
                        [FULL_ON] = {PAGE_SETTINGS, "ON", NULL},
                        [FULL_OFF] = {PAGE_SETTINGS, "OFF", NULL},
                        [FILES_CHANGE] = {PAGE_SETTINGS, "CHANGE", NULL},
@@ -27,14 +57,29 @@ static const struct {
                        [ASK_WINDOW] = {PAGE_SCREEN, "WINDOW", NULL}};
 
 const Engine *menu_engine(const Menu *m, MenuItem item) {
-    return item == CLASSIC_PLAY   ? m->version
-           : item == TOP_ENHANCED ? &enhanced
-                                  : find_engine(items[item].engine);
+    return item == CLASSIC_PLAY                             ? m->version
+           : item == TOP_ENHANCED || item == ENHANCED_PLAY ? &enhanced
+                                                            : find_engine(items[item].engine);
+}
+
+// The setting of the match that an item stands for, and its value; or NULL.
+static int *match_item(MenuItem item, int *value) {
+    static const int first[MATCH_SETTINGS + 1] = {HOUSE_ITEMS, OPPONENT_ITEMS, DIFFICULTY_ITEMS, SIDE_ITEMS, CREDIT_ITEMS, MATCH_END};
+    for (int which = 0; which < MATCH_SETTINGS; which++)
+        if ((int)item >= first[which] && (int)item < first[which + 1]) {
+            *value = match_choices[which][item - first[which]];
+            return match_setting(which);
+        }
+    return NULL;
 }
 
 MenuPage menu_page(MenuItem item) { return items[item].page; }
 
+bool menu_row(MenuItem item) { return item >= SAVED_FIRST && item < SAVED_BACK; }
+
 const char *menu_name(const Menu *m, MenuItem item) {
+    if (menu_row(item))
+        return *m->saved[item - SAVED_FIRST] ? m->saved[item - SAVED_FIRST] : "empty";
     return items[item].name ? items[item].name : menu_engine(m, item)->name;
 }
 
@@ -46,16 +91,23 @@ static bool any_game(void) {
 }
 
 bool menu_ready(const Menu *m, MenuItem item) {
+    if (menu_row(item))
+        return m->there[item - SAVED_FIRST];
     const Engine *e = menu_engine(m, item);
     return e ? !*engine_missing(e) : item != TOP_CLASSIC || any_game();
 }
 
 bool menu_choice(MenuItem item) {
-    return items[item].engine || item == QUESTIONS_ON || item == QUESTIONS_OFF || item == FULL_ON ||
+    int value;
+    return items[item].engine || match_item(item, &value) || item == QUESTIONS_ON || item == QUESTIONS_OFF || item == FULL_ON ||
            item == FULL_OFF;
 }
 
 bool menu_holds(const Menu *m, MenuItem item) {
+    int value;
+    const int *const setting = match_item(item, &value);
+    if (setting)
+        return *setting == value;
     switch (item) {
     case QUESTIONS_ON: return m->questions;
     case QUESTIONS_OFF: return !m->questions;
@@ -105,6 +157,10 @@ const char *menu_where(const Menu *m, const char **path) {
         engine_folder(m->version, saves);
         *path = saves;
         return "Saved games: ";
+    case PAGE_SAVED:
+        engine_folder(&enhanced, saves);
+        *path = saves;
+        return "Saved matches: ";
     case PAGE_FILES: return "The folder is remembered in second-harvest.cfg";
     default: return "Settings are kept in second-harvest.cfg";
     }
@@ -115,7 +171,7 @@ const char *menu_keys(const Menu *m) {
     case PAGE_TOP: return "Arrows move   Enter opens   F11 full screen";
     case PAGE_FILES: return "Enter takes it   Ctrl+V pastes   Esc back";
     default:
-        return m->item == CLASSIC_PLAY ? "Arrows move   Enter plays   Esc back"
+        return m->item == CLASSIC_PLAY || m->item == ENHANCED_PLAY || menu_row(m->item) ? "Arrows move   Enter plays   Esc back"
                                        : "Arrows move   Enter chooses   Esc back";
     }
 }
@@ -126,7 +182,33 @@ static void turn(Menu *m, MenuPage page, MenuItem item) {
 }
 
 static void top(Menu *m) {
-    turn(m, PAGE_TOP, m->page == PAGE_SETTINGS ? TOP_SETTINGS : TOP_CLASSIC);
+    turn(m, PAGE_TOP, m->page == PAGE_SETTINGS   ? TOP_SETTINGS
+                       : m->page == PAGE_ENHANCED ? TOP_ENHANCED
+                                                  : TOP_CLASSIC);
+}
+
+static void saved_open(Menu *m) {
+    char folder[STORE_PATH + 16];
+    engine_folder(&enhanced, folder);
+    turn(m, PAGE_SAVED, SAVED_BACK);
+    for (int i = SAVED_PLACES; i--;)
+        if ((m->there[i] = saved_line(folder, i + 1, m->saved[i])))
+            m->item = SAVED_FIRST + i; // the first one there is
+}
+
+// It is looked at as a whole before the window goes to Enhanced.
+static void saved_play(Menu *m, int place) {
+    char folder[STORE_PATH + 16], reason[STORE_REASON];
+    size_t size;
+    engine_folder(&enhanced, folder);
+    uint8_t *data = m->there[place - 1] ? saved_read(folder, place, &size, reason) : NULL;
+    if (data) {
+        choices.saved = place;
+        m->launch = &enhanced;
+        turn(m, PAGE_ENHANCED, ENHANCED_LOAD); // there may be others when it is over
+    } else if (m->there[place - 1])
+        snprintf(m->message, sizeof m->message, "%s", reason);
+    free(data);
 }
 
 static void remember(Menu *m) {
@@ -142,6 +224,16 @@ static void full_screen(Menu *m, bool full) {
 }
 
 static void choose(Menu *m) {
+    int value, *const setting = match_item(m->item, &value);
+    if (setting) {
+        *setting = value;
+        remember(m);
+        return;
+    }
+    if (menu_row(m->item)) {
+        saved_play(m, m->item - SAVED_FIRST + 1);
+        return;
+    }
     switch (m->item) {
     case TOP_CLASSIC:
         if (any_game())
@@ -153,8 +245,18 @@ static void choose(Menu *m) {
         if (*engine_missing(&enhanced))
             files_open(m, "");
         else
-            m->launch = &enhanced;
+            turn(m, PAGE_ENHANCED, ENHANCED_PLAY);
         break;
+    case ENHANCED_PLAY:
+        if (*engine_missing(&enhanced))
+            files_open(m, engine_missing(&enhanced));
+        else {
+            choices.saved = 0;
+            m->launch = &enhanced;
+        }
+        break;
+    case ENHANCED_LOAD: saved_open(m); break;
+    case SAVED_BACK: turn(m, PAGE_ENHANCED, ENHANCED_LOAD); break;
     case TOP_SETTINGS: turn(m, PAGE_SETTINGS, m->full_screen ? FULL_ON : FULL_OFF); break;
     case TOP_EXIT: m->quit = true; break;
     case CLASSIC_100:
@@ -186,6 +288,7 @@ static void choose(Menu *m) {
         top(m);
         break;
     case CLASSIC_BACK:
+    case ENHANCED_BACK:
     case SETTINGS_BACK: top(m); break;
     default: break;
     }
@@ -199,6 +302,10 @@ void menu_key(Menu *m, MenuKey key) {
     case KEY_BACK:
         if (m->page == PAGE_TOP) {
             m->quit = true;
+            break;
+        }
+        if (m->page == PAGE_SAVED) {
+            turn(m, PAGE_ENHANCED, ENHANCED_LOAD);
             break;
         }
         if (m->page == PAGE_SCREEN) // as it is, and not to be asked again

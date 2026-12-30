@@ -71,7 +71,7 @@ Skirmish skirmish_new(const SkirmishSetup *setup) {
         s.start = starts[0];
         s.computers = match_room(NULL, players, sizeof *s.computers);
         for (int i = setup->watched ? 0 : 1; i < players; i++)
-            computer_open(s.computers + s.computer_count++, i, starts[i], setup->seed);
+            computer_open(s.computers + s.computer_count++, i, setup->difficulty, starts[i], setup->seed);
         if (!good)
             skirmish_free(&s);
     }

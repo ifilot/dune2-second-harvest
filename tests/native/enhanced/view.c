@@ -7,6 +7,7 @@
 #include "view.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define CHECK(test)                                                                                \
     do {                                                                                           \
@@ -69,6 +70,30 @@ static void run(Demo *d, View *v, int ticks) {
     view_step(v, 1);
 }
 
+// What shows that a building is selected stays on its own tiles: beside it there
+// may be another one, or one that is about to be put there.
+static bool marked_inside(View *v, const Building *b) {
+    const Surface s = v->layers[LAYER_MAP].picture;
+    const size_t size = (size_t)s.pitch * s.height;
+    const BuildingId was = v->building;
+    uint8_t *with = malloc(size);
+    v->building = b->id;
+    view_draw(v, 0);
+    memcpy(with, s.pixels, size);
+    v->building = 0;
+    view_draw(v, 0);
+    v->building = was;
+    const int left = b->tile % v->match->width * TILE_DOTS - whole(v->x), top = b->tile / v->match->width * TILE_DOTS - whole(v->y);
+    const Rect own = {left, top, building_rules[b->type].width * TILE_DOTS, building_rules[b->type].height * TILE_DOTS};
+    int inside = 0, outside = 0;
+    for (int y = 0; y < s.height; y++)
+        for (int x = 0; x < s.width; x++)
+            if (with[y * s.pitch + x] != s.pixels[y * s.pitch + x])
+                *(in_rect(own, (Point){x, y}) ? &inside : &outside) += 1;
+    free(with);
+    return inside && !outside;
+}
+
 // The panel of a factory and of the construction yard, as a player clicks it.
 static int building(const Art *art, const char *factory_picture, const char *yard_picture) {
     Demo d = demo_new(1234, 128, true);
@@ -76,7 +101,6 @@ static int building(const Art *art, const char *factory_picture, const char *yar
     m->peace = UINT32_MAX;
     View v;
     view_open(&v, art, DEMO_PLAYER);
-    v.help = false;
     view_size(&v, WIDTH, HEIGHT);
     view_match(&v, m, d.base[DEMO_PLAYER]);
     view_wheel(&v, 1 - v.zoom);
@@ -127,7 +151,10 @@ static int building(const Art *art, const char *factory_picture, const char *yar
     at = place(&v, trap->tile);
     click(&v, MOUSE_LEFT, at.x, at.y, false);
     CHECK(v.building == trap->id && !trap->repairing && panel_cells(&v, (Cell[CELLS_MOST]){0}) == 0);
-    click(&v, MOUSE_LEFT, at.x, at.y, false);
+    CHECK(marked_inside(&v, trap) && marked_inside(&v, of_player(m, BUILDING_TURRET)) && marked_inside(&v, of_player(m, BUILDING_REFINERY)));
+    const Rect sign = repair_sign(m, trap);
+    CHECK(sign.x > trap->tile % m->width * TILE_DOTS && sign.y > trap->tile / m->width * TILE_DOTS);
+    click(&v, MOUSE_LEFT, (int)((sign.x + sign.w / 2 - v.x) * v.zoom), (int)((sign.y + sign.h / 2 - v.y) * v.zoom), false);
     CHECK(trap->repairing && v.building == trap->id);
     run(&d, &v, 17 * WORK_TIME);
     CHECK(trap->hitpoints == 200 && !trap->repairing);
@@ -191,7 +218,6 @@ static int fighting(const Art *art, const char *battle_picture) {
     m->peace = 0;
     View v;
     view_open(&v, art, DEMO_PLAYER);
-    v.help = false;
     view_size(&v, WIDTH, HEIGHT);
     view_match(&v, m, d.start[DEMO_PLAYER]);
     view_wheel(&v, 1 - v.zoom);
@@ -386,7 +412,9 @@ static int pointing(const Art *art) {
     m->buildings[factory - m->buildings].hitpoints = 100;
     v.x = factory->tile % 64 * TILE_DOTS - 300;
     v.y = factory->tile / 64 * TILE_DOTS - 300;
-    CHECK(cursor_at(&v, factory->tile) == CURSOR_REPAIR);
+    const Rect wrench = repair_sign(m, factory);
+    view_pointer(&v, (int)((wrench.x + 6 - v.x) * v.zoom), (int)((wrench.y + 6 - v.y) * v.zoom));
+    CHECK(view_cursor(&v) == CURSOR_REPAIR);
     // The edges, but not at the end of the map; and the map in the hand.
     v.x = v.y = 100;
     view_pointer(&v, 1, 300);
@@ -553,7 +581,7 @@ static int specials(const Art *art) {
 
 // Four players of three houses have four colours; and the word at the end.
 static int ending(const Art *art) {
-    Skirmish s = skirmish_new(&(SkirmishSetup){.seed = 5, .side = 64, .house = HOUSE_ORDOS, .players = 4, .credits = 1000});
+    Skirmish s = skirmish_new(&(SkirmishSetup){.difficulty = NORMAL, .seed = 5, .side = 64, .house = HOUSE_ORDOS, .players = 4, .credits = 1000});
     CHECK(s.match);
     for (int i = 0; i < 4; i++)
         for (int k = 0; k < i; k++)

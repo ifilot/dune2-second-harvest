@@ -14,7 +14,8 @@ static void error(int code, const char *what) { fprintf(stderr, "GLFW %d: %s\n",
 
 static const char usage[] =
     "enhanced [--game DIR] [--map NUMBER] [--side N] [--house NAME]\n"
-    "         [--opponents N] [--watch] [--full-screen]\n"
+    "         [--opponents N] [--difficulty NAME] [--watch] [--full-screen]\n"
+    "         [--mute] [--saves DIR]\n"
     "  --game DIR   the folder of Dune II, this time only. Without it the one\n"
     "               in second-harvest.cfg beside the program; or drop the\n"
     "               folder on the window\n"
@@ -22,7 +23,10 @@ static const char usage[] =
     "  --side       of the map in tiles, a multiple of 4 from 32 on\n"
     "  --house      harkonnen, atreides or ordos\n"
     "  --opponents  1 to 3 of them\n"
+    "  --difficulty easy, normal or hard\n"
     "  --watch      the computer plays for you too\n"
+    "  --mute       no sound\n"
+    "  --saves DIR  where the matches are saved; else the present folder\n"
     "  --picture FILE [--ticks N] [--size WIDTHxHEIGHT] [--zoom N]\n"
     "               no window: the picture after so many ticks, PPM\n"
     "  --try        a hidden window: does OpenGL show what it should?\n";
@@ -43,8 +47,12 @@ int main(int argc, char **argv) {
             p.seed = (uint32_t)strtoul(value, NULL, 10);
         else if (!strcmp(word, "--side"))
             p.side = atoi(value);
+        else if (!strcmp(word, "--saves"))
+            p.saves = value;
         else if (!strcmp(word, "--opponents"))
             p.opponents = atoi(value);
+        else if (!strcmp(word, "--difficulty"))
+            p.difficulty = *value == 'e' ? EASY : *value == 'h' ? HARD : NORMAL;
         else if (!strcmp(word, "--house"))
             p.house = *value == 'h' ? HOUSE_HARKONNEN : *value == 'o' ? HOUSE_ORDOS : HOUSE_ATREIDES;
         else if (!strcmp(word, "--picture"))
@@ -60,6 +68,8 @@ int main(int argc, char **argv) {
             full = true;
         else if (!strcmp(word, "--watch"))
             p.watched = true;
+        else if (!strcmp(word, "--mute"))
+            p.mute = true;
         else if (!strcmp(word, "--try"))
             hidden = true;
         else {

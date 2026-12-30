@@ -2,8 +2,7 @@
 
 Design document. Status: the first playable version is there: a match on a random
 map against one to three computer opponents, which can be won or lost. The
-hi-tech building does nothing yet, and there are no aircraft, sandworms, fog or
-sound.
+hi-tech building does nothing yet, and there are no aircraft, sandworms or fog.
 
 Points marked **(decided)** are settled. Points marked *(proposed)* are a
 starting point and can still change. The answers to the first questions are
@@ -54,7 +53,7 @@ The first version worth playing is one skirmish from start to finish:
   queues;
 * the match ends when one side has no buildings left. *(proposed; built this way)*
 
-Left out on purpose: saved games, alliances, maps larger than 128 by 128, a map
+Left out on purpose: alliances, maps larger than 128 by 128, a map
 editor and network play.
 
 ## Order of work
@@ -65,7 +64,7 @@ editor and network play.
    lost. This is the first playable version.
 3. **A full match.** More opponents, alliances, difficulty settings, unit and
    building caps, and saved games.
-4. **More maps.** Custom maps, and sizes beyond 128 by 128.
+4. **More maps.** Custom maps, and sizes beyond 128 by 128. (256 by 256 is there.)
 
 Caps and the largest sizes come later as *settings*, but the engine is made
 without fixed limits from step 1, so that nothing has to be rebuilt for them.
@@ -98,7 +97,7 @@ it no longer feels like Dune 2.
 | Computer opponent | Repairs, rebuilds what it lost, produces units and sends the teams that the mission file describes | Builds a base, expands, harvests and attacks on its own |
 | Units | 102 places for all units together, shots and sandworms included, divided by type; a limit per house in the mission file | No fixed number; a cap per player as a match setting |
 | Buildings | 80 places for all houses together | No fixed number; a cap per player as a match setting |
-| Map | 64 by 64 tiles | Size as a match setting; 128 by 128 is the largest at first, larger ones follow |
+| Map | 64 by 64 tiles | Size as a match setting, up to 256 by 256 |
 | View | 15 by 10 tiles | As many as fit on the screen, with zoom |
 | Interface | Panels around the map | Small panels over the map |
 | Selecting | One unit at a time | Several units, by dragging |
@@ -137,6 +136,14 @@ it no longer feels like Dune 2.
 | Palace, Ordos | A saboteur can enter a building or blow itself up beside it | It always blows itself up beside its target, which can also be a unit or a wall. It cannot go through walls |
 | Start | A construction yard or a base, as the mission file says | A construction yard, a tank, two quads and 2500 credits for everybody *(proposed)* |
 | Peace | None | Nobody can fire in the first minutes, as a match setting |
+| Sounds | One at a time; the more important one is heard | Several at once, from the side where they happen. What is in the window is as loud, and nothing is heard from more than 20 tiles outside it *(proposed)* |
+| Messages of the voice | Every unit and building that is lost, whoever it belonged to | Those of the player and those that the player destroyed; the same one not again within 10 seconds *(proposed)* |
+| Warnings of the voice | An enemy, a saboteur or a worm comes near | Only a missile and an attack on the base: without fog, the enemies can be seen all the time |
+| Music | Another tune when an enemy is seen, then the quiet ones again | A tune for a fight when something of the player is hit, for as long as that goes on: without fog the enemies can be seen all the time *(proposed)* |
+| Menu | Buttons for the options and the mentat; the game waits | One menu that looks like that of the launcher, with Esc, F10 or its button: save, load, options, help, restart, leave. The match waits *(proposed)* |
+| Text on the screen | A line about what happens | Only short messages. F2 or the options add a line about the match and one about what is selected *(proposed)* |
+| What is selected | A frame around the building | Corners, hit points and the wrench on the building itself, so that they do not lie over what is beside it *(proposed)* |
+| Counter of the credits | Runs after what there is, with a tick up or down; a slow fall ticks twice for each credit, by mistake | The same, but one tick for each step. The options have the sound of coins in its place *(proposed)* |
 
 ## The main parts
 
@@ -169,9 +176,9 @@ treats all houses alike and does not count on there being three.
 
 The original makes its landscapes from a single number: the same number always
 gives the same landscape. We have that code. Enhanced starts with random maps
-made this way *(proposed)* and extends the method to 128 by 128 tiles. That is
-the largest size at first; the wish is to go further **(decided)**, so nothing in
-the engine may depend on a largest size.
+made this way *(proposed)* and extends the method to larger maps: 64, 96, 128 or
+256 tiles on each side. The wish is to go further **(decided)**, so nothing in the
+engine may depend on a largest size.
 
 A skirmish map also needs things the original generator does not take care of:
 a starting place for each player, with enough rock to build on and spice within
@@ -199,6 +206,21 @@ The first step is there. The opponent looks at the match once a second. It
   otherwise at least every five minutes. The attack gathers outside the enemy base
   first, then fights the defenders, the turrets and the other buildings, in this
   order.
+
+There are three difficulties, the same for all opponents of a match. They change
+how well the computer plays, and give it nothing for free *(proposed)*:
+
+| | Easy | Normal | Hard |
+|---|---|---|---|
+| Refineries, at most | 2 | 3 | 5 |
+| Harvesters for each | 1 | 2 | 3 |
+| Units with a weapon, at most | 15 | 60 | 60 |
+| Credits' worth of units in the first attack | 1000 | 1500 | 1000 |
+| First attack | not before 12 minutes | when it is ready | when it is ready |
+| Between two attacks | at least 4 minutes | when it is ready | when it is ready |
+
+Of 112 matches of computers on maps of 64 by 64, each of at most an hour, Hard won
+84 against Normal and lost 14; Normal won 88 against Easy and lost 9.
 
 The computer plays by the same rules as the player: the same costs, the same
 build times and only what it has scouted *(proposed)*. There is no fog yet, so for
@@ -298,7 +320,9 @@ These points cost little at the start and a great deal later: *(proposed)*
 * **No fixed limits.** The original stores a unit or building on the map in one
   byte, and its distances overflow on maps larger than about 128 tiles.
   Enhanced uses wider numbers from the start.
-* **Saved games** get a format of their own, with a version number.
+* **Saved games** have a format of their own, with a version number: all that
+  decides how the match goes on, so that it goes on as if it had not been saved.
+  A file of another version is refused. (`enhanced/record.c`, `app/saved.c`)
 
 Enhanced becomes another engine in the same executable, next to the Classic
 ones, and is chosen in the menu. It shares the files of the game, the window,
@@ -339,7 +363,8 @@ continues the campaign as usual.
    button, and production queues as in Total Annihilation: one for each building,
    a click adds, a click with the right button takes away, and it can be set to
    repeat.
-5. **The largest map** is 128 by 128 tiles at first, with the wish to go further.
+5. **The largest map** was to be 128 by 128 tiles at first, with the wish to go
+   further. It is 256 by 256 now.
 
 ## Still open
 

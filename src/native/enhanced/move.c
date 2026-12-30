@@ -100,7 +100,7 @@ void move_unit(Match *m, Unit *u) {
     Unit *under = match_unit(m, u->crushes);
     u->crushes = 0;
     if (under && (under->tile == u->tile || under->next == u->tile))
-        unit_kill(m, under, true);
+        unit_kill(m, under, true, u->player);
     if (m->tiles[u->tile].ground == GROUND_BLOOM)
         bloom_open(m, u->tile);
 }

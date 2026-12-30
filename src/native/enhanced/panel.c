@@ -24,6 +24,7 @@ enum {
     ON,
     GREY,
     AWAY,
+    COIN_DARK, // and five more
     SMALL_GROUND = 24, // of the small map, by Ground
     SMALL_HOUSE = 40,  // and by player
     PICTURES = 48,     // from here on those of the pictures, as they are needed
@@ -114,9 +115,10 @@ static int digits_of(int number) {
     return count;
 }
 
+enum { COIN = 26, COIN_OUT = 12 }; // its size, and how much of it is outside of the box
+
 static Rect credits_box(const View *v) {
-    const int digits = digits_of(v->match->players[v->player].credits);
-    const int w = digits > 5 ? 12 * digits + 12 : 72;
+    const int digits = digits_of(v->credits), w = 12 * (digits < 4 ? 4 : digits) + COIN + 10; // with the coin
     return (Rect){v->layers[LAYER_PANEL].picture.width - BORDER - w, BORDER, w, 26};
 }
 
@@ -126,10 +128,14 @@ static Rect power_box(const View *v) {
     return (Rect){credits_box(v).x - 6 - w, BORDER, w, 26};
 }
 
+static Rect menu_box(const View *v) { return (Rect){power_box(v).x - 6 - 40, BORDER, 40, 26}; }
+
+bool panel_menu_at(const View *v) { return in_rect(menu_box(v), panel_point(v)); }
+
 bool panel_covers(const View *v) {
     Cell cell;
     const Point p = panel_point(v);
-    return panel_cell_at(v, &cell) || in_rect(credits_box(v), p) || in_rect(power_box(v), p);
+    return panel_menu_at(v) || panel_cell_at(v, &cell) || in_rect(credits_box(v), p) || in_rect(power_box(v), p);
 }
 
 // ---- The picture ----
@@ -144,7 +150,11 @@ static void panel_colors(View *v) {
         [CHOSEN] = {255, 189, 56, 255},   [PRICE] = {255, 220, 132, 255},
         [TOO_MUCH] = {255, 131, 114, 255}, [DONE] = {115, 222, 255, 255},
         [READY] = {157, 250, 89, 255},    [ON] = {63, 92, 42, 255},
-        [GREY] = {150, 156, 163, 255},    [AWAY] = {22, 27, 32, 170}};
+        [GREY] = {150, 156, 163, 255},    [AWAY] = {22, 27, 32, 170},
+        [COIN_DARK] = {48, 26, 4, 255},   [COIN_DARK + 1] = {96, 56, 12, 255},
+        [COIN_DARK + 2] = {150, 100, 26, 255}, [COIN_DARK + 3] = {176, 125, 34, 255},
+        [COIN_DARK + 4] = {206, 150, 48, 255}, [COIN_DARK + 5] = {255, 240, 190, 255}};
+    _Static_assert(COIN_DARK + 5 < SMALL_GROUND, "no room for the colours");
     // Those of the small map of the original.
     static const uint8_t ground[GROUND_KINDS] = {88, 28, 92, 89, 30, 29, 12, 133, 215, 216, 133, 133, 133, 50};
     uint8_t(*to)[4] = v->layers[LAYER_PANEL].colors;
@@ -280,12 +290,37 @@ static void sign(Surface s, const char *const *rows, int count, int x, int y, in
                 box(s, (Rect){x + column * scale, y + row * scale, scale, scale}, color);
 }
 
+// A coin of the empire, with the golden lion of House Corrino under its crown.
+static void coin(Surface s, int x, int y) {
+    static const char *const rows[COIN] = {
+        "..........wwllll..........", ".......wwwwddddllll.......", "......wwdddffffdddll......",
+        "....wwddffffffffffddll....", "...wwddffwffwffwfffddll...", "...wdffffwwwwwwwkffffdg...",
+        "..wddffffkkkkkkkgffffddg..", ".wwdfffflllgggdgggffffmgg.", ".wdfffflllldkgdggdgffffmg.",
+        ".wdffflkllllkggdggdgfffmg.", "wwdffllllllllggdggdggffmgg", "wdffllllllllggdggdggdkffmg",
+        "ldffklllllllgdggdggdgkfflm", "ldfflllllllgdggdggdggkfflm", "ldfffkkkllgdggdggdggdkfflm",
+        "lldfflllllgdggdggdggkkflmm", ".ldffflllgdggdggdggdkfflm.", ".ldffffkggdggdggdggkkfflm.",
+        ".lldfffffgdggdggdggkfflmm.", "..lddfffffggdggdggkkfllm..", "...ldffffffkgdggkkkfflm...",
+        "...llddffffffkkkkffllmm...", "....lgdmffffffffffllmm....", "......ggmmmfffflllmm......",
+        ".......ggggmlllmmmm.......", "..........ggmmmm.........."};
+    static const char letters[] = "kdfmglw"; // from dark to light
+    static const uint8_t shades[] = {COIN_DARK, COIN_DARK + 1, COIN_DARK + 2, COIN_DARK + 3, COIN_DARK + 4, EDGE_LIGHT, COIN_DARK + 5};
+    for (int i = 0; i < COIN * COIN; i++) {
+        const char c = rows[i / COIN][i % COIN];
+        if (c != '.')
+            dot(s, x + i % COIN, y + i / COIN, shades[strchr(letters, c) - letters]);
+    }
+}
+
 static void paint_numbers(View *v, Surface s) {
     static const char *const bolt[8] = {"...###", "..###.", ".###..", "######", "..###.", "..##..", ".##...", ".#...."};
     const Player *p = v->match->players + v->player;
     const Rect money = credits_box(v), power = power_box(v);
-    panel_box(s, money, INSIDE);
-    number_text(s, p->credits, money.x + (money.w - 12 * digits_of(p->credits)) / 2 + 1, money.y + 6, 2, WHITE);
+    const Rect menu = menu_box(v);
+    panel_box(s, menu, INSIDE);
+    small_text(s, menu.x + 9, menu.y + 10, 4, v->inside && panel_menu_at(v) ? CHOSEN : WHITE, "MENU");
+    panel_box(s, (Rect){money.x + COIN_OUT, money.y, money.w - COIN_OUT, money.h}, INSIDE);
+    coin(s, money.x, money.y);
+    number_text(s, v->credits, money.x + money.w - 5 - 12 * digits_of(v->credits), money.y + 6, 2, WHITE);
     panel_box(s, power, INSIDE);
     sign(s, bolt, 8, power.x + 7, power.y + 5, 2, CHOSEN);
     const int slash = power.x + 25 + 12 * digits_of(p->power_used);
@@ -464,38 +499,21 @@ static const char *notice(const View *v) {
 }
 
 void panel_paint(View *v) {
-    static const char *const help[] = {
-        "Left button    select; drag for several; Shift adds; twice for all of its type",
-        "Right button   move there; also on the small map; a harvester works on spice",
-        "               On an enemy or a spice bloom: attack",
-        "Q, then left   go there and fight on the way; the right button takes it back",
-        "Spice bloom    a shot opens it, and spice comes out; who drives onto it is lost",
-        "Factory        left button adds to its queue, right takes away; Shift: five.",
-        "               Right button on the map: where its units go",
-        "Building       when it is ready, click its picture and then the map",
-        "Damaged        select it and click the wrench; vehicles: right button on a repair facility",
-        "Starport       is paid at once, at the price of the minute, and comes with a ship",
-        "Palace         has a weapon that takes some minutes; click its picture when it is ready",
-        "Wheel          zoom",
-        "W A S D        scroll; so do the arrows and the edges. The middle button drags the map",
-        "E stop   F deploy an MCV on rock   X blow up devastators   Ctrl+A all   Esc nothing",
-        "Ctrl+1..9 keeps a group   1..9 selects it, twice goes there   Space goes to where you were hit last",
-        "N new match   H your house   O number of opponents   M size of the map   P pause   + and - speed",
-        "You win when no other player has a building left",
-        "F1 hides this   F10 leaves the match   F11 full screen"};
     const Surface s = v->layers[LAYER_PANEL].picture;
     char text[256];
     panel_colors(v);
     memset(s.pixels, CLEAR, (size_t)s.pitch * s.height);
     int row = 0;
-    if (v->line)
+    if (v->text && v->line)
         row = line(s, row, SAND, v->line);
     if (notice(v))
         row = line(s, row, v->match->players[v->player].notice == NOTICE_MISSILE ? TOO_MUCH : READY, notice(v));
-    selected_text(v, text, sizeof text);
-    row = line(s, row, v->selected.count || v->building ? WHITE : DIM, text) + 1;
-    for (size_t i = 0; v->help && i < sizeof help / sizeof *help; i++)
-        row = line(s, row, DIM, help[i]);
+    if (v->text) {
+        selected_text(v, text, sizeof text);
+        row = line(s, row, v->selected.count || v->building ? WHITE : DIM, text);
+    }
+    if (v->note)
+        line(s, row, READY, v->note);
     paint_small_map(v, s);
     paint_numbers(v, s);
     paint_cells(v, s);

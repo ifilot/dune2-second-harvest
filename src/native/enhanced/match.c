@@ -63,6 +63,11 @@ void match_free(Match *m) {
     free(m);
 }
 
+void match_noise(Match *m, Noise noise) {
+    noise.tick = m->tick;
+    m->noises[m->noise_count++ % NOISES] = noise;
+}
+
 uint32_t match_random(Match *m) {
     m->random ^= m->random << 13;
     m->random ^= m->random >> 17;

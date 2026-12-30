@@ -211,10 +211,24 @@ static void bar(Surface s, int x, int y, int width, int part, int all, int color
     box(s, (Rect){x, y, (int)(((int64_t)part * width + all - 1) / all), 2}, color);
 }
 
+// All marks of a building stay on its own tiles, so that they do not lie over what
+// is beside it, or is about to be put there.
+static Rect own_tiles(const Match *m, const Building *b, int left, int top) {
+    const BuildingRule *rule = building_rules + b->type;
+    return (Rect){b->tile % m->width * TILE_DOTS - left, b->tile / m->width * TILE_DOTS - top, rule->width * TILE_DOTS,
+                  rule->height * TILE_DOTS};
+}
+
+static void inner_corners(Surface s, Rect r, int color) {
+    corners(s, (Rect){r.x + 1, r.y + 1, r.w - 2, r.h - 2}, r.h > TILE_DOTS ? 8 : 4, color);
+}
+
+// Below the bars.
 Rect repair_sign(const Match *m, const Building *b) {
     if (b->hitpoints >= building_rules[b->type].hitpoints)
         return (Rect){0};
-    return (Rect){b->tile % m->width * TILE_DOTS + 2, b->tile / m->width * TILE_DOTS + 2, 12, 12};
+    const bool low = building_rules[b->type].height == 1;
+    return (Rect){b->tile % m->width * TILE_DOTS + (low ? 2 : 4), b->tile / m->width * TILE_DOTS + (low ? 4 : 11), 12, 12};
 }
 
 // How far the work in the buildings of the player is; green: ready to be placed.
@@ -223,10 +237,11 @@ static void paint_work(Surface s, const View *v, int left, int top) {
     const int blue = like(v->art, 115, 222, 255), green = like(v->art, 172, 229, 91), red = like(v->art, 255, 87, 70);
     for (int i = 0; i < m->building_count; i++) {
         const Building *b = m->buildings + i;
-        if (b->id && b->player == v->player && (b->upgrading || b->queue_count || (b->type == BUILDING_REPAIR && b->inside) || b->type == BUILDING_PALACE))
-            bar(s, b->tile % m->width * TILE_DOTS - left, b->tile / m->width * TILE_DOTS - top - (b->id == v->building ? 11 : 3),
-                building_rules[b->type].width * TILE_DOTS, building_done(m, b), 256,
+        if (b->id && b->player == v->player && (b->upgrading || b->queue_count || (b->type == BUILDING_REPAIR && b->inside) || b->type == BUILDING_PALACE)) {
+            const Rect r = own_tiles(m, b, left, top);
+            bar(s, r.x + 4, r.y + (b->id == v->building ? 8 : 4), r.w - 8, building_done(m, b), 256,
                 b->waiting ? red : (b->ready && !b->upgrading) || (b->type == BUILDING_PALACE && !b->due) ? green : blue);
+        }
     }
 }
 
@@ -236,11 +251,12 @@ static void paint_building_mark(Surface s, const View *v, const Building *b, int
                                           "...##....", "..##.....", ".##......", "##......."};
     const Match *m = v->match;
     const BuildingRule *rule = building_rules + b->type;
-    const int x = b->tile % m->width * TILE_DOTS - left, y = b->tile / m->width * TILE_DOTS - top;
-    const int w = rule->width * TILE_DOTS, h = rule->height * TILE_DOTS;
+    const Rect all = own_tiles(m, b, left, top);
+    const int x = all.x, y = all.y, w = all.w, h = all.h;
     const int green = like(v->art, 172, 229, 91), red = like(v->art, 255, 87, 70);
-    corners(s, (Rect){x - 3, y - 3, w + 6, h + 6}, 9, around);
-    bar(s, x, y - 7, w, b->hitpoints, rule->hitpoints, 2 * b->hitpoints > rule->hitpoints ? green : red);
+    const bool low = h == TILE_DOTS; // no room between the corners
+    inner_corners(s, (Rect){x, y, w, h}, around);
+    bar(s, x + (low ? 1 : 4), y + (low ? 1 : 4), w - (low ? 2 : 8), b->hitpoints, rule->hitpoints, 2 * b->hitpoints > rule->hitpoints ? green : red);
     if (b->player != v->player)
         return;
     const Rect sign = repair_sign(m, b);
@@ -430,13 +446,12 @@ static void paint_map(View *v, double fraction) {
         paint_building_mark(s, v, b, left, top, MARK);
     const Building *under = match_building(m, own_building_at_pointer(v));
     if (under && under != b)
-        corners(s, (Rect){under->tile % m->width * TILE_DOTS - 3 - left, under->tile / m->width * TILE_DOTS - 3 - top,
-                          building_rules[under->type].width * TILE_DOTS + 6, building_rules[under->type].height * TILE_DOTS + 6}, 9, light);
+        inner_corners(s, own_tiles(m, under, left, top), light);
     if (pointed.kind == TARGET_BUILDING)
         paint_building_mark(s, v, m->buildings + pointed.slot, left, top, like(v->art, 255, 87, 70));
     if (pointed.kind == TARGET_BLOOM || pointed.kind == TARGET_WALL)
-        corners(s, (Rect){pointed.slot % m->width * TILE_DOTS - 1 - left, pointed.slot / m->width * TILE_DOTS - 1 - top,
-                          TILE_DOTS + 2, TILE_DOTS + 2}, 4, like(v->art, 255, 87, 70));
+        inner_corners(s, (Rect){pointed.slot % m->width * TILE_DOTS - left, pointed.slot / m->width * TILE_DOTS - top,
+                                TILE_DOTS, TILE_DOTS}, like(v->art, 255, 87, 70));
     paint_order(s, v, left, top);
     paint_placing(s, v, left, top);
     if (is_dragging(v)) {
@@ -459,6 +474,8 @@ void view_compose(const View *v, uint8_t *rgb) {
         for (int x = 0; x < v->width; x++, rgb += 3) {
             for (int i = 0; i < LAYERS; i++) {
                 const Layer *l = v->layers + i;
+                if (!l->picture.width) // the menu while it is closed
+                    continue;
                 const uint8_t *c = l->colors[l->picture.pixels[(y - l->y) / l->scale *
                                                                l->picture.pitch +
                                                                (x - l->x) / l->scale]];

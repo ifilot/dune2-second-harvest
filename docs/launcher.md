@@ -10,8 +10,12 @@ shows the menu and starts one of four engines:
 | `classic107plus` | 1.0.7+ | `classic107` with corrected files and two options, see [classic107plus.md](classic107plus.md) |
 | `enhanced` | Enhanced | a match against the computer, see [ENHANCED.md](../ENHANCED.md) |
 
-Enhanced starts at once, with Atreides against one opponent on a small map; the
-keys H, O, M and N change that in the match, and F10 goes back to the menu. The
+Enhanced first shows a page for the match: your house, one to three opponents and
+how well they play, the size of the map and the credits at the start. The launcher
+remembers the choices. In the match Esc, F10 or MENU opens its menu, to save,
+load, begin again or leave, and to set the music, the sound and the speed; F5
+saves and F9 loads at once. F1 shows the help, and F2 text about the match and
+what is selected. LOAD on the launcher's page goes on with a saved match too. The
 build also makes it as a program of its own, `enhanced`, with options for tests.
 
     dune2                       asks for the folder of the game once, then the menu
@@ -63,21 +67,23 @@ its own.
 of a DOS computer, is replaced by a fixed one. Other loose files are used as the
 DOS game would use them, unchecked: a damaged one can stop the game.
 
-**The music driver.** `ALFX.DRV` in `SOUND.PAK` is machine code for the 8086. It is
-not in this repository. `src/native/sound/alfx.c` is a small interpreter for the
-instructions that this driver has, and runs the bytes of the player's file. It
-can reach the driver, the sound bank, a stack and the two ports of the FM chip;
-anything else ends the call. `alfx_check.py` compares it with an emulator of
-the processor.
+**The music driver.** `ALFX.DRV` in `SOUND.PAK` is machine code for the 8086. It
+is not in this repository. Classic and the music of Enhanced use it.
+`src/native/sound/alfx.c` is a small interpreter for the instructions that this
+driver has, and runs the bytes of the player's file. It can reach the driver, the
+sound bank, a stack and the two ports of the FM chip; anything else ends the call.
+`alfx_check.py` compares it with an emulator of the processor.
 
 ## What it writes
 
 Everything lies beside the program, or in the folder that `--saves` names:
 
-- `second-harvest.cfg`: the folders, the last version, the switches;
+- `second-harvest.cfg`: the folders, the last version, the switches, the match,
+  how loud it is;
 - `saves/classic100`, `saves/classic107`, `saves/classic107plus`: saved games,
   options and hall of fame under the names of DOS. Folders of the older names
-  `stock100` and `stock107` are renamed once.
+  `stock100` and `stock107` are renamed once;
+- `saves/enhanced`: the saved matches, `match-1.save` to `match-8.save`.
 
 ## The menu
 

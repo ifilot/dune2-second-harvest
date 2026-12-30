@@ -5,6 +5,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>
+#define make_folder(path) _mkdir(path)
+#else
+#include <sys/stat.h>
+#define make_folder(path) mkdir(path, 0777)
+#endif
 
 #define CHECK(test)                                                                                \
     do {                                                                                           \
@@ -259,13 +266,75 @@ int main(void) {
     menu_key(&asked, KEY_BACK);
     CHECK(asked.page == PAGE_TOP && !asked.ask_screen && !asked.full_screen && !asked.quit);
 
-    // Enhanced starts at once, and is no version of Classic.
+    // Enhanced has a page for the match, and is no version of Classic.
     CHECK(menu_ready(&m, TOP_ENHANCED) && !menu_choice(TOP_ENHANCED));
     const Engine *version = m.version;
     press(&m, TOP_ENHANCED);
-    CHECK(m.page == PAGE_TOP && m.launch == find_engine("enhanced") && m.launch == &enhanced &&
-          m.item == TOP_ENHANCED && m.version == version && drawn(&m));
+    CHECK(m.page == PAGE_ENHANCED && m.item == ENHANCED_PLAY && !m.launch && drawn(&m));
+    CHECK(menu_holds(&m, HOUSE_ITEMS + 1) && menu_holds(&m, OPPONENT_ITEMS) &&
+          menu_holds(&m, DIFFICULTY_ITEMS + 1) && menu_holds(&m, SIDE_ITEMS) && menu_holds(&m, CREDIT_ITEMS + 1));
+    int rows = 0;
+    for (MenuItem i = MATCH_FIRST; i < MATCH_END; i++) {
+        press(&m, i);
+        CHECK(menu_choice(i) && menu_holds(&m, i) && !m.launch && m.page == PAGE_ENHANCED);
+        int held = 0; // one of each row
+        for (MenuItem k = MATCH_FIRST; k < MATCH_END; k++)
+            held += menu_holds(&m, k);
+        CHECK(held == MATCH_SETTINGS && drawn(&m));
+        // The name on the button is the value behind it.
+        if (i >= DIFFICULTY_ITEMS && i < SIDE_ITEMS)
+            CHECK(choices.difficulty == (int)(i - DIFFICULTY_ITEMS));
+        else if (i >= OPPONENT_ITEMS)
+            CHECK(atoi(menu_name(&m, i)) == *match_setting(i < SIDE_ITEMS     ? MATCH_OPPONENTS
+                                                           : i < CREDIT_ITEMS ? MATCH_SIDE
+                                                                              : MATCH_CREDITS));
+        rows++;
+    }
+    CHECK(rows == 17 && choices.house == 2 && choices.difficulty == 2 && choices.opponents == 3 && choices.side == 256 &&
+          choices.credits == 10000);
+    press(&m, ENHANCED_PLAY);
+    CHECK(m.launch == find_engine("enhanced") && m.launch == &enhanced && m.version == version &&
+          m.page == PAGE_ENHANCED);
+    CHECK(!choices.saved);
     m.launch = NULL;
+    // The saved matches: none, then one and one that is damaged.
+    CHECK(engine_saves("none", "menu-matches"));
+    const SavedHead head = {.house = 2, .opponents = 3, .difficulty = 1, .side = 256, .seconds = 3725, .when = 1767100000};
+    char reason[STORE_REASON], folder[STORE_PATH + 16];
+    size_t size;
+    engine_folder(&enhanced, folder);
+    remove("menu-matches/enhanced/match-3.save");
+    remove("menu-matches/enhanced/match-5.save");
+    press(&m, ENHANCED_LOAD);
+    CHECK(m.page == PAGE_SAVED && m.item == SAVED_BACK && drawn(&m));
+    for (int i = 0; i < SAVED_PLACES; i++) {
+        press(&m, SAVED_FIRST + i);
+        CHECK(!menu_ready(&m, SAVED_FIRST + i) && !m.launch && m.page == PAGE_SAVED && strstr(menu_name(&m, SAVED_FIRST + i), "empty"));
+    }
+    menu_key(&m, KEY_BACK);
+    CHECK(m.page == PAGE_ENHANCED && m.item == ENHANCED_LOAD);
+    make_folder("menu-matches");
+    CHECK(saved_write(folder, 3, &head, (const uint8_t *)"12345", 5) && saved_write(folder, 5, &head, (const uint8_t *)"12345", 5));
+    FILE *f = fopen("menu-matches/enhanced/match-5.save", "r+b");
+    CHECK(f && !fseek(f, -1, SEEK_END) && fputc('6', f) == '6' && !fclose(f));
+    press(&m, ENHANCED_LOAD);
+    CHECK(m.item == SAVED_FIRST + 2 && menu_ready(&m, SAVED_FIRST + 2) && drawn(&m));
+    CHECK(!strncmp(menu_name(&m, SAVED_FIRST + 2), "3   Ordos against 3, normal   map 256   1:02:05   20", 52));
+    CHECK(strlen(menu_name(&m, SAVED_FIRST + 2)) * 6 < 440 - 8 - 5 * 6); // look.c, ROW_WIDTH
+    press(&m, SAVED_FIRST + 4);
+    CHECK(!m.launch && *m.message && m.page == PAGE_SAVED && drawn(&m));
+    press(&m, SAVED_FIRST + 2);
+    CHECK(m.launch == &enhanced && choices.saved == 3 && m.page == PAGE_ENHANCED && !*m.message);
+    m.launch = NULL;
+    uint8_t *data = saved_read(folder, 3, &size, reason);
+    CHECK(data && size == 5 && !memcmp(data, "12345", 5));
+    free(data);
+    CHECK(!saved_read(folder, 5, &size, reason) && *reason && !saved_read(folder, 6, &size, reason));
+    press(&m, ENHANCED_PLAY);
+    CHECK(m.launch == &enhanced && !choices.saved);
+    m.launch = NULL;
+    press(&m, ENHANCED_BACK);
+    CHECK(m.page == PAGE_TOP && m.item == TOP_ENHANCED);
     snprintf(choices.engine, sizeof choices.engine, "enhanced");
     menu_open(&m, true, "");
     CHECK(m.version == engines);

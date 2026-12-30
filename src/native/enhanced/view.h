@@ -6,17 +6,18 @@
 #include "art.h"
 #include "cursors.h"
 #include "match.h"
+#include "record.h"
 #include "ui/surface.h"
 
 // A picture of colour numbers, each dot of it scale dots of the window wide.
-// Colour 0 of the upper layer is transparent.
+// Colour 0 of the upper layers is transparent.
 typedef struct {
     Surface picture;
     int room;
     int scale, x, y;          // of its corner in the window
     uint8_t colors[256][4];   // the last one: how much covers what is below
 } Layer;
-enum { LAYER_MAP, LAYER_PANEL, LAYERS };
+enum { LAYER_MAP, LAYER_PANEL, LAYER_MENU, LAYERS }; // the last one has no width while the menu is closed
 
 typedef struct {
     UnitId *ids;
@@ -56,9 +57,17 @@ typedef struct {
     bool ordered_attack;
     double grouped;                         // when a numbered group was selected, and which
     int grouped_number;
-    bool help;
-    const char *line;                       // to show beside the rest
+    // For who listens (sounds.h): what the player has just done.
+    int counted;                            // the counter of the credits: 1 it went up, -1 down
+    enum { ASK_NOTHING, ASK_WHO, ASK_MOVE, ASK_FIGHT, ASK_OTHER, ASK_PLACED } ask;
+    int32_t credits;                        // as the counter shows them: it runs after what there is
+    int part;                               // of the next one, in eighths
+    double counting;                        // steps of it that are due
+    bool text;                              // line and what is selected are shown too
+    const char *line;                       // about the match
     const char *banner;                     // large, in the middle; or NULL
+    const char *note;                       // what has just been done; or NULL
+    bool menu;                              // the player wants the menu (pause.h), who shows it takes it back
     Layer layers[LAYERS];
 } View;
 
@@ -67,6 +76,7 @@ void view_close(View *v);
 // Another match, and the tile to look at first.
 void view_match(View *v, Match *m, int tile);
 void view_size(View *v, int width, int height);
+void view_record(View *v, Record *r); // where it looks and the numbered groups, after view_match
 
 void view_pointer(View *v, int x, int y);
 // keys: those that are held. Shift adds to what is selected, Ctrl sends units off
@@ -82,12 +92,14 @@ void view_deploy(View *v);
 void view_destruct(View *v);
 void view_select_all(View *v);
 void view_group(View *v, int number, bool store); // twice in a row: looks at it too
-void view_clear(View *v); // nothing to place, or nothing selected
+bool view_clear(View *v); // nothing to place, or nothing selected; false when that was so already
 
 void view_step(View *v, double seconds);
 // fraction: how much of the next tick has gone by, 0 to 1.
 void view_draw(View *v, double fraction);
-// Both layers together, three bytes for each dot of the window.
+// The layer of the menu, to draw into; or without a width when it is closed.
+Surface view_menu(View *v, bool open);
+// All layers together, three bytes for each dot of the window.
 void view_compose(const View *v, uint8_t *rgb);
 
 // The buttons of the selected building, in dots of the panel.
@@ -104,6 +116,7 @@ int panel_cells(const View *v, Cell *cells); // gives their number, 0 when it ma
 void panel_paint(View *v);
 bool panel_cell_at(const View *v, Cell *cell); // the one below the pointer
 bool panel_covers(const View *v);              // the pointer is on something of the panel
+bool panel_menu_at(const View *v);             // the button of the menu is below the pointer
 int whole(double value);
 int color_of(const Match *m, int player);
 Rect repair_sign(const Match *m, const Building *b); // in dots of the map; empty when undamaged
@@ -114,6 +127,7 @@ void paint_ships(const View *v, Surface s, double fraction, int left, int top);
 void paint_remains(const View *v, Surface s, int left, int top);
 void paint_blasts(const View *v, Surface s, double fraction, int left, int top);
 int smoke_image(uint32_t tick);
+int blast_late(BlastKind kind, int32_t x, int32_t y, uint32_t tick); // ticks until it is seen
 // flip: 1 upside down, 2 left and right. x, y: its middle, or the corner of a tile.
 void paint_sprite(Surface s, const Art *art, int number, int x, int y, unsigned flip, int house);
 void paint_over(Surface s, const Art *art, int tile, int x, int y, int house);

@@ -1,5 +1,6 @@
 // The computer opponent and whole matches, without a screen: it builds a base,
-// attacks and beats a player who does nothing, on many maps; the same start
+// attacks and beats a player who does nothing, on many maps; a better one beats
+// a worse one; the same start
 // gives the same match; and a match ends as it should. Needs nothing of the
 // game. With --match SEED SIDE PLAYERS MINUTES one match of computers alone, and
 // how it stands then.
@@ -19,7 +20,7 @@ enum { MINUTE = 60 * TICKS };
 
 static Skirmish start(uint32_t seed, int side, House house, int players, bool watched) {
     return skirmish_new(&(SkirmishSetup){.seed = seed, .side = side, .house = house, .players = players,
-                                         .watched = watched, .credits = START_CREDITS, .peace = START_PEACE});
+                                         .watched = watched, .difficulty = NORMAL, .credits = START_CREDITS, .peace = START_PEACE});
 }
 
 static int have(const Match *m, int player, BuildingType type) {
@@ -64,12 +65,13 @@ static bool beginnings(void) {
 }
 
 // Against somebody who does nothing.
-static bool beats_nobody(void) {
+static bool beats_nobody(Difficulty difficulty, int earliest) {
     int longest = 0, attack = INT32_MAX;
     for (uint32_t seed = 1; seed <= 12; seed++) {
         Skirmish s = start(seed, seed % 4 ? 64 : 128, seed % 3, 2, false);
         CHECK(s.match);
         const Match *m = s.match;
+        s.computers[0].difficulty = difficulty;
         run(&s, 10 * MINUTE);
         CHECK(have(m, 1, BUILDING_REFINERY) && have(m, 1, BUILDING_HEAVY_FACTORY) && have(m, 1, BUILDING_OUTPOST));
         CHECK(m->players[1].power_made > 0 && m->players[1].credits >= 0);
@@ -82,9 +84,9 @@ static bool beats_nobody(void) {
         longest = (int)m->tick > longest ? (int)m->tick : longest;
         skirmish_free(&s);
     }
-    printf("nobody is beaten in %.1f minutes at most; the first attack begins after %.1f at the earliest\n",
-           longest / (double)MINUTE, attack / (double)MINUTE);
-    CHECK(attack > 5 * MINUTE);
+    printf("difficulty %d: nobody is beaten in %.1f minutes at most; the first attack begins after %.1f at the earliest\n",
+           difficulty, longest / (double)MINUTE, attack / (double)MINUTE);
+    CHECK(attack >= earliest * MINUTE);
     return true;
 }
 
@@ -115,6 +117,29 @@ static bool each_other(void) {
     }
     printf("%d matches of computers: %d attacks in 45 minutes, %d are over by then\n", matches, waves, ended);
     CHECK(ended && waves > 3 * matches);
+    return true;
+}
+
+// A better one wins more often. Each map twice, the second time the other way
+// round, so that neither has the better place or house.
+static bool better(Difficulty good, Difficulty bad) {
+    int won = 0, lost = 0;
+    for (uint32_t seed = 1; seed <= 12; seed++)
+        for (int first = 0; first < 2; first++) {
+            Skirmish s = start(seed, seed % 4 ? 64 : 96, seed % 3, 2, true);
+            CHECK(s.match);
+            s.computers[first].difficulty = good;
+            s.computers[!first].difficulty = bad;
+            while (skirmish_result(&s, first) == MATCH_ON && s.match->tick < 60 * MINUTE)
+                run(&s, TICKS);
+            won += skirmish_result(&s, first) == MATCH_WON;
+            lost += skirmish_result(&s, first) == MATCH_LOST;
+            for (int i = 0; i < 2; i++)
+                CHECK(s.match->players[i].credits >= 0);
+            skirmish_free(&s);
+        }
+    printf("difficulty %d against %d: %d matches won, %d lost of 24 of an hour\n", good, bad, won, lost);
+    CHECK(won > 2 * lost && won > 12);
     return true;
 }
 
@@ -182,7 +207,11 @@ int main(int argc, char **argv) {
     if (argc == 6 && !strcmp(argv[1], "--match"))
         return one_match(argv + 2);
     bool good = beginnings();
-    good &= beats_nobody();
+    good &= beats_nobody(EASY, 12);
+    good &= beats_nobody(NORMAL, 5);
+    good &= beats_nobody(HARD, 5);
+    good &= better(NORMAL, EASY);
+    good &= better(HARD, NORMAL);
     good &= each_other();
     good &= yard_again();
     good &= spice_comes();

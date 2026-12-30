@@ -22,5 +22,10 @@ typedef struct {
     bool of_house[SPRITES];                              // has colors that a house changes
 } Art;
 
+// For who reads files of the game (sounds.c too): runs read, which ends early when
+// one is not as it should be (assets/decode.h). Then it is false, and reason says why.
+bool game_read(void (*read)(void *), void *to, char reason[STORE_REASON]);
+Span game_file(const char *name); // {0} when there is none
+
 // False when the files cannot be read; then reason says why.
 bool art_load(Art *art, char reason[STORE_REASON]);

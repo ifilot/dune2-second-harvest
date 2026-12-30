@@ -34,6 +34,12 @@ static const struct {
 
 static const int8_t up_and_down[4] = {0, 1, 2, 1};
 
+// Which one is later than the others follows from its place.
+int blast_late(BlastKind kind, int32_t x, int32_t y, uint32_t tick) {
+    const int late = looks[kind].late;
+    return late ? (int)((uint32_t)(x * 31 + y * 17 + tick) % (uint32_t)late) : 0;
+}
+
 static void middle(const View *v, int32_t x, int32_t y, int left, int top, int *to_x, int *to_y) {
     (void)v;
     *to_x = x * TILE_DOTS / TILE - left;
@@ -118,10 +124,7 @@ void paint_blasts(const View *v, Surface s, double fraction, int left, int top) 
     const Match *m = v->match;
     for (int i = 0; i < m->blast_count; i++) {
         const Blast *b = m->blasts + i;
-        const int late = looks[b->kind].late;
-        int age = (int)(m->tick - b->tick), x, y, image = 0;
-        // Which one is later than the others follows from its place.
-        age -= late ? (int)((uint32_t)(b->x * 31 + b->y * 17 + b->tick) % (uint32_t)late) : 0;
+        int age = (int)(m->tick - b->tick) - blast_late(b->kind, b->x, b->y, b->tick), x, y, image = 0;
         middle(v, b->x, b->y, left, top, &x, &y);
         if (age < 0 || !seen(&s, x, y))
             continue;

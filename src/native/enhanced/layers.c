@@ -88,6 +88,8 @@ bool layers_show(const View *v) {
     for (int i = 0; i < LAYERS; i++) {
         const Layer *l = v->layers + i;
         const Surface s = l->picture;
+        if (!s.width)
+            continue;
         take_texture(1, colors[i]);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 1, GL_RGBA, GL_UNSIGNED_BYTE, l->colors);
         take_texture(0, pictures[i]);

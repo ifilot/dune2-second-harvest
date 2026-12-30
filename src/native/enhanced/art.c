@@ -12,14 +12,14 @@ _Noreturn void decode_failed(const char *what) {
     longjmp(failed, 1);
 }
 
-// The pictures stay until the end of the program.
+// Pictures and sounds stay until the end of the program.
 void *decode_room(size_t size) {
     void *room = calloc(1, size ? size : 1);
     need(room != NULL, "there is not enough memory");
     return room;
 }
 
-static Span member(const char *name) {
+Span game_file(const char *name) {
     int count;
     const StoreFile *files = store_files(FILES_V107, &count);
     need(files != NULL, store_missing(FILES_V107));
@@ -30,16 +30,28 @@ static Span member(const char *name) {
         if (found.data)
             return found;
     }
-    decode_failed(name);
+    return (Span){0};
 }
 
-bool art_load(Art *art, char reason[STORE_REASON]) {
-    static const char *const sheets[] = {"MOUSE.SHP",  "BTTN.ENG",   "SHAPES.SHP",
-                                         "UNITS2.SHP", "UNITS1.SHP", "UNITS.SHP"};
+static Span member(const char *name) {
+    const Span found = game_file(name);
+    need(found.data != NULL, name);
+    return found;
+}
+
+bool game_read(void (*read)(void *), void *to, char reason[STORE_REASON]) {
     if (setjmp(failed)) {
         snprintf(reason, STORE_REASON, "The files cannot be read: %s.", problem);
         return false;
     }
+    read(to);
+    return true;
+}
+
+static void art_read(void *to) {
+    Art *art = to;
+    static const char *const sheets[] = {"MOUSE.SHP",  "BTTN.ENG",   "SHAPES.SHP",
+                                         "UNITS2.SHP", "UNITS1.SHP", "UNITS.SHP"};
     Span colors = member("IBM.PAL");
     need(colors.size == 768, "the colors have another size");
     for (int i = 0; i < 768; i++) // of 64 levels
@@ -92,5 +104,6 @@ bool art_load(Art *art, char reason[STORE_REASON]) {
         free(shapes);
     }
     need(all == SPRITES, "there are too few sprites");
-    return true;
 }
+
+bool art_load(Art *art, char reason[STORE_REASON]) { return game_read(art_read, art, reason); }

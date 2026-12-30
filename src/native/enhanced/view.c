@@ -104,7 +104,7 @@ static bool on_small_map(const View *v, bool any, double *x, double *y) {
 }
 
 void view_open(View *v, const Art *art, int player) {
-    *v = (View){.art = art, .player = player, .zoom = 0, .help = true, .clicked = -1, .ordered = -9, .grouped = -9};
+    *v = (View){.art = art, .player = player, .zoom = 0, .clicked = -1, .ordered = -9, .grouped = -9};
 }
 
 void view_close(View *v) {
@@ -126,6 +126,8 @@ void view_match(View *v, Match *m, int tile) {
         v->groups[i].count = 0;
     v->drag = DRAG_NONE;
     v->ordered = -9;
+    v->credits = m->players[v->player].credits;
+    v->part = v->counted = 0;
     if (v->width)
         look_at(v, (tile % m->width + .5) * TILE_DOTS, (tile / m->width + .5) * TILE_DOTS);
 }
@@ -147,6 +149,16 @@ static void layers_fit(View *v) {
                (v->height + panel->scale - 1) / panel->scale);
 }
 
+// In whole steps like the launcher, whose pages have as much room.
+Surface view_menu(View *v, bool open) {
+    enum { WIDTH = 640, HEIGHT = 360 };
+    Layer *l = v->layers + LAYER_MENU;
+    const int across = v->width / WIDTH, down = v->height / HEIGHT, least = across < down ? across : down;
+    l->scale = least > 1 ? least : 1;
+    layer_size(l, open ? (v->width + l->scale - 1) / l->scale : 0, open ? (v->height + l->scale - 1) / l->scale : 0);
+    return l->picture;
+}
+
 void view_size(View *v, int width, int height) {
     if (width == v->width && height == v->height)
         return;
@@ -163,6 +175,27 @@ void view_size(View *v, int width, int height) {
     layers_fit(v);
     if (v->match)
         look_at(v, x, y);
+}
+
+void view_record(View *v, Record *r) {
+    const double half_x = v->width / 2. / v->zoom, half_y = v->height / 2. / v->zoom;
+    const int zoom = (int)record_within(r, v->zoom, 1, ZOOM_MOST);
+    const int x = (int)record_within(r, (int)(v->x + half_x), 0, map_width(v));
+    const int y = (int)record_within(r, (int)(v->y + half_y), 0, map_height(v));
+    if (r->reads) {
+        v->zoom = zoom;
+        layers_fit(v);
+        look_at(v, x, y);
+    }
+    for (int i = 0; i < GROUPS; i++) {
+        Group *g = v->groups + i;
+        const int count = (int)record_within(r, g->count, 0, r->reads ? (int64_t)(r->size - r->at) : INT32_MAX);
+        for (int k = 0; k < count && !r->bad; k++) {
+            const UnitId id = (UnitId)record_number(r, r->reads ? 0 : g->ids[k]);
+            if (r->reads)
+                group_add(g, id);
+        }
+    }
 }
 
 // ---- Selecting and orders ----
@@ -262,11 +295,17 @@ BuildingId own_building_at_pointer(const View *v) {
     return on_map(v) && !own_unit_at_pointer(v) ? building_at(v, tile_at(v, at_x(v), at_y(v))) : 0;
 }
 
+static void ask_who(View *v) {
+    if (v->selected.count)
+        v->ask = ASK_WHO;
+}
+
 static void select_end(View *v) {
     if (is_dragging(v)) {
         if (!v->add)
             v->selected.count = 0;
         select_in(v, drag_rect(v), -1);
+        ask_who(v);
         v->building = 0;
         return;
     }
@@ -274,6 +313,7 @@ static void select_end(View *v) {
     if (id && id == v->clicked_on && v->seconds - v->clicked < DOUBLE_CLICK) {
         const Rect all = {(int)v->x, (int)v->y, v->width / v->zoom, v->height / v->zoom};
         select_in(v, all, match_unit(v->match, id)->type);
+        ask_who(v);
         return;
     }
     v->clicked = v->seconds;
@@ -283,8 +323,10 @@ static void select_end(View *v) {
         v->selected.count = 0;
     else if (id && group_remove(&v->selected, id))
         return;
-    if (id)
+    if (id) {
         group_add(&v->selected, id);
+        ask_who(v);
+    }
 }
 
 static void order(View *v, OrderKind kind, int32_t tile, Target target) {
@@ -297,6 +339,9 @@ static void order(View *v, OrderKind kind, int32_t tile, Target target) {
                                    .target = target,
                                    .units = v->selected.ids,
                                    .count = v->selected.count});
+    v->ask = kind == ORDER_MOVE                                                      ? ASK_MOVE
+             : kind == ORDER_ATTACK || kind == ORDER_ADVANCE || kind == ORDER_STOP ? ASK_FIGHT
+                                                                                     : ASK_OTHER;
     if (to) {
         v->ordered = v->seconds;
         v->ordered_attack = kind != ORDER_MOVE;
@@ -360,8 +405,11 @@ static bool building_pressed(View *v, bool right, int32_t tile, bool small) {
         const int32_t place = small ? NOWHERE : placing_tile(v);
         if (right)
             v->placing = false;
-        else if (place != NOWHERE)
+        else if (place != NOWHERE) {
+            if (building_site(v->match, b->queue[0], v->player, place % v->match->width, place / v->match->width) != NO_SITE)
+                v->ask = ASK_PLACED;
             building_order(v, (Order){.kind = ORDER_PLACE, .tile = place});
+        }
         return !small;
     }
     if (right) {
@@ -383,12 +431,14 @@ static bool building_pressed(View *v, bool right, int32_t tile, bool small) {
 void view_stop(View *v) { order(v, ORDER_STOP, NOWHERE, (Target){0}); }
 void view_deploy(View *v) { order(v, ORDER_DEPLOY, NOWHERE, (Target){0}); }
 void view_destruct(View *v) { order(v, ORDER_DESTRUCT, NOWHERE, (Target){0}); }
-void view_clear(View *v) {
-    if (!v->placing && !v->aiming && !v->launching) {
+bool view_clear(View *v) {
+    const bool intends = v->placing || v->aiming || v->launching, any = intends || v->selected.count || v->building;
+    if (!intends) {
         v->selected.count = 0;
         v->building = 0;
     }
     v->placing = v->aiming = v->launching = false;
+    return any;
 }
 
 void view_aim(View *v) { v->aiming = have_weapons(v); }
@@ -427,6 +477,7 @@ static void look_at_selected(View *v) {
 void view_select_all(View *v) {
     v->building = 0;
     select_in(v, (Rect){0, 0, map_width(v), map_height(v)}, -1);
+    ask_who(v);
 }
 
 void view_group(View *v, int number, bool store) {
@@ -443,6 +494,7 @@ void view_group(View *v, int number, bool store) {
     selected_living(v);
     if (store)
         return;
+    ask_who(v);
     if (v->grouped_number == number && v->seconds - v->grouped < DOUBLE_CLICK)
         look_at_selected(v);
     v->grouped = v->seconds;
@@ -479,7 +531,9 @@ void view_button(View *v, MouseButton button, bool down, unsigned keys) {
     const int32_t tile = small ? tile_at(v, x, y) : tile_at(v, at_x(v), at_y(v));
     Cell cell;
     if (button != MOUSE_MIDDLE && v->drag == DRAG_NONE && panel_covers(v)) {
-        if (panel_cell_at(v, &cell))
+        if (panel_menu_at(v))
+            v->menu = true;
+        else if (panel_cell_at(v, &cell))
             cell_pressed(v, &cell, button == MOUSE_RIGHT, add);
         return;
     }
@@ -546,8 +600,28 @@ static unsigned edges(const View *v) {
            (v->pointer.y < EDGE ? SCROLL_UP : 0) | (v->pointer.y >= v->height - EDGE ? SCROLL_DOWN : 0);
 }
 
+// As the counter of Classic (credit_draw): 60 times a second by a quarter of what
+// is missing, in eighths of a credit, and 16 credits at most.
+static void count_credits(View *v, double seconds) {
+    enum { STEPS = 60, MOST = 128 };
+    for (v->counting += seconds * STEPS; v->counting >= 1; v->counting--) {
+        const int32_t missing = v->match->players[v->player].credits - v->credits;
+        if (!missing) {
+            v->part = 0;
+            continue;
+        }
+        const int32_t quarter = missing / 4 ? missing / 4 : missing > 0 ? 1 : -1;
+        v->part += quarter > MOST ? MOST : quarter < -MOST ? -MOST : quarter;
+        if (v->part / 8) // a whole one: that is heard
+            v->counted = v->part > 0 ? 1 : -1;
+        v->credits += v->part / 8;
+        v->part %= 8;
+    }
+}
+
 void view_step(View *v, double seconds) {
     v->seconds += seconds;
+    count_credits(v, seconds);
     selected_living(v);
     v->aiming &= have_weapons(v);
     const Building *b = match_building(v->match, v->building);

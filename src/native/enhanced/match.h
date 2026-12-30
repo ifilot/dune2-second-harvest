@@ -157,6 +157,28 @@ typedef struct {
     int type; // of the building that a BLAST_RUBBLE was, or the image of a wreck
 } Blast;
 
+// What there was to hear. Like a blast, nothing in the match depends on it.
+typedef enum {
+    NOISE_SHOT,          // type: ShotType; by: the type of the unit, or NOBODY for a building
+    NOISE_BLAST,         // type: BlastKind
+    NOISE_UNIT_LOST,     // type: UnitType; by: the player who did it, or NOBODY
+    NOISE_BUILDING_LOST, // the same with BuildingType
+    NOISE_ATTACKED,      // a building is hit by an enemy
+    NOISE_BUILT,         // a construction yard has finished a building
+    NOISE_DEPLOYED,      // type: UnitType, out of a factory
+    NOISE_REPAIRED,      // a unit, in a repair facility
+    NOISE_LAUNCHED,      // the missile of a palace
+    NOISE_NOTICE         // type: Notice
+} NoiseKind;
+typedef struct {
+    NoiseKind kind;
+    int player, type, by;
+    bool wild; // the unit was Fremen
+    int32_t x, y; // of a shot and a blast
+    uint32_t tick;
+} Noise;
+enum { NOISES = 256 };
+
 typedef struct Search Search; // path.c
 
 typedef struct Match {
@@ -176,6 +198,8 @@ typedef struct Match {
     int shot_count, shot_room;
     Blast *blasts; // the last ones first to go
     int blast_count, blast_room;
+    Noise noises[NOISES]; // the last ones: number n is at n % NOISES
+    uint32_t noise_count; // of all since the start
     uint32_t peace; // nobody shoots before this tick
     int32_t spice;  // layers below which new blooms come up; 0: none
     bool slabs; // there is one somewhere
@@ -274,6 +298,7 @@ int turn_time(UnitType type, int angle);
 int unit_goal_distance(const Match *m, int from, int to); // the larger difference and half the smaller
 
 uint32_t match_random(Match *m); // 24 bits
+void match_noise(Match *m, Noise noise); // now
 
 void terrain_generate(Match *m, uint32_t seed, const int32_t *starts, int count); // terrain.c
 Ground terrain_ground(int image);
@@ -295,7 +320,7 @@ void unit_peaceful(Unit *u); // forgets whom it fights
 void fight_unit(Match *m, Unit *u); // a round of decisions
 void fight_building(Match *m, Building *b);
 void fight_tick(Match *m); // weapons turn, shots fly, foreign control wears off
-void unit_kill(Match *m, Unit *u, bool crushed);
+void unit_kill(Match *m, Unit *u, bool crushed, int by); // by: a player, or NOBODY
 void player_notice(Match *m, int player, Notice notice);
 void palace_missile(Match *m, const Building *b, int32_t tile);
 void palace_fremen(Match *m, const Building *b);

@@ -265,6 +265,8 @@ static void shoot(Match *m, int player, ShotType type, int32_t x, int32_t y, int
     }
     s->x = s->old_x = x;
     s->y = s->old_y = y;
+    const Unit *by = unit_of(m, source);
+    match_noise(m, (Noise){.kind = NOISE_SHOT, .player = player, .type = type, .by = by ? (int)by->type : NOBODY, .x = x, .y = y});
 }
 
 static void fire(Match *m, Unit *u) {
@@ -418,6 +420,7 @@ static void show(Match *m, BlastKind kind, int32_t x, int32_t y, int player, int
         m->blasts = match_room(m->blasts, m->blast_room, sizeof *m->blasts);
     }
     m->blasts[m->blast_count++] = (Blast){kind, x, y, m->tick, player, type};
+    match_noise(m, (Noise){.kind = NOISE_BLAST, .player = player, .type = kind, .x = x, .y = y});
 }
 
 static void blast(Match *m, BlastKind kind, int32_t x, int32_t y, int power, Target source);
@@ -442,9 +445,10 @@ static void barrage(Match *m, int32_t x, int32_t y) {
     }
 }
 
-void unit_kill(Match *m, Unit *u, bool crushed) {
+void unit_kill(Match *m, Unit *u, bool crushed, int by) {
     const Unit was = *u;
     const UnitRule *rule = unit_rules + was.type;
+    match_noise(m, (Noise){.kind = NOISE_UNIT_LOST, .player = was.player, .type = was.type, .by = by, .wild = was.wild});
     match_remove(m, was.id); // first, so that its own end does not hit it
     if (rule->movement == MOVE_FOOT) {
         show(m, crushed ? BLAST_CRUSHED : BLAST_BODY, was.x, was.y, was.player, was.type);
@@ -473,8 +477,11 @@ void unit_kill(Match *m, Unit *u, bool crushed) {
 void bloom_open(Match *m, int at) {
     Tile *tile = m->tiles + at;
     const int32_t x = at % m->width * TILE + TILE / 2, y = at / m->width * TILE + TILE / 2;
-    if (tile->unit != NOWHERE)
-        match_remove(m, m->units[tile->unit].id);
+    if (tile->unit != NOWHERE) {
+        const Unit *u = m->units + tile->unit;
+        match_noise(m, (Noise){.kind = NOISE_UNIT_LOST, .player = u->player, .type = u->type, .by = NOBODY, .wild = u->wild});
+        match_remove(m, u->id);
+    }
     tile->ground = (uint8_t)terrain_ground(tile->image);
     show(m, BLAST_SAND, x, y, NOBODY, 0);
     terrain_more_spice(m, at, BLOOM_RADIUS);
@@ -537,10 +544,11 @@ static void defend(Unit *u, Target against, bool helps) {
 static void unit_hurt(Match *m, Unit *u, int power, Target source) {
     if (!power)
         return;
-    remember_hit(m, u->player, player_of(m, source), u->tile);
+    const int by = player_of(m, source);
+    remember_hit(m, u->player, by, u->tile);
     u->hitpoints -= power;
     if (u->hitpoints <= 0) {
-        unit_kill(m, u, false);
+        unit_kill(m, u, false, by);
         return;
     }
     unit_recover(m, u, CONTROL);
@@ -562,8 +570,11 @@ static void building_hurt(Match *m, Building *b, int power, Target source) {
             unit_goal_distance(m, u->tile, target_tile(m, u, self)) <= HELP)
             defend(u, source, true);
     }
+    const int by = player_of(m, source);
     if (power)
-        remember_hit(m, b->player, player_of(m, source), b->tile);
+        remember_hit(m, b->player, by, b->tile);
+    if (power && match_enemies(m, b->player, by))
+        match_noise(m, (Noise){.kind = NOISE_ATTACKED, .player = b->player, .type = b->type, .by = by});
     b->hitpoints -= power;
     if (b->hitpoints > 0) {
         if (b->type == BUILDING_WINDTRAP)
@@ -575,6 +586,7 @@ static void building_hurt(Match *m, Building *b, int power, Target source) {
     int32_t x, y;
     middle_of(m, b, &x, &y);
     match_demolish(m, was.id);
+    match_noise(m, (Noise){.kind = NOISE_BUILDING_LOST, .player = was.player, .type = was.type, .by = by});
     show(m, BLAST_RUBBLE, x, y, was.player, was.type);
     for (int i = 0; i < rule->width * rule->height; i++) {
         const int tile = was.tile + i / rule->width * m->width + i % rule->width;
@@ -660,6 +672,7 @@ static void gas(Match *m, int32_t x, int32_t y, int player) {
 void player_notice(Match *m, int player, Notice notice) {
     m->players[player].notice = notice;
     m->players[player].notice_tick = m->tick;
+    match_noise(m, (Noise){.kind = NOISE_NOTICE, .player = player, .type = notice, .by = NOBODY});
 }
 
 // It comes down up to 10 tiles from where it was aimed at.
@@ -677,6 +690,7 @@ void palace_missile(Match *m, const Building *b, int32_t tile) {
     s->to_x = to_x;
     s->to_y = to_y;
     s->heading = s->turn_to = heading_to(to_x - x, to_y - y);
+    match_noise(m, (Noise){.kind = NOISE_LAUNCHED, .player = b->player, .by = NOBODY});
     for (int i = 0; i < m->player_count; i++)
         if (match_enemies(m, b->player, i))
             player_notice(m, i, NOTICE_MISSILE);
@@ -845,7 +859,7 @@ void fight_tick(Match *m) {
         if (u->deviation && m->tick % TICKS == 0)
             unit_recover(m, u, 1);
         if (u->fuse && !--u->fuse)
-            unit_kill(m, u, false);
+            unit_kill(m, u, false, NOBODY);
     }
     if (m->tick % ROUND == 0)
         for (int i = 0; i < m->shot_count;) {
