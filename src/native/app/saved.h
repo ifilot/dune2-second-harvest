@@ -5,7 +5,7 @@
 #include "store.h"
 
 enum { SAVED_PLACES = 8, SAVED_TEXT = 96 };
-enum { SAVED_VERSION = 2 }; // one more for each change of what is in the files
+enum { SAVED_VERSION = 8 }; // one more for each change of what is in the files
 
 typedef struct {
     int house, opponents, difficulty, side; // as in Choices (settings.h)

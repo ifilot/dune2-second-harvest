@@ -61,6 +61,11 @@ static void count_up(Match *m, int player) {
 
 void build_power(Match *m, int player) { count_up(m, player); }
 
+bool player_radar(const Match *m, int player) {
+    const Player *p = m->players + player;
+    return p->built >> BUILDING_OUTPOST & 1 && p->power_used <= p->power_made;
+}
+
 // Where a building may stand.
 
 bool building_tile_open(const Match *m, BuildingType type, int x, int y) {
@@ -75,6 +80,7 @@ bool building_tile_open(const Match *m, BuildingType type, int x, int y) {
 // Units come out of a building on the free tile around it that is the nearest
 // to where they go.
 static Unit *come_out(Match *m, const Building *b, UnitType type);
+static void queue_take(Building *b, int at);
 
 // Something of the player next to a tile, also at a corner.
 static bool touches(const Match *m, int player, int tile) {
@@ -95,7 +101,7 @@ int building_site(const Match *m, BuildingType type, int player, int x, int y) {
     bool near = type == BUILDING_CONSTRUCTION_YARD;
     for (int j = y; j < y + rule->height; j++)
         for (int i = x; i < x + rule->width; i++)
-            if (building_tile_open(m, type, i, j)) {
+            if (building_tile_open(m, type, i, j) && tile_seen(m, player, j * m->width + i)) {
                 open++;
                 near = near || touches(m, player, j * m->width + i);
                 slabs += m->tiles[j * m->width + i].ground == GROUND_SLAB;
@@ -113,8 +119,9 @@ static BuildingId put_up(Match *m, BuildingType type, int player, int x, int y, 
                 if (building_tile_open(m, type, i, j)) {
                     Tile *tile = m->tiles + j * m->width + i;
                     tile->ground = type == BUILDING_WALL ? GROUND_WALL : GROUND_SLAB;
-                    tile->owner = (int16_t)player;
+                    tile->owner = (int8_t)player;
                     tile->mark = MARK_NONE;
+                    match_see(m, player, j * m->width + i, rule->sight);
                 }
         m->slabs |= type != BUILDING_WALL;
         if (type == BUILDING_WALL)
@@ -140,7 +147,8 @@ static BuildingId put_up(Match *m, BuildingType type, int player, int x, int y, 
                                     .tile = y * m->width + x,
                                     .level = building_first_level(type, m->players[player].house),
                                     .bare = bare && type != BUILDING_CONSTRUCTION_YARD, // cannot stand on slabs
-                                    .rally = NOWHERE};
+                                    .rally = NOWHERE,
+                                    .maker = (uint8_t)m->players[player].house};
     for (int j = y; j < y + rule->height; j++)
         for (int i = x; i < x + rule->width; i++) {
             Tile *tile = m->tiles + j * m->width + i;
@@ -148,6 +156,7 @@ static BuildingId put_up(Match *m, BuildingType type, int player, int x, int y, 
             tile->mark = MARK_NONE;
             tile->owner = NOBODY;
             tile->building = slot;
+            match_see(m, player, j * m->width + i, rule->sight);
         }
     search_ground_changed(m);
     count_up(m, player);
@@ -195,10 +204,45 @@ void match_demolish(Match *m, BuildingId id) {
     count_up(m, player);
 }
 
-// What it makes.
+// It goes to another player with who is in it and what is in work, or has landed.
+// What only waits in the queue is forgotten.
+void build_captured(Match *m, Building *b, int player) {
+    const int before = b->player, x = b->tile % m->width, y = b->tile / m->width;
+    const BuildingRule *rule = rule_of(b);
+    const bool port = b->type == BUILDING_STARPORT;
+    for (int at = b->queue_count - 1; at >= (port ? b->landed : 1); at--) {
+        if (port)
+            earn(m, before, b->prices[at]); // the ship does not come
+        queue_take(b, at);
+    }
+    b->player = player;
+    // A yard makes what its player can make, and could not get rid of anything else.
+    if (b->type == BUILDING_CONSTRUCTION_YARD && b->queue_count && !building_makes(m, b, b->queue[0]))
+        queue_take(b, 0);
+    b->ready = port ? b->landed > 0 : b->ready;
+    b->due = 0;
+    b->repeat = b->upgrading = b->repairing = b->waiting = false;
+    b->rally = NOWHERE;
+    Unit *u = match_unit(m, b->inside);
+    if (u) {
+        u->player = u->home = player;
+        u->deviation = 0;
+        unit_peaceful(u);
+        unit_go(m, u, NOWHERE);
+    }
+    b->known |= (uint16_t)(1u << player);
+    for (int j = y; j < y + rule->height; j++)
+        for (int i = x; i < x + rule->width; i++)
+            match_see(m, player, j * m->width + i, rule->sight);
+    count_up(m, before);
+    count_up(m, player);
+}
+
+// What it makes. A yard that of the house of its player; a factory that of the house
+// that built it, as in the original.
 
 bool building_makes(const Match *m, const Building *b, int product) {
-    const House house = m->players[b->player].house;
+    const House house = b->type == BUILDING_CONSTRUCTION_YARD ? m->players[b->player].house : (House)b->maker;
     if (b->type == BUILDING_CONSTRUCTION_YARD)
         return product >= 0 && product < BUILDING_TYPES &&
                building_rules[product].houses & 1u << house && building_rules[product].level <= b->level;
@@ -222,7 +266,7 @@ bool building_offers(const Match *m, const Building *b, int product) {
 
 bool building_can_upgrade(const Match *m, const Building *b) {
     const Player *p = m->players + b->player;
-    if (b->level >= building_levels(b->type, p->house) || b->hitpoints < rule_of(b)->hitpoints)
+    if (b->level >= building_levels(b->type, (House)b->maker) || b->hitpoints < rule_of(b)->hitpoints)
         return false;
     // The second one of a construction yard is for the rocket turret.
     const uint32_t needs = building_needs(BUILDING_ROCKET_TURRET, p->house);
@@ -316,9 +360,10 @@ int building_price(const Match *m, const Building *b, int product) {
 }
 
 void market_open(Match *m, uint32_t seed) {
-    // As in the last missions, without aircraft.
+    // As in the last missions.
     static const int first[UNIT_TYPES] = {[UNIT_TRIKE] = 5,    [UNIT_QUAD] = 5,      [UNIT_TANK] = 5, [UNIT_SIEGE_TANK] = 3,
-                                          [UNIT_LAUNCHER] = 4, [UNIT_HARVESTER] = 2, [UNIT_MCV] = 2};
+                                          [UNIT_LAUNCHER] = 4, [UNIT_HARVESTER] = 2, [UNIT_MCV] = 2,
+                                          [UNIT_CARRYALL] = 2, [UNIT_THOPTER] = 5};
     memcpy(m->stock, first, sizeof first);
     m->market = mixed(seed, 1, 1);
 }
@@ -507,11 +552,11 @@ static void repair_step(Match *m, Building *b) {
         count_up(m, b->player);
 }
 
-// Vehicles, and not the MCV, as in the original.
+// Vehicles, and not the MCV and aircraft, as in the original.
 bool can_mend(const Match *m, const Unit *u, const Building *b) {
     (void)m;
     return b->type == BUILDING_REPAIR && b->player == u->player && unit_rules[u->type].movement != MOVE_FOOT &&
-           u->type != UNIT_MCV && u->hitpoints < unit_rules[u->type].hitpoints;
+           !unit_flies(u->type) && u->type != UNIT_MCV && u->hitpoints < unit_rules[u->type].hitpoints;
 }
 
 // All hit points of a unit take a quarter of the time that it takes to make it,
@@ -624,7 +669,10 @@ int building_exit(const Match *m, const Building *b, UnitType type, int toward, 
 
 static Unit *come_out(Match *m, const Building *b, UnitType type) {
     uint8_t facing = 0;
-    const int tile = building_exit(m, b, type, b->rally, &facing);
+    const BuildingRule *rule = rule_of(b);
+    // Aircraft take off from the roof.
+    const int tile = unit_flies(type) ? b->tile + rule->height / 2 * m->width + rule->width / 2
+                                      : building_exit(m, b, type, b->rally, &facing);
     return tile == NOWHERE ? NULL
                            : match_unit(m, match_place(m, type, b->player, tile % m->width,
                                                        tile / m->width, facing));
@@ -636,6 +684,14 @@ static void deployed(Match *m, const Unit *u) {
 
 static void to_rally(Match *m, const Building *b, Unit *u) {
     int32_t place;
+    if (u->type == UNIT_CARRYALL) { // it waits there for work
+        u->post = b->rally;
+        return;
+    }
+    if (unit_flies(u->type)) {
+        aircraft_go(m, &u, 1, b->rally, false);
+        return;
+    }
     search_places(m, b->rally, &u, 1, &place);
     unit_go(m, u, place);
 }
@@ -659,15 +715,21 @@ static void unload(Match *m, Building *b) {
         amount = amount < 1 ? 1 : amount > u->load ? u->load : amount;
         u->load -= amount;
         earn(m, b->player, CREDITS * amount);
+        m->players[b->player].tally.spice += CREDITS * amount;
         b->pause = PAUSE;
         return;
     }
+    if (u->type == UNIT_HARVESTER && u->goal == NOWHERE)
+        u->field = harvest_field(m, u);
+    if (u->type == UNIT_HARVESTER && u->goal == NOWHERE && carryall_call(m, u, u->field))
+        return; // it comes for it
     uint8_t facing = 0;
     const int tile = building_exit(m, b, u->type, u->goal != NOWHERE ? u->goal : u->type == UNIT_HARVESTER ? u->field : b->rally, &facing);
     if (tile == NOWHERE)
         return;
     m->tiles[tile].unit = (int)(u - m->units);
     u->tile = tile;
+    unit_sees(m, u);
     u->x = u->old_x = tile % m->width * TILE + TILE / 2;
     u->y = u->old_y = tile / m->width * TILE + TILE / 2;
     u->facing = u->turn_from = u->turn_to = facing;

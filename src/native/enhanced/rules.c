@@ -5,21 +5,21 @@
 #define B(building) (1u << BUILDING_##building)
 
 const GroundRule ground_rules[GROUND_KINDS] = {
-    //                     foot trac harv wheel   rough  build  spice
-    {"sand",             {112, 112, 112, 160}, false, false, true},
-    {"partial rock",     {160, 112, 112, 64}, true, false, false},
-    {"dune",             {112, 160, 160, 160}, false, false, true},
-    {"partial dune",     {112, 160, 160, 160}, false, false, true},
-    {"rock",             {112, 160, 160, 112}, true, true, false},
-    {"mostly rock",      {160, 160, 160, 160}, true, true, false},
-    {"mountain",         {64, 0, 0, 0}, true, false, false},
-    {"partial mountain", {64, 0, 0, 0}, true, false, false},
-    {"spice",            {112, 160, 160, 160}, false, false, true},
-    {"thick spice",      {112, 160, 160, 160}, true, false, true},
-    {"slab",             {255, 255, 255, 255}, false, true, false},
-    {"wall",             {0, 0, 0, 0}, false, false, false},
-    {"building",         {0, 0, 0, 0}, false, false, false},
-    {"spice bloom",      {112, 112, 112, 160}, false, false, false}};
+    //                     foot trac harv wheel air   rough  build  spice
+    {"sand",             {112, 112, 112, 160, 255}, false, false, true},
+    {"partial rock",     {160, 112, 112, 64, 255}, true, false, false},
+    {"dune",             {112, 160, 160, 160, 255}, false, false, true},
+    {"partial dune",     {112, 160, 160, 160, 255}, false, false, true},
+    {"rock",             {112, 160, 160, 112, 255}, true, true, false},
+    {"mostly rock",      {160, 160, 160, 160, 255}, true, true, false},
+    {"mountain",         {64, 0, 0, 0, 255}, true, false, false},
+    {"partial mountain", {64, 0, 0, 0, 255}, true, false, false},
+    {"spice",            {112, 160, 160, 160, 255}, false, false, true},
+    {"thick spice",      {112, 160, 160, 160, 255}, true, false, true},
+    {"slab",             {255, 255, 255, 255, 255}, false, true, false},
+    {"wall",             {0, 0, 0, 0, 255}, false, false, false},
+    {"building",         {0, 0, 0, 0, 255}, false, false, false},
+    {"spice bloom",      {112, 112, 112, 160, 255}, false, false, false}};
 
 const ShotRule shot_rules[SHOT_TYPES] = {
     //                    step turn flight scatters blast
@@ -65,7 +65,11 @@ const UnitRule unit_rules[UNIT_TYPES] = {
     {"MCV",          150, 2, 900, 80, MOVE_TRACKED, 20, 1, 1, 0, ALL,
      160, 64, {0}, false, false},
     {"Saboteur",      10, 1, 120, 48, MOVE_FOOT, 40, 3, 0, 0, H(ORDOS),
-     700, 0, {0}, false, false}};
+     700, 0, {0}, false, false},
+    {"Carryall",     100, 0, 800, 64, MOVE_AIR, 200, 3, 0, 0, ALL,
+     36, 0, {0}, false, false},
+    {"Ornithopter",   25, 5, 600, 96, MOVE_AIR, 150, 2, 1, B(IX), ALL & ~H(HARKONNEN),
+     105, 0, {SHOT_MINIROCKET, 50, 50, 300}, false, true}};
 
 const BuildingRule building_rules[BUILDING_TYPES] = {
     // points sight cost time, level levels, storage power, width height, needs, houses, products, priority, survivor, weapon
@@ -86,7 +90,7 @@ const BuildingRule building_rules[BUILDING_TYPES] = {
      {UNIT_TANK, UNIT_SIEGE_TANK, UNIT_LAUNCHER, UNIT_HARVESTER, UNIT_MCV, UNIT_SONIC_TANK, UNIT_DEVASTATOR, UNIT_DEVIATOR, NO_PRODUCT}, 600, 64, {0}},
     {"Hi-Tech", 400, 3, 500, 120, 0, 1, 0, 35, 3, 2,
      B(LIGHT_FACTORY) | B(WINDTRAP) | B(OUTPOST), ALL,
-     {NO_PRODUCT}, 200, 64, {0}},
+     {UNIT_CARRYALL, UNIT_THOPTER, NO_PRODUCT}, 200, 64, {0}},
     {"IX", 400, 3, 500, 120, 0, 0, 0, 40, 2, 2,
      B(WINDTRAP) | B(STARPORT) | B(REFINERY), ALL,
      {NO_PRODUCT}, 100, 192, {0}},
@@ -105,7 +109,8 @@ const BuildingRule building_rules[BUILDING_TYPES] = {
     {"Starport", 500, 6, 500, 120, 0, 0, 0, 50, 3, 3,
      B(WINDTRAP) | B(REFINERY), ALL,
      // For every house: it buys them.
-     {UNIT_TRIKE, UNIT_QUAD, UNIT_TANK, UNIT_SIEGE_TANK, UNIT_LAUNCHER, UNIT_HARVESTER, UNIT_MCV, NO_PRODUCT}, 250, 128, {0}},
+     {UNIT_TRIKE, UNIT_QUAD, UNIT_TANK, UNIT_SIEGE_TANK, UNIT_LAUNCHER, UNIT_HARVESTER, UNIT_MCV,
+      UNIT_CARRYALL, UNIT_THOPTER, NO_PRODUCT}, 250, 128, {0}},
     {"Refinery", 450, 4, 400, 80, 0, 0, 1005, 30, 3, 2,
      B(WINDTRAP), ALL,
      {NO_PRODUCT}, 300, 128, {0}},
@@ -130,6 +135,8 @@ const BuildingRule building_rules[BUILDING_TYPES] = {
      B(WINDTRAP), ALL,
      {NO_PRODUCT}, 275, 128, {0}}};
 
+bool unit_flies(UnitType type) { return unit_rules[type].movement == MOVE_AIR; }
+
 int unit_level(UnitType type, House house) {
     // Ordos has no launcher, which is what the second level is for.
     return unit_rules[type].level - (type == UNIT_SIEGE_TANK && house == HOUSE_ORDOS);
@@ -153,6 +160,10 @@ int building_levels(BuildingType type, House house) {
 // Harkonnen has no trike, so without it a light factory would make nothing.
 int building_first_level(BuildingType type, House house) {
     return type == BUILDING_LIGHT_FACTORY && house == HOUSE_HARKONNEN;
+}
+
+bool building_can_be_captured(BuildingType type) {
+    return !((B(SLAB) | B(SLAB4) | B(WALL) | B(PALACE) | B(IX) | B(BARRACKS) | B(WOR) | B(OUTPOST)) >> type & 1);
 }
 
 PalaceWeapon palace_weapon(House house) {

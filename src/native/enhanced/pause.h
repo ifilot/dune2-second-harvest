@@ -7,7 +7,7 @@
 #include "skirmish.h"
 #include "view.h"
 
-typedef enum { PAUSE_OFF, PAUSE_MENU, PAUSE_SAVE, PAUSE_LOAD, PAUSE_OPTIONS, PAUSE_HELP, PAUSE_QUESTION } PausePage;
+typedef enum { PAUSE_OFF, PAUSE_MENU, PAUSE_SAVE, PAUSE_LOAD, PAUSE_OPTIONS, PAUSE_HELP, PAUSE_QUESTION, PAUSE_RESULTS } PausePage;
 typedef enum { DO_NOTHING, DO_SAVE, DO_LOAD, DO_RESTART, DO_AGAIN, DO_LEAVE, DO_OPTIONS } PauseDo;
 typedef enum { PAUSE_UP, PAUSE_DOWN, PAUSE_LEFT, PAUSE_RIGHT, PAUSE_ENTER, PAUSE_BACK } PauseKey;
 enum { VOLUME_MOST = 10, SPEED_MOST = 8 };
@@ -18,6 +18,8 @@ typedef struct {
     int chosen;         // of pause_items
     const char *folder; // of the saved matches
     Result result;      // of the match
+    Results results;    // and what is on the page of them
+    double seconds;     // that this page is open: the bars grow
     bool kept;          // nothing is lost when it ends now
     int place;          // of a saved match, for DO_SAVE and DO_LOAD
     PauseDo asks;       // of PAUSE_QUESTION: whether to do that
@@ -32,6 +34,8 @@ typedef struct {
 void pause_open(Pause *p, PausePage page, bool direct);
 // After DO_SAVE and DO_LOAD: what came of it, to be shown.
 void pause_done(Pause *p, bool good, const char *note);
+void pause_time(Pause *p, double seconds); // so much more of it
+bool pause_grows(const Pause *p);          // a bar of the results does, which can be heard
 PauseDo pause_key(Pause *p, PauseKey key);
 PauseDo pause_number(Pause *p, int place); // a key 1 to SAVED_PLACES
 // at: in dots of the layer.

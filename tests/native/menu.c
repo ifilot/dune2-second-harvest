@@ -272,7 +272,7 @@ int main(void) {
     press(&m, TOP_ENHANCED);
     CHECK(m.page == PAGE_ENHANCED && m.item == ENHANCED_PLAY && !m.launch && drawn(&m));
     CHECK(menu_holds(&m, HOUSE_ITEMS + 1) && menu_holds(&m, OPPONENT_ITEMS) &&
-          menu_holds(&m, DIFFICULTY_ITEMS + 1) && menu_holds(&m, SIDE_ITEMS) && menu_holds(&m, CREDIT_ITEMS + 1));
+          menu_holds(&m, DIFFICULTY_ITEMS + 1) && menu_holds(&m, SIDE_ITEMS) && menu_holds(&m, CREDIT_ITEMS + 1) && menu_holds(&m, FOG_ITEMS) && menu_holds(&m, WORM_ITEMS));
     int rows = 0;
     for (MenuItem i = MATCH_FIRST; i < MATCH_END; i++) {
         press(&m, i);
@@ -284,13 +284,17 @@ int main(void) {
         // The name on the button is the value behind it.
         if (i >= DIFFICULTY_ITEMS && i < SIDE_ITEMS)
             CHECK(choices.difficulty == (int)(i - DIFFICULTY_ITEMS));
+        else if (i >= WORM_ITEMS)
+            CHECK(choices.worms == (i == WORM_ITEMS) && !strcmp(menu_name(&m, i), choices.worms ? "ON" : "OFF"));
+        else if (i >= FOG_ITEMS)
+            CHECK(choices.fog == (int)(i - FOG_ITEMS) && !strcmp(menu_name(&m, i), choices.fog ? "TURNS GREY" : "STAYS VISIBLE"));
         else if (i >= OPPONENT_ITEMS)
             CHECK(atoi(menu_name(&m, i)) == *match_setting(i < SIDE_ITEMS     ? MATCH_OPPONENTS
                                                            : i < CREDIT_ITEMS ? MATCH_SIDE
                                                                               : MATCH_CREDITS));
         rows++;
     }
-    CHECK(rows == 17 && choices.house == 2 && choices.difficulty == 2 && choices.opponents == 3 && choices.side == 256 &&
+    CHECK(rows == 21 && choices.fog == 1 && !choices.worms && choices.house == 2 && choices.difficulty == 2 && choices.opponents == 3 && choices.side == 256 &&
           choices.credits == 10000);
     press(&m, ENHANCED_PLAY);
     CHECK(m.launch == find_engine("enhanced") && m.launch == &enhanced && m.version == version &&

@@ -1,12 +1,14 @@
 // Harvesters on their own: to the spice, back to a refinery when they are full,
-// and out again; and the way of all units into a repair facility. In Classic a
-// carryall often takes them; here they drive.
+// and out again; and the way of all units into a repair facility. A
+// carryall takes them when there is one (air.c).
 #include "match.h"
 #include <stdlib.h>
 
 enum {
     GATHER = 5,   // rounds of decisions between two times that it takes spice
     LESS = 32,    // so often on average that costs the tile some of it
+    ALARM = 10,   // tiles from a worm: a harvester feels it
+    QUIET = 14,   // and here it is over
     CROWDED = 20, // tiles that it would drive further for each one on its way to a refinery
 };
 
@@ -19,7 +21,7 @@ static bool beside(const Match *m, const Building *b, int tile, int *onto) {
     return abs(x - to_x) <= 1 && abs(y - to_y) <= 1;
 }
 
-static Building *refinery_for(const Match *m, const Unit *u) {
+Building *refinery_for(const Match *m, const Unit *u) {
     Building *best = match_building(m, u->dock), *b;
     if (best)
         return best;
@@ -121,14 +123,68 @@ static void gather(Match *m, Unit *u) {
     }
 }
 
+// Tiles to the nearest worm.
+static int worm_way(const Match *m, int tile) {
+    int least = INT32_MAX;
+    for (int i = 0; i < m->worm_count; i++) {
+        const int way = m->worms[i].there ? unit_goal_distance(m, m->worms[i].tile, tile) : INT32_MAX;
+        least = way < least ? way : least;
+    }
+    return least;
+}
+
+// One at work in the sand feels a worm that comes near. It tells its player and calls
+// for a carryall, until one is free. Once only: whoever sends it back wants it there.
+void harvest_alarms(Match *m) {
+    for (int i = 0; i < m->unit_count; i++) {
+        Unit *u = m->units + i;
+        if (!u->id || u->type != UNIT_HARVESTER)
+            continue;
+        const int way = unit_inside(u) ? INT32_MAX : worm_way(m, u->tile);
+        if (way > QUIET)
+            u->alarm = ALARM_NONE;
+        if (way > ALARM || !worm_ground(m->tiles[u->tile].ground))
+            continue;
+        if (!u->alarm) {
+            worm_warn(m, u);
+            u->alarm = ALARM_TOLD;
+        }
+        if (u->alarm != ALARM_TOLD || u->work != WORK_HARVEST)
+            continue;
+        const Building *b = refinery_for(m, u);
+        if (!b || !carryall_call(m, u, b->tile))
+            continue;
+        u->alarm = ALARM_FETCHED;
+        u->work = WORK_RETURN; // on its way there it drives, as long as it is not fetched
+        u->dock = b->id;
+        unit_go(m, u, NOWHERE);
+    }
+}
+
+int32_t harvest_field(const Match *m, const Unit *u) {
+    if (u->field == NOWHERE || worm_way(m, u->field) > QUIET)
+        return u->field;
+    int32_t best = NOWHERE;
+    int least = 0;
+    for (int i = 0; i < m->width * m->height; i++) {
+        const int way = has_spice(m, i) && tile_seen(m, u->player, i) ? unit_goal_distance(m, u->tile, i) : 0;
+        if (way && (best == NOWHERE || way < least) && worm_way(m, i) > QUIET)
+            best = i, least = way;
+    }
+    return best == NOWHERE ? u->field : best;
+}
+
 void harvest_unit(Match *m, Unit *u) {
     if (u->player >= m->player_count || u->next != NOWHERE)
+        return;
+    if (u->work == WORK_RETURN && carryall_near(m, u))
         return;
     switch (u->work) {
     case WORK_HARVEST: gather(m, u); break;
     case WORK_RETURN: go_back(m, u); break;
     case WORK_ENTER: u->work = WORK_UNLOAD; break;
     case WORK_NONE:
-    case WORK_UNLOAD: break;
+    case WORK_UNLOAD:
+    case WORK_CARRIED: break;
     }
 }

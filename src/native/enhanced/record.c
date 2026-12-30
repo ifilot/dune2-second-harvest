@@ -41,13 +41,13 @@ int64_t record_within(Record *r, int64_t value, int64_t least, int64_t most) {
 #define COUNT(place) WITHIN(place, 0, r->reads ? (int64_t)(r->size - r->at) : INT32_MAX)
 
 // Who adds something to one of these has to write it here too.
-_Static_assert(sizeof(void *) != 8 || (sizeof(Unit) == 152 && sizeof(Building) == 104 && sizeof(Shot) == 64 &&
-                                       sizeof(Blast) == 24 && sizeof(Player) == 44 && sizeof(Tile) == 16 &&
-                                       sizeof(Computer) == 136),
+_Static_assert(sizeof(void *) != 8 || (sizeof(Unit) == 160 && sizeof(Building) == 112 && sizeof(Shot) == 76 &&
+                                       sizeof(Blast) == 24 && sizeof(Worm) == 72 && sizeof(Player) == 68 && sizeof(Tile) == 16 &&
+                                       sizeof(Computer) == 160),
                "record.c does not know all of it");
 
 static void target(Record *r, Target *t) {
-    WITHIN(t->kind, TARGET_NONE, TARGET_BLOOM);
+    WITHIN(t->kind, TARGET_NONE, TARGET_WORM);
     WITHIN(t->slot, 0, INT32_MAX);
     NUMBER(t->id);
 }
@@ -57,8 +57,19 @@ static void tile(Record *r, const Match *m, Tile *t) {
     WITHIN(t->ground, 0, GROUND_KINDS - 1);
     WITHIN(t->mark, 0, MARK_RUIN);
     WITHIN(t->owner, NOBODY, m->player_count - 1);
+    WITHIN(t->seen, 0, (1 << m->player_count) - 1);
+    WITHIN(t->watched, 0, (1 << m->player_count) - 1);
     WITHIN(t->unit, NOWHERE, m->unit_count - 1);
     WITHIN(t->building, NOWHERE, m->building_count - 1);
+}
+
+static void tally(Record *r, Tally *t) {
+    NUMBER(t->spice);
+    NUMBER(t->units);
+    NUMBER(t->buildings);
+    NUMBER(t->units_lost);
+    NUMBER(t->buildings_lost);
+    NUMBER(t->worth);
 }
 
 static void player(Record *r, const Match *m, Player *p) {
@@ -69,10 +80,11 @@ static void player(Record *r, const Match *m, Player *p) {
     NUMBER(p->power_made);
     NUMBER(p->power_used);
     NUMBER(p->built);
-    WITHIN(p->notice, NOTICE_NONE, NOTICE_MISSILE);
+    WITHIN(p->notice, NOTICE_NONE, NOTICE_SABOTEUR);
     NUMBER(p->notice_tick);
     WITHIN(p->hit, NOWHERE, m->width * m->height - 1);
     NUMBER(p->hit_tick);
+    tally(r, &p->tally);
 }
 
 static void unit(Record *r, const Match *m, Unit *u) {
@@ -105,11 +117,11 @@ static void unit(Record *r, const Match *m, Unit *u) {
     NUMBER(u->path_known);
     NUMBER(u->waited);
     NUMBER(u->pause);
-    WITHIN(u->work, WORK_NONE, WORK_UNLOAD);
+    WITHIN(u->work, WORK_NONE, WORK_CARRIED);
     WITHIN(u->load, 0, FULL_LOAD);
     WITHIN(u->field, NOWHERE, last);
     NUMBER(u->dock);
-    WITHIN(u->mission, MISSION_NONE, MISSION_DEFEND);
+    WITHIN(u->mission, MISSION_NONE, MISSION_CAPTURE);
     target(r, &u->target);
     WITHIN(u->post, NOWHERE, last);
     NUMBER(u->helps);
@@ -123,6 +135,10 @@ static void unit(Record *r, const Match *m, Unit *u) {
     NUMBER(u->deviation);
     WITHIN(u->home, 0, m->player_count - 1);
     NUMBER(u->fuse);
+    NUMBER(u->partner);
+    NUMBER(u->away);
+    WITHIN(u->alarm, ALARM_NONE, ALARM_FETCHED);
+    WITHIN(u->warned, 0, (1 << m->player_count) - 1);
 }
 
 static void building(Record *r, const Match *m, Building *b) {
@@ -165,6 +181,8 @@ static void building(Record *r, const Match *m, Building *b) {
     NUMBER(b->pause);
     WITHIN(b->aim, 0, 7);
     NUMBER(b->reload);
+    WITHIN(b->known, 0, (1 << m->player_count) - 1);
+    WITHIN(b->maker, 0, HOUSES - 1);
 }
 
 static void shot(Record *r, const Match *m, Shot *s) {
@@ -183,6 +201,7 @@ static void shot(Record *r, const Match *m, Shot *s) {
     WITHIN(s->heading, 0, 255);
     WITHIN(s->turn_to, 0, 255);
     target(r, &s->source);
+    target(r, &s->at);
 }
 
 static void blast(Record *r, const Match *m, Blast *b) {
@@ -198,6 +217,30 @@ static void blast(Record *r, const Match *m, Blast *b) {
         r->bad = true;
 }
 
+static void worm(Record *r, const Match *m, Worm *w) {
+    const int last = m->width * m->height - 1, right = m->width * TILE - 1, bottom = m->height * TILE - 1;
+    NUMBER(w->id);
+    NUMBER(w->there);
+    WITHIN(w->rest, 0, INT32_MAX);
+    if (!w->there)
+        return;
+    NUMBER(w->hitpoints);
+    NUMBER(w->hunger);
+    WITHIN(w->x, 0, right);
+    WITHIN(w->y, 0, bottom);
+    WITHIN(w->old_x, 0, right);
+    WITHIN(w->old_y, 0, bottom);
+    WITHIN(w->tile, 0, last);
+    WITHIN(w->next, NOWHERE, last);
+    WITHIN(w->goal, NOWHERE, last);
+    WITHIN(w->behind[0], 0, last);
+    WITHIN(w->behind[1], 0, last);
+    WITHIN(w->duration, w->next == NOWHERE ? 0 : 1, INT32_MAX);
+    WITHIN(w->elapsed, 0, w->duration);
+    WITHIN(w->patience, 1, INT32_MAX);
+    NUMBER(w->prey);
+}
+
 static void computer(Record *r, const Match *m, Computer *c) {
     const int last = m->width * m->height - 1;
     WITHIN(c->player, 0, m->player_count - 1);
@@ -205,6 +248,8 @@ static void computer(Record *r, const Match *m, Computer *c) {
     NUMBER(c->random);
     WITHIN(c->home, 0, last);
     WITHIN(c->enemy, NOWHERE, last);
+    for (int i = 0; i < SCOUTS_MOST; i++)
+        NUMBER(c->scouts[i]);
     WITHIN(c->rally, 0, last);
     NUMBER(c->waves);
     NUMBER(c->rested);
@@ -224,7 +269,7 @@ static void computer(Record *r, const Match *m, Computer *c) {
 // Not the noises, which are over, and not the search: all that it keeps from one
 // tick to the next follows from the map.
 static void match(Record *r, Match *m) {
-    enum { SIDE_MOST = 1024, PLAYERS_MOST = 16 };
+    enum { SIDE_MOST = 1024 };
     WITHIN(m->width, MAP_LEAST, SIDE_MOST);
     WITHIN(m->height, MAP_LEAST, SIDE_MOST);
     r->bad |= m->width % 4 || m->height % 4;
@@ -235,6 +280,8 @@ static void match(Record *r, Match *m) {
     NUMBER(m->peace);
     NUMBER(m->spice);
     NUMBER(m->slabs);
+    NUMBER(m->fog);
+    NUMBER(m->fades);
     NUMBER(m->market);
     for (int i = 0; i < UNIT_TYPES; i++)
         NUMBER(m->stock[i]);
@@ -243,6 +290,7 @@ static void match(Record *r, Match *m) {
     COUNT(m->building_count);
     COUNT(m->shot_count);
     COUNT(m->blast_count);
+    COUNT(m->worm_count);
     WITHIN(m->decided, 0, m->unit_count);
     if (r->reads) {
         m->players = match_room(NULL, m->player_count, sizeof *m->players);
@@ -250,6 +298,7 @@ static void match(Record *r, Match *m) {
         m->buildings = match_room(NULL, m->building_room = m->building_count + 1, sizeof *m->buildings);
         m->shots = match_room(NULL, m->shot_room = m->shot_count + 1, sizeof *m->shots);
         m->blasts = match_room(NULL, m->blast_room = m->blast_count + 1, sizeof *m->blasts);
+        m->worms = match_room(NULL, m->worm_count, sizeof *m->worms);
         m->tiles = match_room(NULL, (size_t)m->width * m->height, sizeof *m->tiles);
     }
     for (int i = 0; i < m->player_count; i++)
@@ -264,6 +313,18 @@ static void match(Record *r, Match *m) {
         shot(r, m, m->shots + i);
     for (int i = 0; i < m->blast_count && !r->bad; i++)
         blast(r, m, m->blasts + i);
+    for (int i = 0; i < m->worm_count && !r->bad; i++)
+        worm(r, m, m->worms + i);
+}
+
+void record_results(Record *r, Results *s) {
+    NUMBER(s->tick);
+    WITHIN(s->count, 0, PLAYERS_MOST);
+    for (int i = 0; i < s->count; i++) {
+        WITHIN(s->lines[i].house, 0, HOUSES - 1);
+        NUMBER(s->lines[i].score);
+        tally(r, &s->lines[i].tally);
+    }
 }
 
 bool record_skirmish(Record *r, Skirmish *s) {

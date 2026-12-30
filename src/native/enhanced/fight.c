@@ -22,6 +22,8 @@ enum {
     CLOSE_BY = 3,    // tiles within which a rocket turret and troopers take another shot
     CONTROL = 120,   // seconds that a unit is under foreign control; a hit ends it
     CONTROL_CHANCE = 128, // of 256, to get it
+    HIGH_FLIGHT = 16, // rounds that a rocket steers after an aircraft, at least
+    HIGH_TURN = 8,    // and how quickly, at least: as one of a turret
 };
 
 // ---- Places and directions ----
@@ -57,7 +59,7 @@ static int sine(int heading) { // of 127
     return heading & 128 ? -value : value;
 }
 
-static void go_along(int heading, int way, int32_t *x, int32_t *y) {
+void go_along(int heading, int way, int32_t *x, int32_t *y) {
     *x += (sine(heading) * way + 64) >> 7;
     *y += (-sine(heading + 64) * way + 64) >> 7;
 }
@@ -93,10 +95,25 @@ static Building *building_of(const Match *m, Target t) {
                : NULL;
 }
 
+static Worm *worm_of(const Match *m, Target t) {
+    return t.kind == TARGET_WORM && t.slot < m->worm_count && m->worms[t.slot].there && m->worms[t.slot].id == t.id
+               ? m->worms + t.slot
+               : NULL;
+}
+
+// Where one that moves is, or NOWHERE.
+static int moving_tile(const Match *m, Target t) {
+    const Unit *u = unit_of(m, t);
+    const Worm *w = worm_of(m, t);
+    return u ? u->tile : w ? w->tile : NOWHERE;
+}
+
 bool target_open(const Match *m, int player, Target t) {
+    if (t.kind == TARGET_WORM)
+        return worm_of(m, t);
     const Unit *u = unit_of(m, t);
     if (u)
-        return !unit_inside(u) && match_enemies(m, player, u->player);
+        return !unit_inside(u) && !(u->fuse && unit_flies(u->type)) && match_enemies(m, player, u->player);
     const Building *b = building_of(m, t);
     if (b)
         return match_enemies(m, player, b->player);
@@ -119,7 +136,15 @@ Target match_target(const Match *m, int player, int tile) {
         t = (Target){TARGET_WALL, tile, 0};
     else if (at->ground == GROUND_BLOOM)
         t = (Target){TARGET_BLOOM, tile, 0};
-    return target_open(m, player, t) ? t : (Target){0};
+    return target_known(m, player, t) ? t : (Target){0};
+}
+
+bool target_known(const Match *m, int player, Target t) {
+    if (!target_open(m, player, t))
+        return false;
+    const Building *b = building_of(m, t);
+    const int moves = moving_tile(m, t);
+    return moves != NOWHERE ? tile_watched(m, player, moves) : b ? building_seen(m, player, b) : tile_seen(m, player, t.slot);
 }
 
 static void middle_of(const Match *m, const Building *b, int32_t *x, int32_t *y) {
@@ -128,12 +153,16 @@ static void middle_of(const Match *m, const Building *b, int32_t *x, int32_t *y)
 }
 
 // Where to shoot at, for a target that is there.
-static void target_place(const Match *m, Target t, int32_t *x, int32_t *y) {
+void target_place(const Match *m, Target t, int32_t *x, int32_t *y) {
     const Unit *u = unit_of(m, t);
+    const Worm *w = worm_of(m, t);
     const Building *b = building_of(m, t);
     if (u) {
         *x = u->x;
         *y = u->y;
+    } else if (w) {
+        *x = w->x;
+        *y = w->y;
     } else if (b)
         middle_of(m, b, x, y);
     else {
@@ -144,9 +173,9 @@ static void target_place(const Match *m, Target t, int32_t *x, int32_t *y) {
 
 // The tile of it that is the nearest to a unit.
 static int target_tile(const Match *m, const Unit *u, Target t) {
-    const Unit *other = unit_of(m, t);
-    if (other)
-        return other->tile;
+    const int moves = moving_tile(m, t);
+    if (moves != NOWHERE)
+        return moves;
     const Building *b = building_of(m, t);
     if (!b)
         return t.slot;
@@ -158,9 +187,17 @@ static int target_tile(const Match *m, const Unit *u, Target t) {
     return y * m->width + x;
 }
 
+// Only rockets reach aircraft, and not all of them are for that. Gas does nothing to a worm.
+bool can_hit(const Match *m, UnitType type, Target t) {
+    const Unit *u = unit_of(m, t);
+    if (t.kind == TARGET_WORM)
+        return type != UNIT_DEVIATOR && type != UNIT_SABOTEUR;
+    return !u || !unit_flies(u->type) || type == UNIT_TROOPERS || type == UNIT_TROOPER || type == UNIT_LAUNCHER;
+}
+
 static bool in_reach(const Match *m, const Unit *u, Target t) {
     int32_t x, y;
-    if (t.kind == TARGET_UNIT)
+    if (moving_tile(m, t) != NOWHERE)
         target_place(m, t, &x, &y);
     else {
         const int tile = target_tile(m, u, t);
@@ -170,27 +207,28 @@ static bool in_reach(const Match *m, const Unit *u, Target t) {
     return distance(x - u->x, y - u->y) <= unit_rules[u->type].weapon.range * TILE;
 }
 
-// Of all enemies in reach the one that is worth the most for each tile.
-static Target choose(const Match *m, const Unit *u) {
-    const int reach = unit_rules[u->type].weapon.range * TILE;
+// Of all enemies so near the one that is worth the most for each tile.
+Target choose_target(const Match *m, const Unit *u, int tiles_far) {
+    const int reach = tiles_far * TILE;
     Target best = {0};
     int most = 0;
     if (m->tick < m->peace)
         return best;
     for (int i = 0; i < m->unit_count; i++) {
         const Unit *other = m->units + i;
-        if (!other->id || !match_enemies(m, u->player, other->player) || unit_inside(other))
+        const Target target = {TARGET_UNIT, i, other->id};
+        if (!other->id || !target_known(m, u->player, target) || !can_hit(m, u->type, target))
             continue;
         const int way = distance(other->x - u->x, other->y - u->y), tiles = (way + TILE / 2) / TILE;
         const int worth = unit_rules[other->type].priority;
         if (way <= reach && (tiles ? worth / tiles + 1 : worth) > most) {
             most = tiles ? worth / tiles + 1 : worth;
-            best = (Target){TARGET_UNIT, i, other->id};
+            best = target;
         }
     }
     for (int i = 0; i < m->building_count && u->type != UNIT_DEVIATOR; i++) {
         const Building *b = m->buildings + i;
-        if (!b->id || !match_enemies(m, u->player, b->player))
+        if (!b->id || !match_enemies(m, u->player, b->player) || !building_seen(m, u->player, b))
             continue;
         int32_t x, y;
         middle_of(m, b, &x, &y);
@@ -200,6 +238,13 @@ static Target choose(const Match *m, const Unit *u) {
             most = worth;
             best = (Target){TARGET_BUILDING, i, b->id};
         }
+    }
+    // A worm when there is nobody else, for who stands guard.
+    for (int i = 0; i < m->worm_count && !best.kind && u->mission == MISSION_NONE && !unit_flies(u->type); i++) {
+        const Worm *w = m->worms + i;
+        const Target target = {TARGET_WORM, i, w->id};
+        if (target_known(m, u->player, target) && can_hit(m, u->type, target) && distance(w->x - u->x, w->y - u->y) <= reach)
+            best = target;
     }
     return best;
 }
@@ -235,13 +280,30 @@ static void approach(Match *m, Unit *u) {
 bool unit_armed(UnitType type) { return unit_rules[type].weapon.shot || type == UNIT_SABOTEUR; }
 
 void unit_attack(Match *m, Unit *u, Target target) {
-    if (!unit_armed(u->type) || m->tick < m->peace || !target_open(m, u->player, target))
+    if (!unit_armed(u->type) || m->tick < m->peace || !target_open(m, u->player, target) || !can_hit(m, u->type, target))
         return;
     unit_go(m, u, NOWHERE);
     u->mission = MISSION_ATTACK;
     u->target = target;
-    if (!in_reach(m, u, target))
+    u->away = false;
+    if (!unit_flies(u->type) && !in_reach(m, u, target))
         approach(m, u);
+}
+
+bool building_weak(const Building *b) { return b->hitpoints < building_rules[b->type].hitpoints / 4; }
+
+bool unit_captures(const Match *m, const Unit *u, Target target) {
+    const Building *b = building_of(m, target);
+    return b && building_can_be_captured(b->type) && unit_rules[u->type].movement == MOVE_FOOT && u->type != UNIT_SABOTEUR &&
+           u->player < m->player_count && m->tick >= m->peace && target_open(m, u->player, target);
+}
+
+void unit_capture(Match *m, Unit *u, Target target) {
+    if (!unit_captures(m, u, target))
+        return;
+    unit_go(m, u, NOWHERE);
+    u->mission = MISSION_CAPTURE;
+    u->target = target;
 }
 
 static void shoot(Match *m, int player, ShotType type, int32_t x, int32_t y, int power, Target at, Target source) {
@@ -252,6 +314,11 @@ static void shoot(Match *m, int player, ShotType type, int32_t x, int32_t y, int
     }
     Shot *s = m->shots + m->shot_count++;
     *s = (Shot){.type = type, .player = player, .fresh = true, .flight = rule->flight ? rule->flight - 1 : 0, .power = power, .source = source, .left = INT32_MAX};
+    const Unit *after = unit_of(m, at);
+    if (after && unit_flies(after->type))
+        s->at = at;
+    if (s->at.kind && rule->flight) // a rocket steers after it, and twice as long
+        s->flight = (2 * rule->flight > HIGH_FLIGHT ? 2 * rule->flight : HIGH_FLIGHT) - 1;
     target_place(m, at, &s->to_x, &s->to_y);
     s->heading = s->turn_to = heading_to(s->to_x - x, s->to_y - y);
     if (type == SHOT_BULLET || type == SHOT_SONIC) { // from a barrel, a little above the middle
@@ -269,24 +336,40 @@ static void shoot(Match *m, int player, ShotType type, int32_t x, int32_t y, int
     match_noise(m, (Noise){.kind = NOISE_SHOT, .player = player, .type = type, .by = by ? (int)by->type : NOBODY, .x = x, .y = y});
 }
 
-static void fire(Match *m, Unit *u) {
+// Who is shot at out of the fog sees where that comes from, as in Classic.
+static void shown(Match *m, Target at, int32_t x, int32_t y) {
+    enum { AROUND = 2 };
+    const Unit *u = unit_of(m, at);
+    const Building *b = building_of(m, at);
+    const int tile = tile_of(m, x, y);
+    if ((u || b) && !tile_watched(m, u ? u->player : b->player, tile))
+        match_see(m, u ? u->player : b->player, tile, AROUND);
+}
+
+void fire(Match *m, Unit *u) {
     const UnitRule *rule = unit_rules + u->type;
     ShotType type = rule->weapon.shot;
     int power = rule->weapon.damage;
     int32_t x, y;
     target_place(m, u->target, &x, &y);
-    if ((u->type == UNIT_TROOPERS || u->type == UNIT_TROOPER) && distance(x - u->x, y - u->y) > (CLOSE_BY - 1) * TILE) {
+    const Unit *other = unit_of(m, u->target);
+    if (((u->type == UNIT_TROOPERS || u->type == UNIT_TROOPER) &&
+         (distance(x - u->x, y - u->y) > (CLOSE_BY - 1) * TILE || (other && unit_flies(other->type)))) ||
+        rule->weapon.shot == SHOT_MINIROCKET) {
         type = SHOT_MINIROCKET;
         power -= power / 4;
     }
     shoot(m, u->player, type, u->x, u->y, power, u->target, (Target){TARGET_UNIT, (int32_t)(u - m->units), u->id});
+    shown(m, u->target, u->x, u->y);
     u->second = rule->twice && 2 * u->hitpoints > rule->hitpoints && !u->second;
     u->reload = (u->second ? PAIR : rule->weapon.reload) + (match_random(m) & 1) * ROUND;
     unit_recover(m, u, 20);
 }
 
 static void sabotage(Match *m, Unit *u);
+static void walk_in(Match *m, Unit *u);
 static void hunt(Match *m, Unit *u);
+static void advance(Match *m, Unit *u, int tile);
 
 void fight_unit(Match *m, Unit *u) {
     const UnitRule *rule = unit_rules + u->type;
@@ -296,6 +379,10 @@ void fight_unit(Match *m, Unit *u) {
     }
     if (!rule->weapon.shot || unit_inside(u) || u->fuse)
         return;
+    if (u->mission == MISSION_CAPTURE) { // it does not stop to shoot
+        walk_in(m, u);
+        return;
+    }
     const bool look = (m->tick / DECISION + (uint32_t)(u - m->units)) % (LOOK_TIME / DECISION) == 0;
     if (u->target.kind && !target_open(m, u->player, u->target)) {
         u->target = (Target){0};
@@ -304,14 +391,25 @@ void fight_unit(Match *m, Unit *u) {
             unit_go(m, u, NOWHERE);
         }
     }
+    // Out of sight in the grey: it goes and looks where that was. Who defends itself
+    // knows where the shots come from.
+    const int gone = m->fades && u->mission != MISSION_DEFEND ? moving_tile(m, u->target) : NOWHERE;
+    if (gone != NOWHERE && !tile_watched(m, u->player, gone) && !in_reach(m, u, u->target)) {
+        const bool goes = u->mission == MISSION_ATTACK;
+        u->target = (Target){0};
+        if (goes) {
+            unit_peaceful(u);
+            advance(m, u, gone);
+        }
+    }
     const bool follows = u->mission == MISSION_ATTACK || u->mission == MISSION_DEFEND;
     if (!follows) {
         // Whoever turns all of itself to shoot cannot do that while it drives.
         const bool ready = rule->turret || (u->goal == NOWHERE && !u->work) || u->mission == MISSION_ADVANCE;
         if (u->target.kind && (!ready || !in_reach(m, u, u->target)))
             u->target = (Target){0};
-        if (!u->target.kind && ready && look)
-            u->target = choose(m, u);
+        if ((!u->target.kind || u->target.kind == TARGET_WORM) && ready && look) // a worm only until an enemy comes
+            u->target = choose_target(m, u, rule->weapon.range);
     }
     const bool reached = u->target.kind && in_reach(m, u, u->target);
     switch (u->mission) {
@@ -319,6 +417,8 @@ void fight_unit(Match *m, Unit *u) {
         if (u->wild && !u->target.kind && look)
             hunt(m, u);
         break;
+    case MISSION_CAPTURE:
+    case MISSION_HUNT: break; // walk_in, and only aircraft (air.c)
     case MISSION_ADVANCE:
         if (u->target.kind) {
             if (!u->halted)
@@ -334,7 +434,7 @@ void fight_unit(Match *m, Unit *u) {
         // Whoever is gone, there may be another one here. The building can be
         // between the unit and its attacker.
         if (!u->target.kind)
-            u->target = choose(m, u);
+            u->target = choose_target(m, u, rule->weapon.range);
         if (!u->target.kind ||
             unit_goal_distance(m, u->post, target_tile(m, u, u->target)) > LEASH + (u->helps ? HELP : 0)) {
             const int post = u->post;
@@ -363,8 +463,10 @@ void fight_unit(Match *m, Unit *u) {
         u->aim_to = heading;
     else if (u->next == NOWHERE && u->goal == NOWHERE)
         unit_turn(u, heading);
-    const int off = abs((int8_t)(heading - (rule->turret ? u->aim : u->facing)));
-    const bool still = rule->turret || u->next != NOWHERE || u->elapsed == u->duration;
+    const Unit *other = unit_of(m, u->target);
+    const bool high = other && unit_flies(other->type); // a rocket finds an aircraft by itself
+    const int off = high ? 0 : abs((int8_t)(heading - (rule->turret ? u->aim : u->facing)));
+    const bool still = high || rule->turret || u->next != NOWHERE || u->elapsed == u->duration;
     if (reached && still && off < AIMED && !u->reload)
         fire(m, u);
 }
@@ -391,30 +493,42 @@ void fight_building(Match *m, Building *b) {
     for (int i = 0; i < m->unit_count; i++) {
         const Unit *u = m->units + i;
         const int way = u->id ? distance(u->x - x, u->y - y) : 0;
-        if (u->id && way < least && match_enemies(m, b->player, u->player) && !unit_inside(u))
+        if (u->id && way < least && target_known(m, b->player, (Target){TARGET_UNIT, i, u->id}))
             best = i, least = way;
     }
-    if (best == NOWHERE) {
+    Target target = {TARGET_UNIT, best, best == NOWHERE ? 0 : m->units[best].id};
+    for (int i = 0; i < m->worm_count && best == NOWHERE; i++) { // a worm when there is nobody else
+        const Worm *w = m->worms + i;
+        const int way = distance(w->x - x, w->y - y);
+        if (way < least && target_known(m, b->player, (Target){TARGET_WORM, i, w->id}))
+            target = (Target){TARGET_WORM, i, w->id}, least = way;
+    }
+    if (!target.id) {
         b->reload = LOOK_TIME - DECISION;
         return;
     }
-    const Unit *u = m->units + best;
-    const int wanted = (uint8_t)(heading_to(u->x - x, u->y - y) + 16) / 32;
+    int32_t to_x, to_y;
+    target_place(m, target, &to_x, &to_y);
+    const bool high = best != NOWHERE && unit_flies(m->units[best].type);
+    const int wanted = (uint8_t)(heading_to(to_x - x, to_y - y) + 16) / 32;
+    if (high) // too fast to turn after it: the rocket finds it
+        b->aim = (uint8_t)wanted;
     if (wanted != b->aim) {
         b->aim = (uint8_t)((b->aim + (((wanted - b->aim) & 7) <= 4 ? 1 : 7)) & 7);
         b->reload = TURRET_STEP;
         return;
     }
-    if (b->type == BUILDING_ROCKET_TURRET && least < CLOSE_BY * TILE)
+    if (b->type == BUILDING_ROCKET_TURRET && least < CLOSE_BY * TILE && !high)
         weapon = building_rules[BUILDING_TURRET].weapon;
-    shoot(m, b->player, weapon.shot, x, y, weapon.damage, (Target){TARGET_UNIT, best, u->id},
+    shoot(m, b->player, weapon.shot, x, y, weapon.damage, target,
           (Target){TARGET_BUILDING, (int32_t)(b - m->buildings), b->id});
+    shown(m, target, x, y);
     b->reload = weapon.reload;
 }
 
 // ---- What a shot does where it comes down ----
 
-static void show(Match *m, BlastKind kind, int32_t x, int32_t y, int player, int type) {
+void show_blast(Match *m, BlastKind kind, int32_t x, int32_t y, int player, int type) {
     if (m->blast_count == m->blast_room) {
         m->blast_room = m->blast_room ? 2 * m->blast_room : 64;
         m->blasts = match_room(m->blasts, m->blast_room, sizeof *m->blasts);
@@ -448,10 +562,10 @@ static void barrage(Match *m, int32_t x, int32_t y) {
 void unit_kill(Match *m, Unit *u, bool crushed, int by) {
     const Unit was = *u;
     const UnitRule *rule = unit_rules + was.type;
-    match_noise(m, (Noise){.kind = NOISE_UNIT_LOST, .player = was.player, .type = was.type, .by = by, .wild = was.wild});
+    match_lost(m, (Noise){.kind = NOISE_UNIT_LOST, .player = was.player, .type = was.type, .by = by, .wild = was.wild});
     match_remove(m, was.id); // first, so that its own end does not hit it
     if (rule->movement == MOVE_FOOT) {
-        show(m, crushed ? BLAST_CRUSHED : BLAST_BODY, was.x, was.y, was.player, was.type);
+        show_blast(m, crushed ? BLAST_CRUSHED : BLAST_BODY, was.x, was.y, was.player, was.type);
         return;
     }
     const Target nobody = {0};
@@ -467,7 +581,7 @@ void unit_kill(Match *m, Unit *u, bool crushed, int by) {
     }
     if (match_random(m) % 3 == 0) {
         if (was.type != UNIT_MCV)
-            show(m, BLAST_WRECK, was.x, was.y, was.home, was.type);
+            show_blast(m, BLAST_WRECK, was.x, was.y, was.home, was.type);
         blast(m, BLAST_VEHICLE_SMOKE, was.x, was.y, rule->hitpoints, nobody);
     } else
         blast(m, match_random(m) & 1 ? BLAST_LARGE : BLAST_VEHICLE, was.x, was.y, rule->hitpoints, nobody);
@@ -479,11 +593,11 @@ void bloom_open(Match *m, int at) {
     const int32_t x = at % m->width * TILE + TILE / 2, y = at / m->width * TILE + TILE / 2;
     if (tile->unit != NOWHERE) {
         const Unit *u = m->units + tile->unit;
-        match_noise(m, (Noise){.kind = NOISE_UNIT_LOST, .player = u->player, .type = u->type, .by = NOBODY, .wild = u->wild});
+        match_lost(m, (Noise){.kind = NOISE_UNIT_LOST, .player = u->player, .type = u->type, .by = NOBODY, .wild = u->wild});
         match_remove(m, u->id);
     }
     tile->ground = (uint8_t)terrain_ground(tile->image);
-    show(m, BLAST_SAND, x, y, NOBODY, 0);
+    show_blast(m, BLAST_SAND, x, y, NOBODY, 0);
     terrain_more_spice(m, at, BLOOM_RADIUS);
 }
 
@@ -497,7 +611,6 @@ static void remember_hit(Match *m, int player, int by, int32_t tile) {
 
 // NOBODY for an explosion that nobody aimed; somebody who is gone since was an enemy.
 static int player_of(const Match *m, Target source) {
-    enum { GONE = -2 };
     const Unit *u = unit_of(m, source);
     const Building *b = building_of(m, source);
     return u ? u->player : b ? b->player : source.kind ? GONE : NOBODY;
@@ -512,17 +625,19 @@ void unit_recover(Match *m, Unit *u, int amount) {
         return;
     u->deviation = 0;
     u->player = u->home;
+    unit_sees(m, u);
     unit_peaceful(u);
     unit_go(m, u, NOWHERE);
 }
 
 static void deviate(Match *m, Unit *u, int player) {
     if (u->deviation || u->player == player || u->work == WORK_ENTER || unit_inside(u) ||
-        (int)(match_random(m) & 255) >= CONTROL_CHANCE)
+        u->type == UNIT_CARRYALL || (unit_flies(u->type) && u->fuse) || (int)(match_random(m) & 255) >= CONTROL_CHANCE)
         return;
     remember_hit(m, u->player, player, u->tile);
     u->deviation = CONTROL;
     u->player = player;
+    unit_sees(m, u);
     u->work = WORK_NONE;
     u->dock = 0;
     unit_peaceful(u);
@@ -542,13 +657,16 @@ static void defend(Unit *u, Target against, bool helps) {
 }
 
 static void unit_hurt(Match *m, Unit *u, int power, Target source) {
-    if (!power)
+    if (!power || (u->fuse && unit_flies(u->type)))
         return;
     const int by = player_of(m, source);
     remember_hit(m, u->player, by, u->tile);
     u->hitpoints -= power;
     if (u->hitpoints <= 0) {
-        unit_kill(m, u, false, by);
+        if (unit_flies(u->type))
+            aircraft_hit(m, u, by);
+        else
+            unit_kill(m, u, false, by);
         return;
     }
     unit_recover(m, u, CONTROL);
@@ -558,7 +676,7 @@ static void unit_hurt(Match *m, Unit *u, int power, Target source) {
         u->type = u->type == UNIT_INFANTRY ? UNIT_SOLDIER : UNIT_TROOPER;
         u->hitpoints = unit_rules[u->type].hitpoints;
     }
-    if (idle(u) && target_open(m, u->player, source))
+    if (idle(u) && target_open(m, u->player, source) && can_hit(m, u->type, source))
         defend(u, source, false);
 }
 
@@ -566,7 +684,7 @@ static void building_hurt(Match *m, Building *b, int power, Target source) {
     const Target self = {TARGET_BUILDING, (int32_t)(b - m->buildings), b->id};
     for (int i = 0; power && source.kind == TARGET_UNIT && target_open(m, b->player, source) && i < m->unit_count; i++) {
         Unit *u = m->units + i;
-        if (u->id && u->player == b->player && idle(u) && !unit_inside(u) &&
+        if (u->id && u->player == b->player && idle(u) && !unit_inside(u) && can_hit(m, u->type, source) &&
             unit_goal_distance(m, u->tile, target_tile(m, u, self)) <= HELP)
             defend(u, source, true);
     }
@@ -586,11 +704,11 @@ static void building_hurt(Match *m, Building *b, int power, Target source) {
     int32_t x, y;
     middle_of(m, b, &x, &y);
     match_demolish(m, was.id);
-    match_noise(m, (Noise){.kind = NOISE_BUILDING_LOST, .player = was.player, .type = was.type, .by = by});
-    show(m, BLAST_RUBBLE, x, y, was.player, was.type);
+    match_lost(m, (Noise){.kind = NOISE_BUILDING_LOST, .player = was.player, .type = was.type, .by = by});
+    show_blast(m, BLAST_RUBBLE, x, y, was.player, was.type);
     for (int i = 0; i < rule->width * rule->height; i++) {
         const int tile = was.tile + i / rule->width * m->width + i % rule->width;
-        show(m, BLAST_COLLAPSE, tile % m->width * TILE + TILE / 2, tile / m->width * TILE + TILE / 2, was.player, 0);
+        show_blast(m, BLAST_COLLAPSE, tile % m->width * TILE + TILE / 2, tile / m->width * TILE + TILE / 2, was.player, 0);
         survivor(m, was.player, rule->survivor, tile,
                  (unit_rules[UNIT_SOLDIER].hitpoints * (int)((match_random(m) & 255) | 3) + 128) / 256);
     }
@@ -614,6 +732,7 @@ static void crater(Match *m, int at) {
     terrain_less_spice(m, at);
 }
 
+// On the ground: who flies above it does not notice.
 static void blast(Match *m, BlastKind kind, int32_t x, int32_t y, int power, Target source) {
     const int at = tile_of(m, x, y);
     if (at == NOWHERE)
@@ -632,6 +751,12 @@ static void blast(Match *m, BlastKind kind, int32_t x, int32_t y, int power, Tar
             if (u->tile == tile && way < radius && !unit_inside(u)) // it can have two tiles
                 unit_hurt(m, u, power >> (way / 64), source);
         }
+    for (int i = 0; i < m->worm_count && power; i++) {
+        Worm *w = m->worms + i;
+        const int way = distance(w->x - x, w->y - y);
+        if (w->there && way < radius)
+            worm_hurt(m, w, power >> (way / 64));
+    }
     const int slot = m->tiles[at].building;
     if (power && slot != NOWHERE) {
         Building *b = m->buildings + slot;
@@ -648,16 +773,17 @@ static void blast(Match *m, BlastKind kind, int32_t x, int32_t y, int power, Tar
         m->tiles[at].mark = MARK_RUIN;
         search_ground_changed(m);
     }
-    show(m, kind, x, y, NOBODY, 0);
+    show_blast(m, kind, x, y, NOBODY, 0);
     if (m->tiles[at].ground == GROUND_BLOOM)
         bloom_open(m, at);
-    else if (kind != BLAST_HIT && kind != BLAST_HIT_HEAVY && kind != BLAST_GAS && kind != BLAST_BUILDING_SMOKE)
+    else if (kind != BLAST_HIT && kind != BLAST_HIT_HEAVY && kind != BLAST_GAS && kind != BLAST_BUILDING_SMOKE &&
+             kind != BLAST_AIRCRAFT)
         crater(m, at);
 }
 
 static void gas(Match *m, int32_t x, int32_t y, int player) {
     const int at = tile_of(m, x, y);
-    show(m, BLAST_GAS, x, y, player, 0);
+    show_blast(m, BLAST_GAS, x, y, player, 0);
     if (at != NOWHERE && m->tiles[at].ground == GROUND_BLOOM)
         bloom_open(m, at);
     for (int i = 0; i < m->unit_count; i++) {
@@ -729,29 +855,66 @@ void palace_fremen(Match *m, const Building *b) {
     player_notice(m, player, NOTICE_FREMEN);
 }
 
-// To the nearest enemy, and whoever is on the way.
+// To a tile or beside it, and it fights whoever is on the way.
+static void advance(Match *m, Unit *u, int tile) {
+    int32_t place;
+    search_places(m, tile, &u, 1, &place);
+    if (place == NOWHERE || place == u->tile)
+        return;
+    unit_go(m, u, place);
+    u->mission = MISSION_ADVANCE;
+    u->post = place;
+}
+
+// To the nearest enemy.
 static void hunt(Match *m, Unit *u) {
-    int32_t best = NOWHERE, place;
+    int32_t best = NOWHERE;
     int least = 0;
     for (int i = 0; i < m->unit_count + m->building_count; i++) {
         const bool unit = i < m->unit_count;
         const Unit *other = m->units + i;
         const Building *b = m->buildings + (i - m->unit_count);
-        if (unit ? !other->id || unit_inside(other) || !match_enemies(m, u->player, other->player)
+        if (unit ? !other->id || unit_flies(other->type) || unit_inside(other) || !match_enemies(m, u->player, other->player)
                  : !b->id || !match_enemies(m, u->player, b->player))
             continue;
         const int tile = unit ? other->tile : b->tile, way = unit_goal_distance(m, u->tile, tile);
         if (best == NOWHERE || way < least)
             best = tile, least = way;
     }
-    if (best == NOWHERE)
+    if (best != NOWHERE)
+        advance(m, u, best);
+}
+
+// The next step would be onto its target; if not, on the way there.
+static bool arrives(Match *m, Unit *u) {
+    const int tile = target_tile(m, u, u->target);
+    if (abs(tile % m->width - u->tile % m->width) <= 1 && abs(tile / m->width - u->tile / m->width) <= 1)
+        return true;
+    approach(m, u);
+    return false;
+}
+
+static void walk_in(Match *m, Unit *u) {
+    if (u->next != NOWHERE)
         return;
-    search_places(m, best, &u, 1, &place);
-    if (place == NOWHERE || place == u->tile)
+    if (!unit_captures(m, u, u->target)) { // gone, or somebody else of its side was first
+        unit_peaceful(u);
+        unit_go(m, u, NOWHERE);
         return;
-    unit_go(m, u, place);
-    u->mission = MISSION_ADVANCE;
-    u->post = place;
+    }
+    if (!arrives(m, u))
+        return;
+    Building *b = building_of(m, u->target);
+    const Target self = {TARGET_UNIT, (int32_t)(u - m->units), u->id};
+    const int by = u->player, points = u->hitpoints;
+    match_remove(m, u->id);
+    if (!building_weak(b)) { // as in the original at most half of what it has left
+        building_hurt(m, b, 2 * points < b->hitpoints / 2 ? 2 * points : b->hitpoints / 2, self);
+        return;
+    }
+    remember_hit(m, b->player, by, b->tile);
+    match_noise(m, (Noise){.kind = NOISE_CAPTURED, .player = b->player, .type = b->type, .by = by});
+    build_captured(m, b, by);
 }
 
 // A saboteur goes to its target and blows itself up there.
@@ -764,17 +927,16 @@ static void sabotage(Match *m, Unit *u) {
         unit_go(m, u, NOWHERE);
         return;
     }
-    const int tile = target_tile(m, u, u->target);
-    if (abs(tile % m->width - u->tile % m->width) > 1 || abs(tile / m->width - u->tile / m->width) > 1) {
-        approach(m, u);
+    if (!arrives(m, u))
         return;
-    }
+    const int tile = target_tile(m, u, u->target);
     const Target target = u->target, self = {TARGET_UNIT, (int32_t)(u - m->units), u->id};
     const int32_t x = tile % m->width * TILE + TILE / 2, y = tile / m->width * TILE + TILE / 2;
+    m->shooter = u->player;
     match_remove(m, u->id);
     Building *b = building_of(m, target);
     if (b) {
-        show(m, BLAST_LARGE, x, y, NOBODY, 0);
+        show_blast(m, BLAST_LARGE, x, y, NOBODY, 0);
         building_hurt(m, b, POWER, self);
     } else
         blast(m, BLAST_LARGE, x, y, POWER, self);
@@ -797,6 +959,9 @@ static bool fly(Match *m, Shot *s) {
     const Tile *tile = m->tiles + at;
     if (s->type == SHOT_SONIC) { // through all that is on its way, getting weaker
         const int power = s->power / 4 + 1;
+        for (int i = 0; i < m->worm_count; i++)
+            if (m->worms[i].there && m->worms[i].tile == at)
+                worm_hurt(m, m->worms + i, power);
         if (tile->unit != NOWHERE) {
             if (m->units[tile->unit].type != UNIT_SONIC_TANK)
                 unit_hurt(m, m->units + tile->unit, power, s->source);
@@ -822,7 +987,16 @@ static bool fly(Match *m, Shot *s) {
         missile_lands(m, s);
         return false;
     }
-    if ((s->left < way || way < HIT_NEAR) && (!s->flight || s->type == SHOT_TURRET_ROCKET)) {
+    // In Classic a rocket after an aircraft goes off where that was when it left, and
+    // hardly ever hits. Here it does when it gets to it.
+    Unit *high = target_open(m, s->player, s->at) ? unit_of(m, s->at) : NULL;
+    if (high && distance(high->x - s->x, high->y - s->y) < (rule->flight ? rule->step : TILE / 2)) {
+        show_blast(m, kind, high->x, high->y, NOBODY, 0);
+        unit_hurt(m, high, s->power, s->source);
+        return false;
+    }
+    const bool after = high && s->flight;
+    if (!after && (s->left < way || way < HIT_NEAR) && (!s->flight || s->type == SHOT_TURRET_ROCKET)) {
         if (s->type == SHOT_GAS_ROCKET)
             gas(m, s->x, s->y, s->player);
         else
@@ -833,12 +1007,26 @@ static bool fly(Match *m, Shot *s) {
                   s->x, s->y, s->power, s->source);
         return false;
     }
-    s->left = way;
+    s->left = after ? INT32_MAX : way;
     if (s->flight) { // it steers for so long only, and may be past its target by then
-        s->turn_to = heading_to(s->to_x - s->x, s->to_y - s->y);
+        int32_t x = s->to_x, y = s->to_y;
+        if (high)
+            target_place(m, s->at, &x, &y);
+        s->turn_to = heading_to(x - s->x, y - s->y);
         s->flight--;
     }
     return true;
+}
+
+static void unit_kill_self(Match *m, Unit *u) { unit_kill(m, u, false, NOBODY); }
+
+// An aircraft that was shot down hits the ground, and who is there.
+static void come_down(Match *m, Unit *u) {
+    const Unit was = *u;
+    match_remove(m, was.id);
+    if (m->tiles[was.tile].building == NOWHERE)
+        show_blast(m, BLAST_FALLEN, was.x, was.y, was.home, was.type);
+    blast(m, BLAST_AIRCRAFT, was.x, was.y, unit_rules[was.type].hitpoints, (Target){0});
 }
 
 static void turn_by(uint8_t *heading, uint8_t wanted, int most) {
@@ -859,12 +1047,13 @@ void fight_tick(Match *m) {
         if (u->deviation && m->tick % TICKS == 0)
             unit_recover(m, u, 1);
         if (u->fuse && !--u->fuse)
-            unit_kill(m, u, false, NOBODY);
+            (unit_flies(u->type) ? come_down : unit_kill_self)(m, u);
     }
     if (m->tick % ROUND == 0)
         for (int i = 0; i < m->shot_count;) {
             // By value: what it does can make others that need more room.
             Shot s = m->shots[i];
+            m->shooter = s.player;
             if (fly(m, &s))
                 m->shots[i++] = s;
             else {
@@ -873,8 +1062,10 @@ void fight_tick(Match *m) {
             }
         }
     if (m->tick % TURN_ROUND == 0)
-        for (int i = 0; i < m->shot_count; i++)
-            turn_by(&m->shots[i].heading, m->shots[i].turn_to, shot_rules[m->shots[i].type].turn_rate * 4);
+        for (int i = 0; i < m->shot_count; i++) {
+            const int rate = shot_rules[m->shots[i].type].turn_rate;
+            turn_by(&m->shots[i].heading, m->shots[i].turn_to, (m->shots[i].at.kind && rate && rate < HIGH_TURN ? HIGH_TURN : rate) * 4);
+        }
     if (m->tick % TICKS == 0) {
         int left = 0;
         for (int i = 0; i < m->blast_count; i++)

@@ -19,3 +19,4 @@ int64_t record_number(Record *r, int64_t value);
 int64_t record_within(Record *r, int64_t value, int64_t least, int64_t most);
 // Reads into an empty one. False, and it stays empty, when that is not possible.
 bool record_skirmish(Record *r, Skirmish *s);
+void record_results(Record *r, Results *s);

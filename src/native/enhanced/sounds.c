@@ -26,6 +26,9 @@ static const char *const files[SOUNDS] = {
     [SOUND_BLAST_GAS] = "EXGAS.VOC",
     [SOUND_CRUMBLE] = "CRUMBLE.VOC",
     [SOUND_PLACED] = "EXDUD.VOC",
+    [SOUND_SET_DOWN] = "DROPEQ2P.VOC",
+    [SOUND_SWALLOW] = "WORMET3P.VOC",
+    [SOUND_STATIC] = "STATICP.VOC",
     [ANSWER_FOOT] = "REPORT1.VOC",
     [ANSWER_VEHICLE] = "REPORT2.VOC",
     [ANSWER_AFFIRM] = "AFFIRM.VOC",
@@ -46,10 +49,15 @@ static const char *const files[SOUNDS] = {
     [WORD_WARNING] = "%cWARNING.VOC",
     [WORD_DEPLOYED] = "%cDEPLOY.VOC",
     [WORD_DESTROYED] = "%cDESTROY.VOC",
+    [WORD_CAPTURED] = "%cCAPTURE.VOC",
     [WORD_REPAIRED] = "%cREPAIR.VOC",
     [WORD_LAUNCHED] = "%cLAUNCH.VOC",
     [WORD_ARRIVED] = "%cARRIVE.VOC",
     [WORD_APPROACHING] = "%cAPPRCH.VOC",
+    [WORD_WORM] = "%cWORMY.VOC",
+    [WORD_RADAR] = "%cRADAR.VOC",
+    [WORD_ON] = "%cON.VOC",
+    [WORD_OFF] = "%cOFF.VOC",
     [WORD_CONSTRUCTED] = "%cCONST.VOC",
     [WORD_ATTACKED] = "%cATTACK.VOC",
     [WORD_WON] = "%cWIN.VOC",
@@ -149,6 +157,8 @@ static const SoundId of_blast[BLAST_KINDS] = {[BLAST_SMALL] = SOUND_BLAST_SMALL,
                                               [BLAST_VEHICLE_SMOKE] = SOUND_BLAST_MEDIUM,
                                               [BLAST_WHEELED] = SOUND_BLAST_MEDIUM,
                                               [BLAST_BARRAGE] = SOUND_BLAST_LARGE,
+                                              [BLAST_AIRCRAFT] = SOUND_BLAST_MEDIUM,
+                                              [BLAST_SWALLOW] = SOUND_SWALLOW,
                                               [BLAST_COLLAPSE] = SOUND_BLAST_LARGE,
                                               [BLAST_BUILDING_SMOKE] = SOUND_BLAST_MEDIUM,
                                               [BLAST_BODY] = SOUND_SCREAM,
@@ -210,16 +220,20 @@ static void tell(Ears *e, const View *v, const Noise *n) {
             say(e, n->tick, false, SOON, n->wild ? WORD_FREMEN : house, WORD_UNIT, WORD_DESTROYED);
     } else if (n->kind == NOISE_BUILDING_LOST && (mine || n->by == v->player))
         say(e, n->tick, false, SOON, house, WORD_STRUCTURE, WORD_DESTROYED);
+    else if (n->kind == NOISE_CAPTURED && (mine || n->by == v->player))
+        say(e, n->tick, false, SOON, house, WORD_STRUCTURE, WORD_CAPTURED);
     if (!mine)
         return;
     switch (n->kind) {
     case NOISE_BUILT: say(e, n->tick, false, 0, WORD_CONSTRUCTED, SOUND_NONE, SOUND_NONE); break;
     case NOISE_DEPLOYED:
-        say(e, n->tick, false, SOON, house, n->type == UNIT_HARVESTER ? WORD_HARVESTER : WORD_UNIT, WORD_DEPLOYED);
+        say(e, n->tick, false, SOON, house, n->type == UNIT_HARVESTER ? WORD_HARVESTER : WORD_UNIT,
+            unit_flies((UnitType)n->type) ? WORD_LAUNCHED : WORD_DEPLOYED);
         break;
     case NOISE_REPAIRED: say(e, n->tick, false, SOON, house, WORD_VEHICLE, WORD_REPAIRED); break;
     case NOISE_LAUNCHED: say(e, n->tick, false, 0, WORD_MISSILE, WORD_LAUNCHED, SOUND_NONE); break;
     case NOISE_ATTACKED: say(e, n->tick, true, LATE, WORD_ATTACKED, SOUND_NONE, SOUND_NONE); break;
+    case NOISE_WORM: say(e, n->tick, true, LATE, WORD_WARNING, WORD_WORM, SOUND_NONE); break;
     case NOISE_NOTICE:
         if (n->type == NOTICE_DELIVERY)
             say(e, n->tick, false, 0, WORD_FRIGATE, WORD_ARRIVED, SOUND_NONE);
@@ -227,6 +241,8 @@ static void tell(Ears *e, const View *v, const Noise *n) {
             say(e, n->tick, false, 0, WORD_FREMEN, WORD_UNIT, WORD_DEPLOYED);
         else if (n->type == NOTICE_MISSILE)
             say(e, n->tick, true, 0, WORD_WARNING, WORD_MISSILE, WORD_APPROACHING);
+        else if (n->type == NOTICE_SABOTEUR)
+            say(e, n->tick, true, SOON, WORD_WARNING, WORD_SABOTEUR, WORD_APPROACHING);
         break;
     default: break;
     }
@@ -261,12 +277,16 @@ void ears_listen(Ears *e, View *v, bool speaking, Heard *h) {
         e->heard = m->noise_count - NOISES;
     for (; e->heard != m->noise_count; e->heard++) {
         const Noise *n = m->noises + e->heard % NOISES;
-        if (n->kind != NOISE_SHOT && n->kind != NOISE_BLAST) {
+        if (n->kind != NOISE_SHOT && n->kind != NOISE_BLAST && n->kind != NOISE_SET_DOWN) {
             if (!e->ended)
                 tell(e, v, n);
             continue;
         }
-        SoundId sound = n->kind == NOISE_SHOT ? of_shot(n) : of_blast[n->type];
+        // The end of a barrel can be beside the map. Nothing comes out of the fog.
+        const int column = n->x / TILE < m->width ? n->x / TILE : m->width - 1, row = n->y / TILE < m->height ? n->y / TILE : m->height - 1;
+        if (!view_watches(v, row * m->width + column))
+            continue;
+        SoundId sound = n->kind == NOISE_SHOT ? of_shot(n) : n->kind == NOISE_BLAST ? of_blast[n->type] : SOUND_SET_DOWN;
         if (sound == SOUND_SCREAM)
             sound += e->turn++ % SCREAMS;
         const int late = n->kind == NOISE_BLAST ? blast_late((BlastKind)n->type, n->x, n->y, n->tick) : 0;
@@ -277,6 +297,12 @@ void ears_listen(Ears *e, View *v, bool speaking, Heard *h) {
         e->late[e->late_count].y = n->y;
         e->late[e->late_count++].due = n->tick + (uint32_t)late;
     }
+    if (v->radar_told) {
+        effect(h, SOUND_STATIC, 1, 0);
+        if (!e->ended)
+            say(e, m->tick, false, 0, WORD_RADAR, v->radar_told > 0 ? WORD_ON : WORD_OFF, SOUND_NONE);
+    }
+    v->radar_told = 0;
     int left = 0;
     for (int i = 0; i < e->late_count; i++)
         if (e->late[i].due > m->tick)

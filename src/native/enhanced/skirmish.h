@@ -12,6 +12,8 @@ typedef struct {
     Difficulty difficulty; // of all the computers
     int32_t credits;
     uint32_t peace;
+    bool fades; // Match.fades
+    bool worms; // there are sandworms
 } SkirmishSetup;
 
 typedef enum { MATCH_ON, MATCH_WON, MATCH_LOST } Result;
@@ -31,3 +33,15 @@ void skirmish_free(Skirmish *s);
 void skirmish_tick(Skirmish *s);
 bool player_alive(const Match *m, int player);
 Result skirmish_result(const Skirmish *s, int player);
+
+// How a match went, as it stood when it was decided.
+typedef struct {
+    uint32_t tick; // 0: it is not decided
+    int count;
+    struct {
+        House house;
+        int32_t score;
+        Tally tally;
+    } lines[PLAYERS_MOST]; // one for each player, in their order
+} Results;
+Results skirmish_results(const Match *m);

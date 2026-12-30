@@ -1,8 +1,7 @@
 # Second Harvest: Enhanced
 
 Design document. Status: the first playable version is there: a match on a random
-map against one to three computer opponents, which can be won or lost. The
-hi-tech building does nothing yet, and there are no aircraft, sandworms or fog.
+map against one to three computer opponents, which can be won or lost.
 
 Points marked **(decided)** are settled. Points marked *(proposed)* are a
 starting point and can still change. The answers to the first questions are
@@ -111,7 +110,13 @@ it no longer feels like Dune 2.
 | Repairs | A palace is repaired for nothing, by rounding | Two fifths of the price for all hit points, for every building |
 | Without credits | Production, upgrades and repairs stop | They wait and go on by themselves |
 | New harvesters | A carryall brings them | They come out of the refinery |
-| Harvesters | Often carried by a carryall | They drive, until there are carryalls |
+| Harvesters | Often carried by a carryall | The same, when the way is longer than 6 tiles and one is free. They keep driving until it is there. Those that come from a refinery wait inside for it *(proposed)* |
+| Carryalls | Come with the mission; take units that call for one | Made by the hi-tech factory or bought at the starport. They work by themselves and take no orders: full harvesters to a refinery and back to their field, damaged vehicles to the repair facility. Between that they stay near their rally point. What one carries can get orders and is set down there *(proposed)* |
+| Ornithopters | The player cannot steer them: they attack whoever they find on the whole map | They take orders like other units. Without one they circle, and attack enemies within 8 tiles. With the H key they hunt by themselves until the next order, on the part of the map that has been seen: harvesters first, then buildings, and rather where no turrets are. How they attack is as in the original: two rockets, away and back *(proposed)* |
+| Rockets at aircraft | Go off where the aircraft was when they left, and hardly ever hit | Follow it, turn quicker and hit it *(proposed)* |
+| Who shoots at aircraft | Troopers, launchers and both turrets; the turrets at ornithopters from three times as far as at others | The same units, at their usual range. A turret does not have to turn first *(proposed)* |
+| Explosions below aircraft | Hurt them too | Only what is aimed at an aircraft does *(proposed)* |
+| Aircraft that are shot down | Fly on for up to a second and hurt what is below | The same. What a carryall carries is lost with it |
 | Houses | Not made to fight each other on equal terms | Equal footing |
 | Wear of buildings | Each house has its own; by a mistake also on concrete | One hit point in three minutes, down to half, for a building that does not stand on concrete completely. On concrete, none **(decided)**. A construction yard cannot stand on concrete and does not wear either |
 | Too little power | Costs all buildings hit points | The same, also on concrete |
@@ -124,11 +129,13 @@ it no longer feels like Dune 2.
 | Turrets | Take the last enemy in the list, by mistake | Take the nearest one |
 | Deviators | The chance depends on the house of the target, and Ordos gets the unit | One in two for every house, and the player who fired gets the unit |
 | Squads on foot | What is left of a squad can flee, with a chance that differs by house | They stay |
+| Capturing | Whoever is on foot can be sent into an enemy building, but not into a barracks, WOR, palace, House of IX, outpost, slab or wall. It is used up. A building with less than a quarter of its hit points left goes to the other house; a stronger one loses twice the hit points of the unit, at most half of what it has. A captured factory makes the units of the house that built it | The same. The right button does it when the building is weak enough and only units on foot are selected; C and then the left button does it with any building *(proposed)* |
+| What is in a captured building | The unit in it changes sides; for a construction yard that is somebody else, by mistake | The unit in it, what is in work and what has landed at a starport. The rest of the queue is forgotten, and what a ship still had to bring is paid back. A construction yard makes the buildings of its new owner, and forgets one that they cannot make *(proposed)* |
 | Lost buildings | A computer house gets the price back | Nobody does |
 | Wrecks | In the way until they are gone | Only to be seen |
 | New spice | From spice blooms on the map, until those are used up | When less than half of the spice is left, new spice blooms come up on the sand **(decided)** |
 | Spice blooms | Open under any unit that drives over them, or by a shot | The same, but units go around them unless they are sent onto one, and units with a weapon can be told to shoot at one |
-| Repair facility | A carryall can bring units; a unit is whole at once and then waits; a damaged facility asks more for the same work | The right button on it sends damaged vehicles there, one after the other. The hit points come back during the same time, for the same price, also when the facility is damaged. One that is sent away earlier keeps what it has. Then they go to the rally point *(proposed)* |
+| Repair facility | A unit is whole at once and then waits; a damaged facility asks more for the same work | The right button on it sends damaged vehicles there, one after the other. The hit points come back during the same time, for the same price, also when the facility is damaged. One that is sent away earlier keeps what it has. Then they go to the rally point *(proposed)* |
 | Starport | The human player has one order at a time, in a screen of its own | A panel like that of a factory, with the price of the minute (40 to 160 percent, the same for everybody) and the stock, which all players share. What is ordered until the ship lands comes with it, 30 seconds after the first order. Until then it can be taken back for what was paid *(proposed)* |
 | Lost starport | What is on its way waits until there is another one | It is paid back |
 | Palace, Harkonnen | Some seconds to choose a target, or it goes somewhere | A click on the panel and one on the map or the small map; there is no hurry. Like in the original it can land up to 10 tiles away |
@@ -137,9 +144,19 @@ it no longer feels like Dune 2.
 | Start | A construction yard or a base, as the mission file says | A construction yard, a tank, two quads and 2500 credits for everybody *(proposed)* |
 | Peace | None | Nobody can fire in the first minutes, as a match setting |
 | Sounds | One at a time; the more important one is heard | Several at once, from the side where they happen. What is in the window is as loud, and nothing is heard from more than 20 tiles outside it *(proposed)* |
-| Messages of the voice | Every unit and building that is lost, whoever it belonged to | Those of the player and those that the player destroyed; the same one not again within 10 seconds *(proposed)* |
-| Warnings of the voice | An enemy, a saboteur or a worm comes near | Only a missile and an attack on the base: without fog, the enemies can be seen all the time |
-| Music | Another tune when an enemy is seen, then the quiet ones again | A tune for a fight when something of the player is hit, for as long as that goes on: without fog the enemies can be seen all the time *(proposed)* |
+| Messages of the voice | Every unit and building that is lost, whoever it belonged to | Those of the player and those that the player destroyed; the same one not again within 10 seconds. A building that is captured is told too, with a word that the original has but never says *(proposed)* |
+| Fog | The map is black until a unit or a building of the player has been near enough, and stays visible after that. The computer knows all of it | The same, with the sight of each type as in the original. It holds for the computer too: nobody shoots at, builds on or hunts what they have not seen. Units still find their way, and harvesters their spice, through what is covered *(proposed)* |
+| Explored ground | Stays visible, with all that happens on it | A choice for each match: the same, or it turns grey where nobody of the player is near now. Enemy units on grey ground are not seen, and their buildings only when they were seen before. It holds for the computer too. Everybody watches as far as they shoot, when that is farther than they see. Who loses sight of the target drives to where it was *(proposed)* |
+| Shots out of the fog | Every shot uncovers the tiles around where it was fired from | Only for the player whose unit or building is shot at *(proposed)* |
+| Sounds in the fog | Can be heard | Cannot be heard *(proposed)* |
+| Sandworms | Two at most, as the mission file says. They notice every unit on the whole map that the player has seen. One that has swallowed three, or has lost half of its 1000 hit points, does not come back | A choice for each match. One for each 2048 tiles of the map, so two on 64 by 64. They notice who stands or drives on sand within 20 tiles, whoever that is. One goes when it has swallowed three, when it has lost half of its hit points, or four minutes after the last one, and another comes 6 to 12 minutes later. None comes while nobody can fire. What they like best and how fast they are is as in the original *(proposed)* |
+| Who shoots at sandworms | Everybody but Atreides, when there is no other target | Everybody who stands guard, and turrets, when there is no other target. Who is on an attack does not stop for one *(proposed)* |
+| Harvesters and sandworms | Nothing happens before it is too late | A harvester feels a worm within 10 tiles. It warns its player, with a sign above it and the voice, and calls a free carryall, which brings it to a refinery when that is at least 6 tiles away. After that it goes to the nearest spice without a worm. One that is sent back stays. The Normal and Hard computer players also bring theirs home without a carryall *(proposed)* |
+| Radar | The small map needs an outpost and enough power. Without them it shows only the buildings of the player. The game stands still while it goes on or off | The same, but the match goes on. A click on the small map works without it too, and the place of the last hit still blinks there. The pointer on it tells what is missing *(proposed)* |
+| Warnings of the voice | An enemy, a saboteur or a worm comes near | A missile, an attack on the base, a saboteur when it can be seen (once for each of them, with a text), and a worm that comes for a unit of the player |
+| Results | After a mission that was won: score, time, rank, and spice, units and buildings of the player and of the enemy. Then the Hall of Fame | After every match, won or lost, a line for each player, and what each of them lost. The score is that of the original: a hundredth of what the destroyed buildings cost, less that of the lost ones, of the own buildings and of the credits, and for the winner a point for each minute below 45. No rank and no Hall of Fame *(proposed)* |
+| Foot soldiers of the computer | Its factories make whatever its teams ask for | One with a barracks and a WOR, which only Ordos can have, builds the WOR when it is rich or after 20 minutes, and trains soldiers only there from then on. With both at work it spent too little on tanks *(proposed)* |
+| Music | Another tune when an enemy is seen, then the quiet ones again | A tune for a fight when something of the player is hit, for as long as that goes on *(proposed)* |
 | Menu | Buttons for the options and the mentat; the game waits | One menu that looks like that of the launcher, with Esc, F10 or its button: save, load, options, help, restart, leave. The match waits *(proposed)* |
 | Text on the screen | A line about what happens | Only short messages. F2 or the options add a line about the match and one about what is selected *(proposed)* |
 | What is selected | A frame around the building | Corners, hit points and the wrench on the building itself, so that they do not lie over what is beside it *(proposed)* |
@@ -198,10 +215,17 @@ play a match by itself. It is built in steps:
 The first step is there. The opponent looks at the match once a second. It
 
 * builds up its base, keeps lanes free in it, repairs it and builds again what it
-  lost;
+  lost. It lays concrete below every building first **(decided)**, and upgrades its
+  construction yard at once, for the large slabs;
 * keeps two harvesters for each refinery and makes units from what is left;
+* looks for its enemies: until it has seen a building of one, its fastest units drive to
+  places where it has not been, and every five minutes one more of them;
 * sends its idle units to an enemy who comes near its buildings;
 * sends a unit to shoot at a spice bloom on its side of the map;
+* builds a hi-tech factory after about 14 minutes, first for carryalls and then for
+  ornithopters, which hunt harvesters where no turrets are;
+* sends somebody on foot into an enemy building nearby that is weak enough to be
+  captured;
 * attacks when it has as many units as the opponent has in units and turrets, and
   otherwise at least every five minutes. The attack gathers outside the enemy base
   first, then fights the defenders, the turrets and the other buildings, in this
@@ -215,16 +239,19 @@ how well the computer plays, and give it nothing for free *(proposed)*:
 | Refineries, at most | 2 | 3 | 5 |
 | Harvesters for each | 1 | 2 | 3 |
 | Units with a weapon, at most | 15 | 60 | 60 |
+| Scouts at the start | 1 | 2 | 3 |
+| Carryalls, at most (one for each refinery) | 1 | 2 | 3 |
+| Ornithopters, at most | 2 | 4 | 6 |
 | Credits' worth of units in the first attack | 1000 | 1500 | 1000 |
 | First attack | not before 12 minutes | when it is ready | when it is ready |
 | Between two attacks | at least 4 minutes | when it is ready | when it is ready |
 
 Of 112 matches of computers on maps of 64 by 64, each of at most an hour, Hard won
-84 against Normal and lost 14; Normal won 88 against Easy and lost 9.
+82 against Normal and lost 21; Normal won 83 against Easy and lost 14. With ground
+that turns grey it was 75 and 26, and 85 and 16.
 
 The computer plays by the same rules as the player: the same costs, the same
-build times and only what it has scouted *(proposed)*. There is no fog yet, so for
-now both see the whole map. Anything it gets as an
+build times and only what it has scouted *(proposed)*. Anything it gets as an
 advantage is a visible difficulty setting.
 
 ### Screen and zoom
@@ -249,7 +276,8 @@ map.
 The mockups in `output/minimal640` are the starting point: the map fills the
 whole screen, and only small panels lie on top of it.
 
-* top right: credits and power, and below them what the selected building can
+* top right: credits and power, the power also as a bar that is yellow when a
+  tenth or less is left and red when it is too little, and below them what the selected building can
   produce **(decided)**: two columns of pictures, each with the number in the
   queue, the price and a bar for the one in work, and below them a button to
   repeat the queue and one for the upgrade;
@@ -269,7 +297,9 @@ could stay as a second choice later.
   selected units there **(decided)**. On an enemy it means attack, and with a
   harvester on spice it means harvest *(proposed)*. With Ctrl the units fight
   what they meet on the way *(proposed)*. The X key blows up a devastator, as
-  its own order does in the original.
+  its own order does in the original. The H key sends ornithopters to hunt by
+  themselves, as they do there. The C key and then a click with the left button
+  sends units on foot into an enemy building *(proposed)*.
 * **Left hand on the keys, right hand on the mouse (decided).** W, A, S and D
   scroll. The orders lie around them: Q and then a click with the left button
   sends units to fight on the way, E stops, F deploys an MCV. Ctrl+A selects

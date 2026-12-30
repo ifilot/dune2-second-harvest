@@ -93,6 +93,46 @@ static void paint_weapon(Surface s, const Art *art, const Unit *u, int x, int y,
     paint_sprite(s, art, looks[u->type].weapon + (heading > 4 ? 8 - heading : heading), x, y, heading > 4 ? 2 : 0, house);
 }
 
+// All that is below it a third darker, one dot to the right and three down.
+static void paint_shadow(Surface s, const Art *art, int number, int x, int y, unsigned flip) {
+    const Shape *shape = art->sprites + number;
+    if (!shape->pixels)
+        return;
+    x += 1 - shape->width / 2;
+    y += 3 - shape->height / 2;
+    for (int row = 0; row < shape->height; row++)
+        for (int column = 0; column < shape->width; column++) {
+            const int from_x = flip & 2 ? shape->width - 1 - column : column;
+            const int from_y = flip & 1 ? shape->height - 1 - row : row, to_x = x + column, to_y = y + row;
+            if (shape->pixels[from_y * shape->width + from_x] && to_x >= 0 && to_y >= 0 && to_x < s.width && to_y < s.height)
+                dot(s, to_x, to_y, art->dark[s.pixels[(size_t)to_y * s.pitch + to_x]]);
+        }
+}
+
+static void paint_aircraft(Surface s, const Art *art, const Match *m, const Unit *u, int x, int y, bool shadow) {
+    enum { CARRYALL = 283, LOADED = 3, THOPTER = 289, WING_TICKS = 5 };
+    static const uint8_t turned[8][2] = {{0, 0}, {1, 0}, {2, 0}, {1, 1}, {0, 1}, {1, 3}, {2, 2}, {1, 2}}, wings[4] = {2, 1, 0, 1};
+    const uint8_t *way = turned[(uint8_t)(u->facing + 16) / 32];
+    const Unit *load = match_unit(m, u->partner);
+    const int number = u->type == UNIT_THOPTER ? THOPTER + 3 * way[0] + wings[(m->tick / WING_TICKS + u->id) & 3]
+                                               : CARRYALL + way[0] + (load && load->work == WORK_CARRIED ? LOADED : 0);
+    if (shadow)
+        paint_shadow(s, art, number, x, y, way[1]);
+    else
+        paint_sprite(s, art, number, x, y, way[1], color_of(m, u->player));
+}
+
+// A harvester at work raises dust behind it, but only over spice.
+static void paint_dust(Surface s, const Art *art, const Match *m, const Unit *u, int x, int y, int house) {
+    enum { DUST = 223, IMAGES = 3, DUST_TICKS = 25 };
+    static const int8_t behind[8][2] = {{0, 7}, {-7, 6}, {-14, 1}, {-9, -6}, {0, -9}, {9, -6}, {14, 1}, {7, 6}};
+    if (u->type != UNIT_HARVESTER || u->work != WORK_HARVEST || !has_spice(m, u->y / TILE * m->width + u->x / TILE))
+        return;
+    const int heading = (uint8_t)(u->facing + 16) / 32, turned = heading > 4 ? 8 - heading : heading;
+    paint_sprite(s, art, DUST + IMAGES * turned + (int)((m->tick / DUST_TICKS + u->id) % IMAGES),
+                 x + behind[heading][0], y + behind[heading][1], heading > 4 ? 2 : 0, house);
+}
+
 static void paint_unit(Surface s, const Art *art, const Match *m, const Unit *u, int x, int y) {
     const Look *look = looks + u->type;
     const int house = color_of(m, u->player);
@@ -109,6 +149,7 @@ static void paint_unit(Surface s, const Art *art, const Match *m, const Unit *u,
         return;
     }
     paint_sprite(s, art, look->body + turned, x, y, mirror ? 2 : 0, house);
+    paint_dust(s, art, m, u, x, y, house);
     const int smoke_x = x, smoke_y = y - 14;
     if (look->weapon)
         paint_weapon(s, art, u, x, y, house);
@@ -169,10 +210,12 @@ static bool is_wall(const Match *m, int tile) {
 }
 
 // The picture of a tile; house: of whom its colors are, or NOBODY.
-static const uint8_t *tile_picture(const Art *art, const Match *m, int at, int *house) {
+static const uint8_t *tile_picture(const View *v, int at, int *house) {
+    const Art *art = v->art;
+    const Match *m = v->match;
     const Tile *tile = m->tiles + at;
     *house = NOBODY;
-    if (tile->building != NOWHERE) {
+    if (tile->building != NOWHERE && view_knows(v, m->buildings + tile->building)) {
         const Building *b = m->buildings + tile->building;
         const BuildingRule *rule = building_rules + b->type;
         const int part = (at / m->width - b->tile / m->width) * rule->width + at % m->width - b->tile % m->width;
@@ -319,7 +362,9 @@ static void paint_placing(Surface s, const View *v, int left, int top) {
         }
 }
 
-static void paint_ground(Surface s, const Art *art, const Match *m, int left, int top) {
+static void paint_ground(Surface s, const View *v, int left, int top) {
+    const Art *art = v->art;
+    const Match *m = v->match;
     memset(s.pixels, BLACK, (size_t)s.pitch * s.height);
     for (int row = 0; row < m->height; row++) {
         const int y = row * TILE_DOTS - top;
@@ -327,11 +372,11 @@ static void paint_ground(Surface s, const Art *art, const Match *m, int left, in
             continue;
         for (int column = 0; column < m->width; column++) {
             const int x = column * TILE_DOTS - left;
-            if (x <= -TILE_DOTS || x >= s.width)
+            if (x <= -TILE_DOTS || x >= s.width || !view_sees(v, row * m->width + column))
                 continue;
             int house;
             const int at = row * m->width + column, mark = m->tiles[at].mark;
-            const uint8_t *tile = tile_picture(art, m, at, &house);
+            const uint8_t *tile = tile_picture(v, at, &house);
             const int from = x < 0 ? -x : 0;
             const int end = x + TILE_DOTS > s.width ? s.width - x : TILE_DOTS;
             for (int line = 0; line < TILE_DOTS; line++) {
@@ -352,6 +397,61 @@ static void paint_ground(Surface s, const Art *art, const Match *m, int left, in
     }
 }
 
+// The sides of a tile where the next one is out of sight, for the pictures of the fog.
+static int sides_without(const View *v, int at, bool (*known)(const View *, int)) {
+    int sides = 0;
+    for (int i = 0; i < 4; i++) {
+        const int beside = tile_beside(v->match, at, 2 * i);
+        sides |= (beside != NOWHERE && !known(v, beside)) << i;
+    }
+    return sides;
+}
+
+// The ground and the buildings where nobody watches; below the units.
+static void paint_grey(Surface s, const View *v, int left, int top) {
+    const Match *m = v->match;
+    const int right = left + s.width, bottom = top + s.height;
+    for (int row = top > 0 ? top / TILE_DOTS : 0; row < m->height && row * TILE_DOTS < bottom; row++)
+        for (int column = left > 0 ? left / TILE_DOTS : 0; column < m->width && column * TILE_DOTS < right; column++) {
+            const int at = row * m->width + column, x = column * TILE_DOTS - left, y = row * TILE_DOTS - top;
+            const int sides = view_watches(v, at) ? sides_without(v, at, view_watches) : -1;
+            if (!sides || !view_sees(v, at))
+                continue;
+            const uint8_t *edge = sides > 0 ? v->art->tiles[v->art->fog[sides]] : NULL;
+            for (int i = 0; i < TILE_DOTS * TILE_DOTS; i++) {
+                const int to_x = x + i % TILE_DOTS, to_y = y + i / TILE_DOTS;
+                if ((!edge || edge[i]) && to_x >= 0 && to_y >= 0 && to_x < s.width && to_y < s.height) {
+                    uint8_t *to = s.pixels + (size_t)to_y * s.pitch + to_x;
+                    *to = v->art->grey[*to];
+                }
+            }
+        }
+}
+
+// Over all that is on the map: what reaches out of the fog is cut off.
+static void paint_fog(Surface s, const View *v, int left, int top) {
+    const Match *m = v->match;
+    const int right = left + s.width, bottom = top + s.height;
+    for (int row = top > 0 ? top / TILE_DOTS : 0; row < m->height && row * TILE_DOTS < bottom; row++)
+        for (int column = left > 0 ? left / TILE_DOTS : 0; column < m->width && column * TILE_DOTS < right; column++) {
+            const int at = row * m->width + column, x = column * TILE_DOTS - left, y = row * TILE_DOTS - top;
+            if (!view_sees(v, at)) {
+                box(s, (Rect){x, y, TILE_DOTS, TILE_DOTS}, BLACK);
+                continue;
+            }
+            const int sides = sides_without(v, at, view_sees);
+            if (sides)
+                paint_over(s, v->art, v->art->fog[sides], x, y, 0);
+        }
+}
+
+// x: of the map.
+static bool ship_seen(const View *v, const Building *b, int x) {
+    const int column = x / TILE_DOTS;
+    return b->player == v->player || (x >= 0 && column < v->match->width &&
+                                      view_watches(v, (b->tile / v->match->width + 1) * v->match->width + column));
+}
+
 void paint_ships(const View *v, Surface s, double fraction, int left, int top) {
     enum { SHIP = 300, SPEED = 96, STAY = 90 }; // dots of the map in a second; ticks on the ground
     const Match *m = v->match;
@@ -361,10 +461,11 @@ void paint_ships(const View *v, Surface s, double fraction, int left, int top) {
             continue;
         const int x = (b->tile % m->width + 1) * TILE_DOTS - left, y = (b->tile / m->width + 2) * TILE_DOTS - top;
         const double now = m->tick + fraction, until = b->due * TICKS - (now - m->tick / TICKS * TICKS);
-        if (b->due)
+        if (b->due && ship_seen(v, b, x - whole(until * SPEED / TICKS) + left))
             paint_sprite(s, v->art, SHIP, x - whole(until * SPEED / TICKS), y, 0, color_of(m, b->player));
         const double since = now - b->landed_tick - STAY;
-        if (b->landed_tick && since < (double)m->width * TILE_DOTS * TICKS / SPEED)
+        if (b->landed_tick && since < (double)m->width * TILE_DOTS * TICKS / SPEED &&
+            ship_seen(v, b, x + (since > 0 ? whole(since * SPEED / TICKS) : 0) + left))
             paint_sprite(s, v->art, SHIP, x + (since > 0 ? whole(since * SPEED / TICKS) : 0), y, 0, color_of(m, b->player));
     }
 }
@@ -397,6 +498,48 @@ static bool is_selected(const View *v, UnitId id) {
     return false;
 }
 
+// It has a worm near, and says so.
+static void paint_alarm(Surface s, const Art *art, int x, int y) {
+    enum { HIGH = 9 };
+    const int color = like(art, 255, 204, 66);
+    box(s, (Rect){x - 2, y - 12 - HIGH, 4, HIGH + 2}, BLACK);
+    box(s, (Rect){x - 1, y - 11 - HIGH, 2, HIGH - 4}, color);
+    box(s, (Rect){x - 1, y - 14, 2, 2}, color);
+}
+
+// Those on the ground or those in the air, and the marks over all of them.
+static void paint_units(const View *v, Surface s, double fraction, int left, int top, bool air) {
+    enum { SHADOWS, UNITS, MARKS };
+    const Match *m = v->match;
+    const Target pointed = target_at_pointer(v);
+    const UnitId own = own_unit_at_pointer(v);
+    const int light = like(v->art, 190, 190, 190);
+    for (int pass = air ? SHADOWS : UNITS; pass <= MARKS; pass++)
+        for (int i = 0; i < m->unit_count; i++) {
+            const Unit *u = m->units + i;
+            int x, y;
+            if (!u->id || unit_flies(u->type) != air || !view_sees_unit(v, u))
+                continue;
+            unit_dot(m, u, fraction, &x, &y);
+            x -= left;
+            y -= top;
+            if (unit_inside(u) || x < -24 || y < -24 || x > s.width + 24 || y > s.height + 24)
+                continue;
+            if (pass != MARKS && air)
+                paint_aircraft(s, v->art, m, u, x, y, pass == SHADOWS);
+            else if (pass != MARKS)
+                paint_unit(s, v->art, m, u, x, y);
+            else if (is_selected(v, u->id))
+                paint_mark(s, u, x, y, MARK);
+            else if (u->id == own || in_drag(v, u)) // it would be selected
+                paint_mark(s, u, x, y, light);
+            else if (pointed.kind == TARGET_UNIT && pointed.id == u->id)
+                paint_mark(s, u, x, y, like(v->art, 255, 87, 70));
+            if (pass == MARKS && u->alarm && u->player == v->player && m->tick / 15 % 2)
+                paint_alarm(s, v->art, x, y);
+        }
+}
+
 static void paint_map(View *v, double fraction) {
     Layer *l = v->layers + LAYER_MAP;
     const Surface s = l->picture;
@@ -415,31 +558,18 @@ static void paint_map(View *v, double fraction) {
     l->scale = v->zoom;
     l->x = -whole((v->x - left) * v->zoom);
     l->y = -whole((v->y - top) * v->zoom);
-    paint_ground(s, v->art, m, left, top);
+    paint_ground(s, v, left, top);
     paint_remains(v, s, left, top);
+    if (m->fades && !v->all)
+        paint_grey(s, v, left, top);
     const Target pointed = target_at_pointer(v);
-    const UnitId own = own_unit_at_pointer(v);
     const int light = like(v->art, 190, 190, 190);
-    for (int pass = 0; pass < 2; pass++) // the marks over all units
-        for (int i = 0; i < m->unit_count; i++) {
-            const Unit *u = m->units + i;
-            int x, y;
-            unit_dot(m, u, fraction, &x, &y);
-            x -= left;
-            y -= top;
-            if (!u->id || unit_inside(u) || x < -24 || y < -24 || x > s.width + 24 || y > s.height + 24)
-                continue;
-            if (!pass)
-                paint_unit(s, v->art, m, u, x, y);
-            else if (is_selected(v, u->id))
-                paint_mark(s, u, x, y, MARK);
-            else if (u->id == own || in_drag(v, u)) // it would be selected
-                paint_mark(s, u, x, y, light);
-            else if (pointed.kind == TARGET_UNIT && pointed.id == u->id)
-                paint_mark(s, u, x, y, like(v->art, 255, 87, 70));
-        }
+    paint_worms(v, s, fraction, left, top);
+    paint_units(v, s, fraction, left, top, false);
     paint_ships(v, s, fraction, left, top);
+    paint_units(v, s, fraction, left, top, true);
     paint_blasts(v, s, fraction, left, top);
+    paint_fog(s, v, left, top);
     paint_work(s, v, left, top);
     const Building *b = match_building(m, v->building);
     if (b)
@@ -452,6 +582,10 @@ static void paint_map(View *v, double fraction) {
     if (pointed.kind == TARGET_BLOOM || pointed.kind == TARGET_WALL)
         inner_corners(s, (Rect){pointed.slot % m->width * TILE_DOTS - left, pointed.slot / m->width * TILE_DOTS - top,
                                 TILE_DOTS, TILE_DOTS}, like(v->art, 255, 87, 70));
+    if (pointed.kind == TARGET_WORM)
+        inner_corners(s, (Rect){m->worms[pointed.slot].x * TILE_DOTS / TILE - TILE_DOTS / 2 - left,
+                                m->worms[pointed.slot].y * TILE_DOTS / TILE - TILE_DOTS / 2 - top, TILE_DOTS, TILE_DOTS},
+                      like(v->art, 255, 87, 70));
     paint_order(s, v, left, top);
     paint_placing(s, v, left, top);
     if (is_dragging(v)) {

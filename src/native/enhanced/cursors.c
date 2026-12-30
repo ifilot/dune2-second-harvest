@@ -193,6 +193,7 @@ typedef struct {
 #define GREEN {{96, 226, 74}, {214, 255, 190}}
 #define YELLOW {{250, 200, 52}, {255, 240, 170}}
 #define RED {{246, 60, 40}, {255, 214, 120}}
+#define GREY {{140, 140, 140}, {206, 206, 206}}
 #define ORANGE {{244, 140, 40}, {255, 218, 140}}
 #define SAND {{236, 184, 92}, {255, 240, 196}}
 static const Look looks[CURSORS] = {
@@ -203,6 +204,8 @@ static const Look looks[CURSORS] = {
     [CURSOR_ADVANCE] = {&advance_sign, RED, {8, 8}},
     [CURSOR_HARVEST] = {&harvest_sign, ORANGE, {8, 8}},
     [CURSOR_ENTER] = {&enter_sign, GREEN, {8, 8}},
+    [CURSOR_CAPTURE] = {&enter_sign, RED, {8, 8}},
+    [CURSOR_NO_CAPTURE] = {&enter_sign, GREY, {8, 8}},
     [CURSOR_RALLY] = {&rally_sign, YELLOW, {3, 15}},
     [CURSOR_REPAIR] = {&repair_sign, SAND, {8, 8}},
     [CURSOR_DRAG] = {&drag_sign, SAND, {8, 8}},

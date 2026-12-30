@@ -432,10 +432,11 @@ static void values(void) {
                r->turn_rate, r->level, (unsigned)r->needs, (unsigned)r->houses, r->priority, r->survivor, r->weapon.shot, r->weapon.range,
                r->weapon.damage, r->weapon.reload, r->turret, r->twice, r->name);
     }
+    printf("worm 0 %d %d %d\n", WORM_POINTS, WORM_SPEED, WORM_PREY);
     for (int i = 0; i < GROUND_KINDS; i++) {
         const GroundRule *r = ground_rules + i;
-        printf("ground %d %d %d %d %d %d %d\n", i, r->speed[0], r->speed[1], r->speed[2], r->speed[3], r->rough,
-               r->buildable);
+        printf("ground %d %d %d %d %d %d %d %d %d\n", i, r->speed[0], r->speed[1], r->speed[2], r->speed[3], r->speed[4],
+               worm_ground((Ground)i) ? WORM_GROUND : 0, r->rough, r->buildable);
     }
 }
 

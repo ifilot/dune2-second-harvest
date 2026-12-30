@@ -11,7 +11,8 @@ shows the menu and starts one of four engines:
 | `enhanced` | Enhanced | a match against the computer, see [ENHANCED.md](../ENHANCED.md) |
 
 Enhanced first shows a page for the match: your house, one to three opponents and
-how well they play, the size of the map and the credits at the start. The launcher
+how well they play, the size of the map, the credits at the start, what happens to
+explored ground, and whether there are sandworms. The launcher
 remembers the choices. In the match Esc, F10 or MENU opens its menu, to save,
 load, begin again or leave, and to set the music, the sound and the speed; F5
 saves and F9 loads at once. F1 shows the help, and F2 text about the match and

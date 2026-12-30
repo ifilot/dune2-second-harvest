@@ -10,9 +10,10 @@ One program to play *Dune II: The Building of a Dynasty* (Westwood Studios,
   1.0.7+ is 1.0.7 with a number of its bugs corrected. The checks compare
   Classic with the DOS game.
 - **Enhanced** is a new game with the units, buildings, houses and rules of
-  Dune II, in an engine of its own: skirmish on large maps, zoom, selecting
-  several units, production queues. It is in development; [ENHANCED.md](ENHANCED.md)
-  is the design.
+  Dune II, in an engine of its own: skirmish on large maps against one to three
+  computer opponents, zoom, selecting several units, production queues. It is in
+  development; [CHANGELOG.md](CHANGELOG.md) lists what is new in each version, and
+  [ENHANCED.md](ENHANCED.md) is the design.
 
 **You need your own copy of the game.** Its pictures, sounds, texts and missions
 are not in this repository or in the program. The launcher asks for the folder

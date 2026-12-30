@@ -28,10 +28,14 @@ typedef struct {
     int first_wave; // credits that the units of its first attack have cost
     int peace;      // minutes before that
     int rest;       // minutes between two attacks, at least
+    int carryalls;  // at most, and not more than refineries
+    int thopters;   // at most
+    int scouts;     // as long as it knows of no enemy; one more every five minutes
+    int flees;      // tiles from a sandworm: a harvester goes home, also without a carryall
 } Style;
-static const Style styles[DIFFICULTIES] = {[EASY] = {15, 1, 2, 1000, 12, 4},
-                                           [NORMAL] = {60, 2, 3, 1500, 0, 0},
-                                           [HARD] = {60, 3, 5, 1000, 0, 0}};
+static const Style styles[DIFFICULTIES] = {[EASY] = {15, 1, 2, 1000, 12, 4, 1, 2, 1, 0},
+                                           [NORMAL] = {60, 2, 3, 1500, 0, 0, 2, 4, 2, 6},
+                                           [HARD] = {60, 3, 5, 1000, 0, 0, 3, 6, 3, 9}};
 static const Style *style(const Computer *c) { return styles + c->difficulty; }
 
 static uint32_t draw(Computer *c, int below) {
@@ -70,8 +74,16 @@ static Counts count_all(const Computer *c, const Match *m) {
         if (m->units[i].id && m->units[i].player == c->player && !m->units[i].wild)
             n.units[m->units[i].type]++;
     for (int i = 0; i < UNIT_TYPES; i++)
-        n.army += unit_rules[i].weapon.shot ? n.units[i] : 0;
+        n.army += unit_rules[i].weapon.shot && !unit_flies(i) ? n.units[i] : 0;
     return n;
+}
+
+static bool knows(const Computer *c, const Match *m, const Building *b) {
+    return b->id && match_enemies(m, c->player, b->player) && building_seen(m, c->player, b);
+}
+
+static bool sees(const Computer *c, const Match *m, const Unit *u) {
+    return u->id && !unit_inside(u) && tile_watched(m, c->player, u->tile);
 }
 
 static int credits_of(const Computer *c, const Match *m) { return m->players[c->player].credits; }
@@ -107,7 +119,7 @@ static void look_around(Computer *c, Match *m) {
     c->enemy = NOWHERE;
     for (int i = 0; i < m->building_count; i++) {
         const Building *b = m->buildings + i;
-        if (!b->id || !match_enemies(m, c->player, b->player))
+        if (!knows(c, m, b))
             continue;
         const int way = unit_goal_distance(m, c->home, b->tile);
         if (c->enemy == NOWHERE || way < best)
@@ -167,8 +179,9 @@ static int closed_around(const Match *m, int x, int y, const BuildingRule *rule)
     return parts > 1 || all - walls < WAY_OUT ? -1 : closed;
 }
 
-static int find_site(const Computer *c, const Match *m, BuildingType type) {
-    enum { CLOSED = 2 }; // so much worse for each closed tile around it, in half tiles
+// bare_cost: how much worse a place is for each of its tiles without concrete, in half tiles.
+static int find_site(const Computer *c, const Match *m, BuildingType type, int bare_cost) {
+    enum { CLOSED = 2 }; // so much worse for each closed tile around it
     const BuildingRule *rule = building_rules + type;
     const int x = c->home % m->width, y = c->home / m->width;
     const int near = rule->weapon.shot ? c->rally : c->home; // turrets stand in front
@@ -181,7 +194,7 @@ static int find_site(const Computer *c, const Match *m, BuildingType type) {
             if (bare == NO_SITE)
                 continue;
             const int middle = (j + rule->height / 2) * m->width + i + rule->width / 2;
-            const int way = 2 * unit_goal_distance(m, near, middle) + bare;
+            const int way = 2 * unit_goal_distance(m, near, middle) + bare_cost * bare;
             if (best != NOWHERE && way >= least)
                 continue;
             const int closed = closed_around(m, i, j, rule);
@@ -210,11 +223,13 @@ static int next_building(const Computer *c, const Match *m, const Building *yard
         {BUILDING_TURRET, have[BUILDING_TURRET] < 2},
         {BUILDING_SILO, full && have[BUILDING_SILO] < 4},
         {BUILDING_BARRACKS, !have[BUILDING_BARRACKS]},
-        {BUILDING_WOR, !have[BUILDING_WOR]},
+        // Two of them make more soldiers than are good for its tanks (Ordos can have both).
+        {BUILDING_WOR, !have[BUILDING_WOR] && (!have[BUILDING_BARRACKS] || rich || minutes >= 20)},
         {BUILDING_ROCKET_TURRET, have[BUILDING_ROCKET_TURRET] < 1 + minutes / 10 && have[BUILDING_ROCKET_TURRET] < 3},
         {BUILDING_TURRET, have[BUILDING_TURRET] < 2 + minutes / 10 && have[BUILDING_TURRET] < 4},
         {BUILDING_REFINERY, have[BUILDING_REFINERY] < style(c)->refineries && minutes >= 10},
         {BUILDING_REPAIR, !have[BUILDING_REPAIR] && minutes >= 8},
+        {BUILDING_HI_TECH, !have[BUILDING_HI_TECH] && have[BUILDING_REFINERY] > 1 && (rich || minutes >= 14)},
         {BUILDING_STARPORT, !have[BUILDING_STARPORT] && (rich || minutes >= 18)},
         {BUILDING_PALACE, !have[BUILDING_PALACE] && (rich || minutes >= 22)},
         {BUILDING_IX, !have[BUILDING_IX] && (rich || minutes >= 30)},
@@ -239,7 +254,7 @@ static bool upkeep(const Computer *c, Match *m, const Building *b, bool upgrade)
         return true;
     // A house without a refinery needs its credits for that.
     const int least = m->players[c->player].built >> BUILDING_REFINERY & 1 ? 50 : 600;
-    upgrade = upgrade && b->level < building_levels(b->type, m->players[c->player].house) &&
+    upgrade = upgrade && b->level < building_levels(b->type, (House)b->maker) &&
               credits > RESERVE + building_rules[b->type].cost / 2;
     const bool worn = 4 * b->hitpoints < 3 * full || (b->type == BUILDING_WINDTRAP && 10 * b->hitpoints < 9 * full);
     if (credits > least && b->hitpoints < full && (worn || upgrade)) {
@@ -253,10 +268,56 @@ static bool upkeep(const Computer *c, Match *m, const Building *b, bool upgrade)
     return false;
 }
 
+// Concrete for a building that is to stand there: the piece that covers the most
+// of what is bare, and where it goes. NOWHERE when all of it is covered.
+static int32_t next_slab(const Computer *c, const Match *m, const Building *yard, BuildingType type, int site, BuildingType *slab) {
+    const BuildingRule *rule = building_rules + type;
+    int32_t place = NOWHERE;
+    int most = 0;
+    for (int large = building_offers(m, yard, BUILDING_SLAB4); large >= 0; large--)
+        for (int j = 0; j + large < rule->height; j++)
+            for (int i = 0; i + large < rule->width; i++) {
+                const BuildingType piece = large ? BUILDING_SLAB4 : BUILDING_SLAB;
+                const int x = site % m->width + i, y = site / m->width + j;
+                if (building_site(m, piece, c->player, x, y) == NO_SITE)
+                    continue;
+                int covers = 0;
+                for (int k = 0; k < (large ? 4 : 1); k++)
+                    covers += building_tile_open(m, piece, x + k % 2, y + k / 2);
+                if (covers > most)
+                    most = covers, place = y * m->width + x, *slab = piece;
+            }
+    // A large one for a single tile would cost four times as much.
+    if (most == 1 && *slab == BUILDING_SLAB4)
+        for (int k = 0; k < 4; k++)
+            if (building_site(m, BUILDING_SLAB, c->player, place % m->width + k % 2, place / m->width + k / 2) != NO_SITE) {
+                *slab = BUILDING_SLAB;
+                return place + k / 2 * m->width + k % 2;
+            }
+    return place;
+}
+
 static void run_yard(Computer *c, Match *m, const Building *b, const Counts *n) {
     const BuildingId id = b->id;
-    if (b->ready) {
-        const int type = b->queue[0], site = find_site(c, m, type);
+    if (b->ready && (b->queue[0] == BUILDING_SLAB || b->queue[0] == BUILDING_SLAB4)) {
+        const BuildingType slab = b->queue[0];
+        const int type = next_building(c, m, b, n), site = type == NOWHERE ? NOWHERE : find_site(c, m, type, 1);
+        BuildingType piece = slab;
+        const int32_t place = site == NOWHERE ? NOWHERE : next_slab(c, m, b, type, site, &piece);
+        if (place != NOWHERE && piece == slab)
+            order_at(c, m, ORDER_PLACE, b, slab, place);
+        else // what comes next has changed since: it gets the credits back
+            order_at(c, m, ORDER_UNQUEUE, b, slab, NOWHERE);
+    } else if (b->ready) {
+        enum { COVERED = 20, WAITS = 20 * SECOND, SOON = 5 * SECOND };
+        const int type = b->queue[0], site = find_site(c, m, type, COVERED);
+        // Somebody stands on the concrete that was meant for it: it waits a while.
+        if (site != NOWHERE && building_site(m, type, c->player, site % m->width, site / m->width) > 0) {
+            if (m->tick >= c->blocked[type] + SOON)
+                c->blocked[type] = m->tick + WAITS;
+            if (m->tick < c->blocked[type])
+                return;
+        }
         if (site != NOWHERE) {
             order_at(c, m, ORDER_PLACE, b, type, site);
             return; // b may have moved
@@ -265,16 +326,26 @@ static void run_yard(Computer *c, Match *m, const Building *b, const Counts *n) 
         order_at(c, m, ORDER_UNQUEUE, b, type, NOWHERE);
     }
     b = match_building(m, id);
-    if (b->queue_count || upkeep(c, m, b, n->buildings[BUILDING_HEAVY_FACTORY] && n->buildings[BUILDING_REFINERY] > 1))
+    // The first upgrade at once: large slabs save it a lot of time.
+    if (b->queue_count || upkeep(c, m, b, !b->level || (n->buildings[BUILDING_HEAVY_FACTORY] && n->buildings[BUILDING_REFINERY] > 1)))
         return;
-    const int type = next_building(c, m, b, n);
-    if (type != NOWHERE)
-        order_at(c, m, ORDER_QUEUE, b, type, NOWHERE);
+    const int type = next_building(c, m, b, n), site = type == NOWHERE ? NOWHERE : find_site(c, m, type, 1);
+    if (type == NOWHERE)
+        return;
+    if (site == NOWHERE) {
+        c->blocked[type] = m->tick + MINUTE;
+        return;
+    }
+    // First the concrete below it.
+    BuildingType slab = BUILDING_SLAB;
+    const int32_t place = next_slab(c, m, b, type, site, &slab);
+    order_at(c, m, ORDER_QUEUE, b, place == NOWHERE ? type : (int)slab, NOWHERE);
 }
 
-static bool spice_left(const Match *m) {
+// There is some, or there may be.
+static bool spice_left(const Computer *c, const Match *m) {
     for (int i = 0; i < m->width * m->height; i++)
-        if (has_spice(m, i))
+        if (has_spice(m, i) || !tile_seen(m, c->player, i))
             return true;
     return false;
 }
@@ -285,16 +356,20 @@ static void run_factory(Computer *c, Match *m, const Building *b, const Counts *
         [UNIT_INFANTRY] = 2, [UNIT_TROOPERS] = 4, [UNIT_LAUNCHER] = 4,   [UNIT_DEVIATOR] = 2,
         [UNIT_TANK] = 4,     [UNIT_SIEGE_TANK] = 7, [UNIT_DEVASTATOR] = 7, [UNIT_SONIC_TANK] = 6,
         [UNIT_TRIKE] = 1,    [UNIT_RAIDER_TRIKE] = 1, [UNIT_QUAD] = 3,   [UNIT_SOLDIER] = 1, [UNIT_TROOPER] = 1};
-    if (b->queue_count || upkeep(c, m, b, n->buildings[BUILDING_REFINERY] > 1))
-        return;
-    const int *have = n->buildings, credits = credits_of(c, m);
+    const int *have = n->buildings;
     const bool heavy = b->type == BUILDING_HEAVY_FACTORY;
+    if (b->type == BUILDING_BARRACKS && have[BUILDING_WOR])
+        return;
+    // Without a yard at once: only a better factory makes the MCV for a new one.
+    if (b->queue_count || upkeep(c, m, b, have[BUILDING_REFINERY] > 1 || (heavy && !have[BUILDING_CONSTRUCTION_YARD])))
+        return;
+    const int credits = credits_of(c, m);
     if (building_offers(m, b, UNIT_MCV) && !have[BUILDING_CONSTRUCTION_YARD] && !n->units[UNIT_MCV]) {
         order_at(c, m, ORDER_QUEUE, b, UNIT_MCV, NOWHERE);
         return;
     }
     const int harvesters = style(c)->harvesters * have[BUILDING_REFINERY];
-    if (building_offers(m, b, UNIT_HARVESTER) && n->units[UNIT_HARVESTER] < harvesters && spice_left(m)) {
+    if (building_offers(m, b, UNIT_HARVESTER) && n->units[UNIT_HARVESTER] < harvesters && spice_left(c, m)) {
         order_at(c, m, ORDER_QUEUE, b, UNIT_HARVESTER, NOWHERE);
         return;
     }
@@ -322,6 +397,23 @@ static void run_factory(Computer *c, Match *m, const Building *b, const Counts *
     }
 }
 
+static bool wants_carryall(const Computer *c, const Counts *n) {
+    const int refineries = n->buildings[BUILDING_REFINERY], most = style(c)->carryalls;
+    return n->units[UNIT_CARRYALL] < (refineries < most ? refineries : most) && n->units[UNIT_HARVESTER];
+}
+
+// Aircraft: the army comes first.
+static void run_hi_tech(Computer *c, Match *m, const Building *b, const Counts *n) {
+    enum { SPARE = 2 * RESERVE };
+    if (b->queue_count || upkeep(c, m, b, n->buildings[BUILDING_IX]))
+        return;
+    const int credits = credits_of(c, m);
+    if (wants_carryall(c, n) && building_offers(m, b, UNIT_CARRYALL) && credits > RESERVE)
+        order_at(c, m, ORDER_QUEUE, b, UNIT_CARRYALL, NOWHERE);
+    else if (n->units[UNIT_THOPTER] < style(c)->thopters && building_offers(m, b, UNIT_THOPTER) && credits > SPARE)
+        order_at(c, m, ORDER_QUEUE, b, UNIT_THOPTER, NOWHERE);
+}
+
 // Buys what it lacks, and otherwise tanks when they are cheap.
 static void run_port(Computer *c, Match *m, const Building *b, const Counts *n) {
     enum { CHEAP = 8, AT_ONCE = 4 }; // tenths of the usual price; so many with one ship
@@ -332,9 +424,12 @@ static void run_port(Computer *c, Match *m, const Building *b, const Counts *n) 
     int wanted = NO_PRODUCT;
     if (!have[BUILDING_CONSTRUCTION_YARD] && !n->units[UNIT_MCV])
         wanted = UNIT_MCV;
-    else if (n->units[UNIT_HARVESTER] < harvesters && spice_left(m) &&
+    else if (n->units[UNIT_HARVESTER] < harvesters && spice_left(c, m) &&
              (!have[BUILDING_HEAVY_FACTORY] || building_price(m, b, UNIT_HARVESTER) <= unit_rules[UNIT_HARVESTER].cost))
         wanted = UNIT_HARVESTER;
+    else if (wants_carryall(c, n) && credits > RESERVE + unit_rules[UNIT_CARRYALL].cost && building_offers(m, b, UNIT_CARRYALL) &&
+             building_price(m, b, UNIT_CARRYALL) <= unit_rules[UNIT_CARRYALL].cost)
+        wanted = UNIT_CARRYALL;
     else if (n->army < style(c)->army) {
         static const UnitType liked[] = {UNIT_SIEGE_TANK, UNIT_LAUNCHER, UNIT_TANK};
         for (size_t i = 0; i < sizeof liked / sizeof *liked && wanted == NO_PRODUCT; i++)
@@ -357,7 +452,7 @@ static int32_t best_target(const Computer *c, const Match *m) {
     for (int i = 0; i < m->building_count; i++) {
         const Building *b = m->buildings + i;
         const int cost = b->type == BUILDING_CONSTRUCTION_YARD ? 1000 : building_rules[b->type].cost;
-        if (b->id && b->player == player && cost > most)
+        if (knows(c, m, b) && b->player == player && cost > most)
             best = middle_tile(m, b), most = cost;
     }
     return best;
@@ -383,6 +478,8 @@ static void run_base(Computer *c, Match *m) {
             run_port(c, m, b, &n);
         else if (b->type == BUILDING_PALACE)
             run_palace(c, m, b);
+        else if (b->type == BUILDING_HI_TECH)
+            run_hi_tech(c, m, b, &n);
         else if (building_rules[b->type].products[0] != NO_PRODUCT)
             run_factory(c, m, b, &n);
         else
@@ -391,6 +488,35 @@ static void run_base(Computer *c, Match *m) {
 }
 
 // ---- Units without a weapon ----
+
+// Somewhere it has not been yet and a unit can get to, or NOWHERE. The nearest of a
+// few by chance, so that nobody walks along the edge of what is known. again: it has
+// been everywhere, and now where nobody of it is.
+static int32_t place_unknown(Computer *c, Match *m, const Unit *u, bool again) {
+    bool (*const known)(const Match *, int, int) = again ? tile_watched : tile_seen;
+    enum { FEW = 6, TRIES = 200 };
+    const int all = m->width * m->height, region = search_region(m, u->type, u->tile);
+    int32_t best = NOWHERE;
+    int least = 0;
+    for (int i = 0, found = 0; i < TRIES && found < FEW; i++) {
+        const int32_t tile = (int32_t)draw(c, all);
+        if (known(m, c->player, tile) || search_region(m, u->type, tile) != region)
+            continue;
+        const int way = unit_goal_distance(m, u->tile, tile);
+        found++;
+        if (best == NOWHERE || way < least)
+            best = tile, least = way;
+    }
+    for (int tile = 0; tile < all && best == NOWHERE; tile++) // there is hardly any left
+        if (!known(m, c->player, tile) && search_region(m, u->type, tile) == region)
+            best = tile;
+    return best;
+}
+
+static int32_t unknown_place(Computer *c, Match *m, const Unit *u) {
+    const int32_t place = place_unknown(c, m, u, false);
+    return place == NOWHERE && m->fades ? place_unknown(c, m, u, true) : place;
+}
 
 static void run_workers(Computer *c, Match *m) {
     const bool yard = m->players[c->player].built >> BUILDING_CONSTRUCTION_YARD & 1;
@@ -403,9 +529,12 @@ static void run_workers(Computer *c, Match *m) {
         if (u->type == UNIT_HARVESTER) {
             for (int at = 0; at < m->width * m->height; at++) {
                 const int way = unit_goal_distance(m, u->tile, at);
-                if (has_spice(m, at) && (best == NOWHERE || way < least) && search_region(m, u->type, at) == region)
+                if (has_spice(m, at) && tile_seen(m, c->player, at) && (best == NOWHERE || way < least) &&
+                    search_region(m, u->type, at) == region)
                     best = at, least = way;
             }
+            if (best == NOWHERE)
+                best = unknown_place(c, m, u);
         } else if (u->type == UNIT_MCV && !yard) {
             const UnitId id = u->id;
             order_one(c, m, ORDER_DEPLOY, id, NOWHERE);
@@ -433,7 +562,8 @@ static bool strikes(const Computer *c, UnitId id) {
 }
 
 static bool fighter(const Computer *c, const Unit *u) {
-    return u->id && u->player == c->player && unit_rules[u->type].weapon.shot && !unit_inside(u) && !u->wild;
+    return u->id && u->player == c->player && unit_rules[u->type].weapon.shot && !unit_inside(u) && !u->wild &&
+           !unit_flies(u->type);
 }
 
 static bool rests(const Unit *u) {
@@ -465,6 +595,42 @@ static void run_others(const Computer *c, Match *m) {
     }
 }
 
+static bool scouts(const Computer *c, UnitId id) {
+    for (int i = 0; i < SCOUTS_MOST; i++)
+        if (c->scouts[i] == id)
+            return true;
+    return false;
+}
+
+// As long as it knows of no enemy its fastest units look for one.
+static void run_scouts(Computer *c, Match *m) {
+    const int wanted = c->enemy == NOWHERE ? style(c)->scouts + (int)(m->tick / TOO_LONG) : 0;
+    for (int i = 0; i < SCOUTS_MOST; i++) {
+        const Unit *u = match_unit(m, c->scouts[i]);
+        if (i >= wanted || !u || !fighter(c, u) || u->work) {
+            c->scouts[i] = 0;
+            u = NULL;
+        }
+        for (int k = 0; k < m->unit_count && i < wanted && !c->scouts[i]; k++) {
+            const Unit *other = m->units + k;
+            if (fighter(c, other) && rests(other) && !strikes(c, other->id) && !scouts(c, other->id) &&
+                (!u || unit_rules[other->type].speed > unit_rules[u->type].speed))
+                u = other;
+        }
+        if (!u)
+            continue;
+        c->scouts[i] = u->id;
+        // On to the next place as soon as it has seen this one.
+        if (u->mission == MISSION_CAPTURE || (!rests(u) && (u->goal == NOWHERE || !tile_watched(m, c->player, u->goal))))
+            continue;
+        const int32_t place = unknown_place(c, m, u);
+        if (place != NOWHERE)
+            order_one(c, m, ORDER_MOVE, u->id, place);
+        else
+            c->scouts[i] = 0;
+    }
+}
+
 static void advance(const Computer *c, Match *m, const UnitId *ids, int count, int tile) {
     if (count)
         match_order(m, &(Order){.kind = ORDER_ADVANCE, .player = c->player, .tile = tile, .units = ids, .count = count});
@@ -476,7 +642,7 @@ static int32_t intruder(const Computer *c, const Match *m) {
     int least = ALARM + 1;
     for (int i = 0; i < m->unit_count; i++) {
         const Unit *u = m->units + i;
-        if (!u->id || unit_inside(u) || !match_enemies(m, c->player, u->player))
+        if (!sees(c, m, u) || unit_flies(u->type) || !match_enemies(m, c->player, u->player))
             continue;
         for (int k = 0; k < m->building_count; k++) {
             const Building *b = m->buildings + k;
@@ -488,15 +654,16 @@ static int32_t intruder(const Computer *c, const Match *m) {
     return found;
 }
 
-// What the units and turrets of the player whose base is next have cost.
+// What the units and turrets that it has seen of the player whose base is next have cost.
 static int strength_of_enemy(const Computer *c, const Match *m) {
     const int player = m->buildings[m->tiles[c->enemy].building].player;
     int worth = 0;
     for (int i = 0; i < m->unit_count; i++)
-        if (m->units[i].id && m->units[i].player == player && unit_rules[m->units[i].type].weapon.shot)
+        if (sees(c, m, m->units + i) && m->units[i].player == player && unit_rules[m->units[i].type].weapon.shot &&
+            !unit_flies(m->units[i].type))
             worth += unit_rules[m->units[i].type].cost;
     for (int i = 0; i < m->building_count; i++)
-        if (m->buildings[i].id && m->buildings[i].player == player && building_rules[m->buildings[i].type].weapon.shot)
+        if (knows(c, m, m->buildings + i) && m->buildings[i].player == player && building_rules[m->buildings[i].type].weapon.shot)
             worth += 2 * building_rules[m->buildings[i].type].cost;
     return worth;
 }
@@ -509,8 +676,8 @@ static bool storm(const Computer *c, Match *m, int32_t from, UnitId *ids) {
     for (int i = 0; i < m->unit_count; i++) {
         const Unit *u = m->units + i;
         const int way = unit_goal_distance(m, from, u->tile);
-        if (u->id && unit_rules[u->type].weapon.shot && !unit_inside(u) && match_enemies(m, c->player, u->player) &&
-            way <= DEFENDERS && (best == NOWHERE || way < least))
+        if (sees(c, m, u) && unit_rules[u->type].weapon.shot && !unit_flies(u->type) &&
+            match_enemies(m, c->player, u->player) && way <= DEFENDERS && (best == NOWHERE || way < least))
             best = u->tile, least = way;
     }
     if (best != NOWHERE) {
@@ -525,7 +692,7 @@ static bool storm(const Computer *c, Match *m, int32_t from, UnitId *ids) {
     for (int i = 0; i < m->building_count; i++) {
         const Building *b = m->buildings + i;
         const int way = unit_goal_distance(m, from, b->tile), range = building_rules[b->type].weapon.range;
-        if (b->id && range && match_enemies(m, c->player, b->player) && way <= range + 3 && (best == NOWHERE || way < least))
+        if (knows(c, m, b) && range && way <= range + 3 && (best == NOWHERE || way < least))
             best = i, least = way;
     }
     if (best == NOWHERE)
@@ -533,7 +700,7 @@ static bool storm(const Computer *c, Match *m, int32_t from, UnitId *ids) {
     const Target turret = {TARGET_BUILDING, best, m->buildings[best].id};
     for (int i = 0; i < c->strike_count; i++) {
         const Unit *u = match_unit(m, c->strike[i]);
-        if (u->target.kind != TARGET_UNIT && u->target.id != turret.id && u->type != UNIT_DEVIATOR)
+        if (u->target.kind != TARGET_UNIT && u->target.id != turret.id && u->type != UNIT_DEVIATOR && u->mission != MISSION_CAPTURE)
             ids[count++] = u->id;
     }
     if (count)
@@ -581,11 +748,24 @@ static void run_strike(Computer *c, Match *m, UnitId *ids) {
     for (int i = 0; i < m->building_count; i++) {
         const Building *b = m->buildings + i;
         const int way = unit_goal_distance(m, first->tile, b->tile);
-        if (b->id && match_enemies(m, c->player, b->player) && (best == NOWHERE || way < least))
+        if (knows(c, m, b) && (best == NOWHERE || way < least))
             best = middle_tile(m, b), least = way;
     }
+    if (best == NOWHERE) // that base is gone: they look for the next one
+        best = unknown_place(c, m, first);
     if (best != NOWHERE)
         advance(c, m, ids, count, best);
+}
+
+// It stands beside a factory with somebody in it who cannot get out.
+static bool in_the_way(const Match *m, const Unit *u) {
+    for (int d = 0; d < 8; d++) {
+        const int beside = tile_beside(m, u->tile, d), slot = beside == NOWHERE ? NOWHERE : m->tiles[beside].building;
+        const Building *b = slot == NOWHERE ? NULL : m->buildings + slot;
+        if (b && b->player == u->player && b->type != BUILDING_CONSTRUCTION_YARD && b->ready)
+            return true;
+    }
+    return false;
 }
 
 static void run_army(Computer *c, Match *m) {
@@ -594,11 +774,11 @@ static void run_army(Computer *c, Match *m) {
     int count = 0, worth = 0;
     for (int i = 0; i < m->unit_count; i++) {
         const Unit *u = m->units + i;
-        if (!fighter(c, u) || strikes(c, u->id) || u->work)
+        if (!fighter(c, u) || strikes(c, u->id) || scouts(c, u->id) || u->work)
             continue;
         if (unit_goal_distance(m, u->tile, c->rally) <= 2 * GATHERED)
             worth += unit_rules[u->type].cost;
-        if (rests(u) && (danger != NOWHERE || unit_goal_distance(m, u->tile, c->rally) > GATHERED))
+        if (rests(u) && (danger != NOWHERE || unit_goal_distance(m, u->tile, c->rally) > GATHERED || in_the_way(m, u)))
             ids[count++] = u->id;
     }
     const uint32_t now = m->tick / SECOND;
@@ -623,7 +803,7 @@ static void run_army(Computer *c, Match *m) {
         c->stage = far > STAGE + FRONT ? (y + dy * STAGE / far) * m->width + x + dx * STAGE / far : NOWHERE;
         for (int i = 0; i < m->unit_count; i++) {
             const Unit *u = m->units + i;
-            if (!fighter(c, u) || u->work || unit_goal_distance(m, u->tile, c->rally) > 2 * GATHERED)
+            if (!fighter(c, u) || u->work || scouts(c, u->id) || unit_goal_distance(m, u->tile, c->rally) > 2 * GATHERED)
                 continue;
             if (c->strike_count == c->strike_room) {
                 c->strike_room = c->strike_room ? 2 * c->strike_room : 32;
@@ -637,10 +817,36 @@ static void run_army(Computer *c, Match *m) {
     free(ids);
 }
 
+// ---- The ornithopters ----
+
+// Together, all to the same target.
+static void run_thopters(const Computer *c, Match *m) {
+    const Style *s = style(c);
+    UnitId ids[16];
+    int count = 0, there = 0;
+    if (m->tick <= m->peace || m->tick < (uint32_t)s->peace * MINUTE)
+        return;
+    for (int i = 0; i < m->unit_count; i++) {
+        const Unit *u = m->units + i;
+        if (u->id && u->type == UNIT_THOPTER && u->player == c->player && !u->fuse) {
+            there++;
+            if (rests(u) && count < (int)(sizeof ids / sizeof *ids))
+                ids[count++] = u->id;
+        }
+    }
+    if (!count || (count < s->thopters && count < there)) // the others are still busy
+        return;
+    if (there < s->thopters / 2)
+        return;
+    const Target best = thopter_prey(m, c->player, c->home);
+    if (best.kind)
+        match_order(m, &(Order){.kind = ORDER_ATTACK, .player = c->player, .units = ids, .count = count, .target = best});
+}
+
 // The spice below a bloom on its side of the map, or below any when there is
 // hardly any left, comes out when somebody shoots at it.
 static void open_bloom(const Computer *c, Match *m) {
-    const int32_t bloom = terrain_bloom(m, c->home);
+    const int32_t bloom = terrain_bloom(m, c->player, c->home);
     if (bloom == NOWHERE || m->tick < m->peace)
         return;
     if (c->enemy != NOWHERE && unit_goal_distance(m, bloom, c->enemy) < unit_goal_distance(m, bloom, c->home) &&
@@ -665,6 +871,46 @@ static void open_bloom(const Computer *c, Match *m) {
                                 .target = {TARGET_BLOOM, bloom, 0}});
 }
 
+// Whoever is on foot and near goes into an enemy building that can be captured now.
+static void run_captures(const Computer *c, Match *m) {
+    enum { WITHIN = 8 };
+    for (int i = 0; i < m->building_count; i++) {
+        const Building *b = m->buildings + i;
+        const Target target = {TARGET_BUILDING, i, b->id};
+        if (!knows(c, m, b) || !building_weak(b))
+            continue;
+        const Unit *best = NULL;
+        int least = WITHIN + 1;
+        bool done = false;
+        for (int k = 0; k < m->unit_count && !done; k++) {
+            const Unit *u = m->units + k;
+            if (!fighter(c, u) || !unit_captures(m, u, target))
+                continue;
+            const int way = unit_goal_distance(m, u->tile, middle_tile(m, b));
+            done = u->mission == MISSION_CAPTURE && u->target.id == b->id;
+            if (way < least && u->mission != MISSION_CAPTURE)
+                best = u, least = way;
+        }
+        if (best && !done)
+            match_order(m, &(Order){.kind = ORDER_CAPTURE, .player = c->player, .units = &best->id, .count = 1, .target = target});
+    }
+}
+
+// Away from the worms: over rock nothing happens to them, and they come back by themselves.
+static void run_from_worms(const Computer *c, Match *m) {
+    for (int i = 0; i < m->unit_count; i++) {
+        const Unit *u = m->units + i;
+        if (!u->id || u->type != UNIT_HARVESTER || u->player != c->player || u->work != WORK_HARVEST)
+            continue;
+        bool near = false;
+        for (int k = 0; k < m->worm_count && !near; k++)
+            near = m->worms[k].there && unit_goal_distance(m, m->worms[k].tile, u->tile) <= style(c)->flees;
+        const Building *b = near ? refinery_for(m, u) : NULL;
+        if (b)
+            order_one(c, m, ORDER_MOVE, u->id, b->tile);
+    }
+}
+
 void computer_tick(Computer *c, Match *m) {
     // Not all of them in the same tick.
     if (m->tick % SECOND != (uint32_t)(c->player * 7 + 3) % SECOND)
@@ -675,6 +921,11 @@ void computer_tick(Computer *c, Match *m) {
         run_workers(c, m);
         open_bloom(c, m);
         run_others(c, m);
+        run_thopters(c, m);
     }
+    if (style(c)->flees)
+        run_from_worms(c, m);
+    run_scouts(c, m);
     run_army(c, m);
+    run_captures(c, m); // last, so that nobody is called back
 }

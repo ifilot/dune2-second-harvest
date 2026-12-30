@@ -22,13 +22,15 @@ static View v;
 static Ears ears;
 static Heard heard;
 
+static uint32_t seed = 4;
 static void start(bool watched) {
     skirmish_free(&game);
     view_close(&v);
-    game = skirmish_new(&(SkirmishSetup){.difficulty = NORMAL, .seed = 7, .side = 64, .house = HOUSE_ATREIDES, .players = 3, .watched = watched, .credits = 2500, .peace = 600});
+    game = skirmish_new(&(SkirmishSetup){.difficulty = NORMAL, .seed = seed, .side = 64, .house = HOUSE_ATREIDES, .players = 3, .watched = watched, .credits = 2500, .peace = 600});
     view_open(&v, NULL, 0);
     view_size(&v, 1280, 720);
     view_match(&v, game.match, 32 * 64 + 32);
+    v.all = true; // what is heard here is not where the player has been
     ears = (Ears){0};
 }
 
@@ -73,6 +75,11 @@ static int effects(void) {
     CHECK(only(SOUND_CANNON, 1) && fabs(heard.effects[0].side) < .02 && !heard.word && !heard.answer);
     listen(false);
     CHECK(!heard.effect_count); // once only
+    v.all = false; // in the fog
+    shot(SHOT_BULLET, UNIT_TANK, 0);
+    listen(false);
+    CHECK(!heard.effect_count);
+    v.all = true;
     shot(SHOT_BULLET, UNIT_SOLDIER, half - .5);
     listen(false);
     CHECK(only(SOUND_GUN, 1) && heard.effects[0].side > .9);
@@ -167,6 +174,44 @@ static int voice(void) {
     CHECK(says(WORD_HARKONNEN, WORD_STRUCTURE, WORD_DESTROYED));
     happens(NOISE_UNIT_LOST, 1, UNIT_SABOTEUR, 0);
     CHECK(says(WORD_SABOTEUR, WORD_DESTROYED, 0));
+    // A worm comes for somebody of the player.
+    happens(NOISE_WORM, 1, 0, NOBODY);
+    CHECK(says(0, 0, 0));
+    happens(NOISE_WORM, 0, 0, NOBODY);
+    CHECK(says(WORD_WARNING, WORD_WORM, 0));
+    happens(NOISE_WORM, 0, 0, NOBODY); // said just now
+    CHECK(says(0, 0, 0));
+    match_noise(m, (Noise){.kind = NOISE_BLAST, .type = BLAST_SWALLOW, .x = (int32_t)(v.x * 16) + 300, .y = (int32_t)(v.y * 16) + 300});
+    listen(true);
+    CHECK(heard.effect_count == 1 && heard.effects[0].sound == SOUND_SWALLOW);
+    // The radar, once for each change; not at the start, nor for who only watches.
+    v.all = false;
+    view_match(&v, m, 32 * 64 + 32);
+    Player *me = m->players;
+    view_step(&v, .1);
+    CHECK(says(0, 0, 0));
+    me->built |= 1u << BUILDING_OUTPOST;
+    me->power_made = me->power_used = 30;
+    view_step(&v, .1);
+    listen(true);
+    CHECK(only(SOUND_STATIC, 1) && !heard.word);
+    CHECK(says(WORD_RADAR, WORD_ON, 0));
+    view_step(&v, .1);
+    CHECK(says(0, 0, 0));
+    me->power_used++;
+    view_step(&v, .1);
+    CHECK(says(WORD_RADAR, WORD_OFF, 0));
+    v.all = true;
+    view_step(&v, .1);
+    CHECK(says(0, 0, 0));
+    me->built &= ~(1u << BUILDING_OUTPOST);
+    // A building that I lose to somebody or take; the name is that of who had it.
+    happens(NOISE_CAPTURED, 0, BUILDING_SILO, 1);
+    CHECK(says(WORD_ATREIDES, WORD_STRUCTURE, WORD_CAPTURED));
+    happens(NOISE_CAPTURED, 1, BUILDING_SILO, 0);
+    CHECK(says(WORD_ORDOS, WORD_STRUCTURE, WORD_CAPTURED));
+    happens(NOISE_CAPTURED, 1, BUILDING_SILO, 2);
+    CHECK(says(0, 0, 0));
     // An attack comes before what waits, and is not told again for two minutes.
     m->tick += 10 * TICKS;
     happens(NOISE_UNIT_LOST, 0, UNIT_TANK, 1);
@@ -182,6 +227,10 @@ static int voice(void) {
     CHECK(says(WORD_ATTACKED, 0, 0));
     happens(NOISE_NOTICE, 0, NOTICE_MISSILE, NOBODY);
     CHECK(says(WORD_WARNING, WORD_MISSILE, WORD_APPROACHING));
+    happens(NOISE_NOTICE, 0, NOTICE_SABOTEUR, NOBODY);
+    CHECK(says(WORD_WARNING, WORD_SABOTEUR, WORD_APPROACHING));
+    happens(NOISE_NOTICE, 0, NOTICE_SABOTEUR, NOBODY); // a second one beside it
+    CHECK(says(0, 0, 0));
     happens(NOISE_NOTICE, 0, NOTICE_DELIVERY, NOBODY);
     CHECK(says(WORD_FRIGATE, WORD_ARRIVED, 0));
     happens(NOISE_NOTICE, 0, NOTICE_PALACE, NOBODY);
@@ -268,6 +317,7 @@ static int credits(void) {
 // listens, and the voice leaves time in between.
 static int whole_match(void) {
     enum { MINUTES = 30, WORD_TICKS = 45 };
+    seed = 5; // one in which the player is attacked
     start(true);
     for (int i = 0; i < MINUTES * 60 * TICKS; i++)
         skirmish_tick(&game);
@@ -286,11 +336,11 @@ static int whole_match(void) {
             many[heard.word]++, spoken++, until = i + WORD_TICKS;
     }
     CHECK(match_sum(game.match) == sum);
-    CHECK(many[WORD_CONSTRUCTED] > 5 && many[WORD_DEPLOYED] > 5 && many[WORD_ATTACKED] && many[WORD_DESTROYED]);
-    CHECK(many[WORD_ATTACKED] <= MINUTES / 2 && spoken * WORD_TICKS < MINUTES * 60 * TICKS / 3);
     printf("%d minutes: %d words, the voice speaks %d%% of the time; %d buildings ready, %d deployed, %d attacks, %d destroyed\n",
            MINUTES, spoken, 100 * spoken * WORD_TICKS / (MINUTES * 60 * TICKS), many[WORD_CONSTRUCTED], many[WORD_DEPLOYED],
            many[WORD_ATTACKED], many[WORD_DESTROYED]);
+    CHECK(many[WORD_CONSTRUCTED] > 5 && many[WORD_DEPLOYED] > 5 && many[WORD_ATTACKED] && many[WORD_DESTROYED]);
+    CHECK(many[WORD_ATTACKED] <= MINUTES / 2 && spoken * WORD_TICKS < MINUTES * 60 * TICKS / 3);
     return 0;
 }
 

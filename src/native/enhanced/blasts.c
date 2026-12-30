@@ -29,6 +29,8 @@ static const struct {
     [BLAST_VEHICLE_SMOKE] = {{{183, 3}, {203, 3}}, 0, 168, 15},
     [BLAST_WHEELED] = {{{151, 7}, {152, 7}}, 0, 0, 0},
     [BLAST_BARRAGE] = {{{188, 7}, {189, 3}, {190, 3}, {191, 3}, {192, 3}}, 60, 0, 0},
+    [BLAST_AIRCRAFT] = {{{203, 3}, {207, 3}}, 0, 0, 0},
+    [BLAST_SWALLOW] = {{{218, 15}, {219, 15}, {220, 15}, {221, 15}, {222, 30}}, 0, 0, 0},
     [BLAST_COLLAPSE] = {{{188, 7}, {189, 3}, {190, 3}, {191, 3}, {192, 3}}, 60, 0, 0},
     [BLAST_BUILDING_SMOKE] = {{{183, 3}, {184, 3}}, 0, 180, 20}};
 
@@ -62,7 +64,7 @@ void paint_remains(const View *v, Surface s, int left, int top) {
                           m->tiles[at].ground != GROUND_SLAB && m->tiles[at].ground != GROUND_PARTIAL_ROCK;
         int x, y;
         middle(v, b->x, b->y, left, top, &x, &y);
-        if (!seen(&s, x, y))
+        if (!seen(&s, x, y) || !view_watches(v, at))
             continue;
         if (b->kind == BLAST_WRECK && age < wreck[WRECK_TIMES - 1]) {
             const int image = age < wreck[0] ? 0 : age < wreck[1] ? 1 : 2;
@@ -73,6 +75,11 @@ void paint_remains(const View *v, Surface s, int left, int top) {
             const bool one = b->type == UNIT_SOLDIER || b->type == UNIT_TROOPER;
             const int image = b->kind == BLAST_CRUSHED ? (sand ? 4 : 5) : (one ? 0 : 2) + age / BODY_TIME;
             paint_over(s, v->art, v->art->body[image], x - TILE_DOTS / 2, y - TILE_DOTS / 2, house);
+        } else if (b->kind == BLAST_FALLEN) {
+            if (age >= (sand ? 2 : 1) * BODY_TIME || m->tiles[at].building != NOWHERE)
+                continue;
+            const int image = (b->type == UNIT_CARRYALL ? 3 : 0) + (sand ? 1 + age / BODY_TIME : 0);
+            paint_over(s, v->art, v->art->fallen[image], at % m->width * TILE_DOTS - left, at / m->width * TILE_DOTS - top, house);
         } else if (b->kind == BLAST_RUBBLE && age < 300) {
             const BuildingRule *rule = building_rules + b->type;
             for (int k = 0; k < rule->width * rule->height; k++) {
@@ -88,6 +95,44 @@ void paint_remains(const View *v, Surface s, int left, int top) {
     }
 }
 
+static bool shot_seen(const View *v, const Shot *shot) {
+    const int x = shot->x / TILE, y = shot->y / TILE;
+    return shot->x >= 0 && shot->y >= 0 && x < v->match->width && y < v->match->height && view_watches(v, y * v->match->width + x);
+}
+
+// The ground below the shape of a sprite trembles.
+static void tremble(const View *v, Surface s, int sprite, int x, int y) {
+    const Shape *shape = v->art->sprites + sprite;
+    for (int row = 0; row < shape->height; row++)
+        for (int column = 0; column < shape->width; column++) {
+            const int to_x = x - shape->width / 2 + column, to_y = y - shape->height / 2 + row;
+            const int from = to_x + ((int)v->match->tick / 2 + row) % 3 + 1;
+            if (shape->pixels && shape->pixels[row * shape->width + column] && to_x >= 0 && to_y >= 0 &&
+                from < s.width && to_y < s.height)
+                dot(s, to_x, to_y, s.pixels[(size_t)to_y * s.pitch + from]);
+        }
+}
+
+// All that is seen of a sandworm: where it is and was, a tile apart.
+void paint_worms(const View *v, Surface s, double fraction, int left, int top) {
+    enum { WORM = 161, PARTS = 3 };
+    const Match *m = v->match;
+    for (int i = 0; i < m->worm_count; i++) {
+        const Worm *w = m->worms + i;
+        if (!view_sees_worm(v, w))
+            continue;
+        const int way[PARTS + 1] = {w->behind[1], w->behind[0], w->tile, w->next == NOWHERE ? w->tile : w->next};
+        const double part = w->duration ? (w->elapsed + fraction) / w->duration : 0;
+        for (int k = 0; k < PARTS; k++) {
+            const int from = way[k], to = way[k + 1], x = from % m->width, y = from / m->width;
+            const int at_x = (int)((x + (to % m->width - x) * part) * TILE_DOTS) + TILE_DOTS / 2 - left;
+            const int at_y = (int)((y + (to / m->width - y) * part) * TILE_DOTS) + TILE_DOTS / 2 - top;
+            if (seen(&s, at_x, at_y))
+                tremble(v, s, WORM, at_x, at_y);
+        }
+    }
+}
+
 static void paint_shot(const View *v, Surface s, const Shot *shot, double fraction, int left, int top) {
     static const uint8_t turned[16][2] = {{0, 0}, {1, 0}, {2, 0}, {3, 0}, {4, 0}, {3, FLIP}, {2, FLIP}, {1, FLIP},
                                           {0, FLIP}, {1, FLIP | MIRROR}, {2, FLIP | MIRROR}, {3, FLIP | MIRROR},
@@ -97,20 +142,12 @@ static void paint_shot(const View *v, Surface s, const Shot *shot, double fracti
     int x, y;
     middle(v, shot->old_x + (int32_t)((shot->x - shot->old_x) * part),
            shot->old_y + (int32_t)((shot->y - shot->old_y) * part), left, top, &x, &y);
-    if (shot->fresh || !seen(&s, x, y))
+    if (shot->fresh || !seen(&s, x, y) || !shot_seen(v, shot))
         return;
     if (shot->type == SHOT_BULLET) {
         paint_sprite(s, v->art, shot->power > 15 ? 175 : 174, x, y, 0, 0);
-    } else if (shot->type == SHOT_SONIC) { // the ground trembles where the sound is
-        const Shape *shape = v->art->sprites + 160 + (shot->power > 15);
-        for (int row = 0; row < shape->height; row++)
-            for (int column = 0; column < shape->width; column++) {
-                const int to_x = x - shape->width / 2 + column, to_y = y - shape->height / 2 + row;
-                const int from = to_x + ((int)m->tick / 2 + row) % 3 + 1;
-                if (shape->pixels && shape->pixels[row * shape->width + column] && to_x >= 0 && to_y >= 0 &&
-                    from < s.width && to_y < s.height)
-                    dot(s, to_x, to_y, s.pixels[(size_t)to_y * s.pitch + from]);
-            }
+    } else if (shot->type == SHOT_SONIC) {
+        tremble(v, s, 160 + (shot->power > 15), x, y);
     } else {
         const uint8_t *way = turned[(uint8_t)(shot->heading + 8) / 16];
         const int flame = shot->type == SHOT_DEATH_HAND ? 0 : m->tick / 3 % 2 * 5;
@@ -126,7 +163,7 @@ void paint_blasts(const View *v, Surface s, double fraction, int left, int top) 
         const Blast *b = m->blasts + i;
         int age = (int)(m->tick - b->tick) - blast_late(b->kind, b->x, b->y, b->tick), x, y, image = 0;
         middle(v, b->x, b->y, left, top, &x, &y);
-        if (age < 0 || !seen(&s, x, y))
+        if (age < 0 || !seen(&s, x, y) || !view_watches(v, b->y / TILE * m->width + b->x / TILE))
             continue;
         for (int k = 0; k < FRAMES && !image && looks[b->kind].frames[k].ticks; k++) {
             if (age < looks[b->kind].frames[k].ticks)

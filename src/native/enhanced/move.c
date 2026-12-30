@@ -40,8 +40,10 @@ int step_time(UnitType type, Ground ground, bool slanting, bool weak, int load) 
     if (type == UNIT_HARVESTER)
         speed = share(speed, 255 - load);
     speed = share(unit_rules[type].speed, speed);
-    if (!speed)
-        return 0;
+    return speed ? speed_time(speed, slanting) : 0;
+}
+
+int speed_time(int speed, bool slanting) {
     // In each round it goes step times 1/16 tile, but only in rate of 256
     // rounds. The rest of the division is lost, so all speeds from 16 to 31 are
     // the same.
@@ -97,6 +99,7 @@ void move_unit(Match *m, Unit *u) {
         m->tiles[u->tile].unit = NOWHERE;
     u->tile = u->next;
     u->next = NOWHERE;
+    unit_sees(m, u);
     Unit *under = match_unit(m, u->crushes);
     u->crushes = 0;
     if (under && (under->tile == u->tile || under->next == u->tile))
@@ -134,7 +137,7 @@ void unit_step(Match *m, Unit *u, int next) {
                             u->load);
 }
 
-bool unit_inside(const Unit *u) { return u->work == WORK_UNLOAD; }
+bool unit_inside(const Unit *u) { return u->work == WORK_UNLOAD || u->work == WORK_CARRIED; }
 
 void unit_go(Match *m, Unit *u, int tile) {
     (void)m;
@@ -234,6 +237,6 @@ void decide_unit(Match *m, Unit *u) {
         }
         u->crushes = other->id;
     }
+    u->path_count--; // first: the step can end foreign control, and with it the way
     unit_step(m, u, next);
-    u->path_count--;
 }

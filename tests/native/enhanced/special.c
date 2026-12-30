@@ -303,6 +303,10 @@ static bool palace(void) {
         match_order(m, &(Order){.kind = ORDER_ATTACK, .units = &id, .count = 1, .target = to});
         for (int i = 0; i < 90 && match_unit(m, id); i++) run(m, SECOND);
         CHECK(!match_unit(m, id));
+        // What is counted: a windtrap of 300 credits. The saboteur has done its work and is not lost.
+        const Tally mine = m->players[0].tally, other = m->players[1].tally;
+        CHECK(!mine.units_lost && !mine.units && !mine.buildings_lost && mine.buildings == (what == 0) && mine.worth == (what ? 0 : 3));
+        CHECK(!other.units && !other.buildings && other.buildings_lost == (what == 0) && other.worth == (what ? 0 : -3));
         if (what == 0)
             CHECK(!match_building(m, trap));
         else if (what == 1)
@@ -320,11 +324,47 @@ static bool palace(void) {
     return true;
 }
 
+// Its victim is told when it can be seen, once for each of them; nobody else.
+static bool seen_coming(void) {
+    for (int fades = 0; fades < 2; fades++) {
+        Match *m = flat(HOUSE_ORDOS, 1000, 1);
+        put(m, BUILDING_CONSTRUCTION_YARD, 1, 50, 50);
+        const Building *trap = put(m, BUILDING_WINDTRAP, 1, 48, 50);
+        m->fog = true;
+        m->fades = fades;
+        for (int i = 0; i < SIDE * SIDE; i++)
+            m->tiles[i].seen = m->tiles[i].watched = 0;
+        match_see(m, 1, trap->tile, 6);
+        UnitId ids[2] = {match_place(m, UNIT_SABOTEUR, 0, 20, 50, 0), match_place(m, UNIT_SABOTEUR, 0, 10, 50, 0)};
+        run(m, 2 * SECOND);
+        CHECK(!m->players[1].notice && !m->units[0].warned);
+        int told = 0, near = 0;
+        uint32_t heard = m->noise_count;
+        go(m, ORDER_MOVE, ids, 2, AT(47, 50));
+        for (int i = 0; i < 180 * TICKS; i++) {
+            match_tick(m);
+            for (; heard != m->noise_count; heard++) {
+                const Noise *n = m->noises + heard % NOISES;
+                if (n->kind != NOISE_NOTICE)
+                    continue;
+                CHECK(n->type == NOTICE_SABOTEUR && n->player == 1 && told < 2);
+                near = unit_goal_distance(m, m->players[1].hit, trap->tile);
+                CHECK(fades ? near <= 3 : near >= 5 && near <= 7); // a windtrap sees two tiles far
+                told++;
+            }
+        }
+        CHECK(told == 2 && !m->players[0].notice);
+        match_free(m);
+    }
+    return true;
+}
+
 int main(void) {
     bool good = repairs();
     good &= prices();
     good &= ships();
     good &= palace();
+    good &= seen_coming();
     puts(good ? "PASS" : "FAIL");
     return !good;
 }

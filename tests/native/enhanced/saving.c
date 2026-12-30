@@ -19,7 +19,7 @@ enum { MINUTE = 60 * TICKS };
 
 static Skirmish start(uint32_t seed, int side, int players, bool watched) {
     return skirmish_new(&(SkirmishSetup){.seed = seed, .side = side, .house = (House)(seed % 3), .players = players,
-                                         .watched = watched, .difficulty = (Difficulty)(seed % DIFFICULTIES), .credits = 5000, .peace = MINUTE});
+                                         .watched = watched, .difficulty = (Difficulty)(seed % DIFFICULTIES), .credits = 5000, .peace = MINUTE, .fades = seed % 2, .worms = true});
 }
 
 static Record written(Skirmish *s) {
@@ -40,7 +40,7 @@ static bool same(Skirmish *a, Skirmish *b) {
 
 // What a save has to come through. seen: what there was in the matches that were
 // saved, so that this check notices when it has become too easy.
-enum { SHOTS, WRECKS, PATHS, DOCKED, STRIKES, STAGED, QUEUES, SHIPS, WALKING, FIGHTING, DEVIATED, CRUSHING, KINDS_SEEN };
+enum { SHOTS, WRECKS, PATHS, DOCKED, STRIKES, STAGED, QUEUES, SHIPS, WALKING, FIGHTING, DEVIATED, CRUSHING, WORMS, HUNTED, ALARMED, KINDS_SEEN };
 static int seen[KINDS_SEEN];
 static void look(const Skirmish *s) {
     const Match *m = s->match;
@@ -54,6 +54,11 @@ static void look(const Skirmish *s) {
         seen[FIGHTING] += u->target.kind == TARGET_UNIT;
         seen[DEVIATED] += u->deviation > 0;
         seen[CRUSHING] += u->crushes != 0;
+        seen[ALARMED] += u->alarm != ALARM_NONE;
+    }
+    for (int i = 0; i < m->worm_count; i++) {
+        seen[WORMS] += m->worms[i].there;
+        seen[HUNTED] += m->worms[i].prey != 0;
     }
     for (int i = 0; i < m->building_count; i++) {
         seen[QUEUES] += m->buildings[i].queue_count > 0;
@@ -111,9 +116,23 @@ static bool seldom(void) {
         u->fuse = 7 * i;
         u->wild = u->second = i % 2;
     }
+    for (int i = 0; i < 2; i++)
+        s.match->players[i].tally = (Tally){1000 + i, 200 + i, 30 + i, 40 + i, 5 + i, -60 - i};
+    s.match->units[0].warned = 2;
     Record r = written(&s);
     r.reads = true;
-    CHECK(record_skirmish(&r, &other) && same(&s, &other));
+    CHECK(record_skirmish(&r, &other) && same(&s, &other) && other.match->units[0].warned == 2);
+    for (int i = 0; i < 2; i++)
+        CHECK(!memcmp(&s.match->players[i].tally, &other.match->players[i].tally, sizeof(Tally)));
+    // How it went, too.
+    Results results = skirmish_results(s.match), again = {0};
+    Record of_results = {0};
+    CHECK(results.count == 2 && results.tick == s.match->tick);
+    record_results(&of_results, &results);
+    of_results.reads = true;
+    record_results(&of_results, &again);
+    CHECK(!of_results.bad && of_results.at == of_results.size && !memcmp(&results, &again, sizeof results));
+    free(of_results.data);
     for (int i = 0; i < s.match->unit_count; i++) {
         const Unit *u = other.match->units + i;
         CHECK(!u->id || (u->deviation == 40 + i && u->crushes == 0xfffffff0u + (UnitId)i && u->home == i % 2 && u->fuse == 7 * i &&
@@ -203,7 +222,7 @@ int main(void) {
     good = good && goes_on(1, 64, 2, false, 24) && goes_on(2, 64, 4, true, 40) && goes_on(3, 96, 3, true, 40) &&
            goes_on(5, 64, 3, true, 40) && goes_on(8, 128, 4, true, 40);
     static const char *const names[KINDS_SEEN] = {"shots", "explosions", "ways", "in a building", "attacks", "gathering", "queues",
-                                                  "ships", "driving", "aiming", "deviated", "crushing"};
+                                                  "ships", "driving", "aiming", "deviated", "crushing", "worms", "hunted", "alarmed"};
     for (int i = 0; good && i < KINDS_SEEN; i++)
         printf("%s%d %s", i ? ", " : "saved with ", seen[i], names[i]);
     puts("");

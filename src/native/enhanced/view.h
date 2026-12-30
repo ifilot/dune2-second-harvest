@@ -32,6 +32,7 @@ typedef struct {
     const Art *art;
     Match *match;
     int player;
+    bool all;          // there is no fog for who only watches
     int width, height; // of the window, in its dots
     int zoom;          // dots of the window for one of the map
     double x, y;       // the dot of the map at the upper left corner
@@ -49,6 +50,7 @@ typedef struct {
     bool placing;        // what it has ready is at the pointer
     bool launching;      // the left button aims the missile of the palace
     bool aiming;         // the left button sends the selected units off to fight
+    bool capturing;      // or those on foot into an enemy building
     double seconds;                         // since the start
     double clicked;                         // when, for a double click
     UnitId clicked_on;
@@ -57,7 +59,10 @@ typedef struct {
     bool ordered_attack;
     double grouped;                         // when a numbered group was selected, and which
     int grouped_number;
+    bool radar;                             // the small map shows all
+    double radar_since;                     // when that changed
     // For who listens (sounds.h): what the player has just done.
+    int radar_told;                         // 1 it went on, -1 off
     int counted;                            // the counter of the credits: 1 it went up, -1 down
     enum { ASK_NOTHING, ASK_WHO, ASK_MOVE, ASK_FIGHT, ASK_OTHER, ASK_PLACED } ask;
     int32_t credits;                        // as the counter shows them: it runs after what there is
@@ -90,6 +95,8 @@ Cursor view_cursor(const View *v); // what a click would do
 void view_stop(View *v);             // the selected ones
 void view_deploy(View *v);
 void view_destruct(View *v);
+void view_hunt(View *v); // the ornithopters of them
+void view_capture(View *v); // the next click says which building
 void view_select_all(View *v);
 void view_group(View *v, int number, bool store); // twice in a row: looks at it too
 bool view_clear(View *v); // nothing to place, or nothing selected; false when that was so already
@@ -116,6 +123,7 @@ int panel_cells(const View *v, Cell *cells); // gives their number, 0 when it ma
 void panel_paint(View *v);
 bool panel_cell_at(const View *v, Cell *cell); // the one below the pointer
 bool panel_covers(const View *v);              // the pointer is on something of the panel
+bool small_map_at(const View *v);              // the small map
 bool panel_menu_at(const View *v);             // the button of the menu is below the pointer
 int whole(double value);
 int color_of(const Match *m, int player);
@@ -125,6 +133,7 @@ int32_t placing_tile(const View *v);                 // the upper left one at th
 void paint_ships(const View *v, Surface s, double fraction, int left, int top);
 // blasts.c; left, top: the dot of the map at the corner of the surface.
 void paint_remains(const View *v, Surface s, int left, int top);
+void paint_worms(const View *v, Surface s, double fraction, int left, int top);
 void paint_blasts(const View *v, Surface s, double fraction, int left, int top);
 int smoke_image(uint32_t tick);
 int blast_late(BlastKind kind, int32_t x, int32_t y, uint32_t tick); // ticks until it is seen
@@ -137,5 +146,10 @@ BuildingId own_building_at_pointer(const View *v);
 bool in_drag(const View *v, const Unit *u); // it would be selected
 void unit_dot(const Match *m, const Unit *u, double fraction, int *x, int *y); // of the map
 Rect small_map(const View *v); // in dots of the panel
+bool view_sees(const View *v, int tile);           // it is not in the fog
+bool view_watches(const View *v, int tile);        // nor grey
+bool view_knows(const View *v, const Building *b); // it has been seen
+bool view_sees_unit(const View *v, const Unit *u); // by the tile that it is above now
+bool view_sees_worm(const View *v, const Worm *w);
 Rect drag_rect(const View *v); // in dots of the map
 bool is_dragging(const View *v);

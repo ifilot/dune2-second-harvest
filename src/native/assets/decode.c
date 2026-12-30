@@ -210,17 +210,19 @@ Shape *shp_decode(Span file, int *count) {
 Movie wsa_head(Span file) {
     Movie m = {(int)word_at(file, 0), (int)word_at(file, 2), (int)word_at(file, 4),
                (int)word_at(file, 6)};
-    need(m.frames && m.width && m.width <= 320 && m.height && m.height <= 200,
+    // Of v1.07: two bytes more than in v1.0, for flags. 1: a palette follows.
+    need(!word_at(file, 8) && m.frames && m.width && m.width <= 320 && m.height && m.height <= 200,
          "an animation has another format");
     return m;
 }
 
 void wsa_decode(Span file, const uint8_t *seed, uint8_t *to, int frames) {
+    enum { WSA_HEAD = 10 };
     Movie m = wsa_head(file);
     size_t size = (size_t)m.width * m.height;
     uint8_t *delta = decode_room(65536);
     for (int i = 0; i < frames; i++, to += size) {
-        uint32_t from = long_at(file, 8 + 4 * (size_t)i), end = long_at(file, 12 + 4 * (size_t)i);
+        uint32_t from = long_at(file, WSA_HEAD + 4 * (size_t)i), end = long_at(file, WSA_HEAD + 4 + 4 * (size_t)i);
         if (i)
             memcpy(to, to - size, size);
         else if (seed)

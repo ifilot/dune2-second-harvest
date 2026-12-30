@@ -93,6 +93,8 @@ static void regions_find(Match *m) {
 }
 
 int search_region(Match *m, UnitType type, int tile) {
+    if (unit_flies(type))
+        return 1; // everywhere
     if (!m->search->regions_known)
         regions_find(m);
     return m->search->region[kind_of(type)][tile];
@@ -232,6 +234,50 @@ PathResult path_find(Match *m, Unit *u, bool near) {
         u->path[u->path_count++] = s->from[tile];
     }
     return PATH_FOUND;
+}
+
+static uint32_t new_search(Search *s) {
+    if (!++s->number) { // after 2^32 searches
+        memset(s->seen, 0, s->tiles * sizeof *s->seen);
+        s->number = 1;
+    }
+    return s->number;
+}
+
+int search_sand(Match *m, int from, int steps) {
+    Search *s = m->search;
+    const uint32_t mine = new_search(s);
+    int end = 0;
+    s->seen[from] = mine;
+    s->cost[from] = 0;
+    s->queue[end++] = from;
+    for (int at = 0; at < end && s->cost[s->queue[at]] < (uint32_t)steps; at++)
+        for (int d = 0; d < 8; d++) {
+            const int here = s->queue[at], way = (d * 2 + d / 4) % 8, beside = tile_beside(m, here, way); // straight ones first
+            if (beside == NOWHERE || s->seen[beside] == mine || !worm_ground(m->tiles[beside].ground))
+                continue;
+            s->seen[beside] = mine;
+            s->cost[beside] = s->cost[here] + 1;
+            s->from[beside] = (uint8_t)way;
+            s->queue[end++] = beside;
+        }
+    return end;
+}
+
+int search_sand_tile(const Match *m, int number) { return m->search->queue[number]; }
+
+int search_sand_way(const Match *m, int tile) {
+    const Search *s = m->search;
+    return s->seen[tile] == s->number ? (int)s->cost[tile] : -1;
+}
+
+int search_sand_step(const Match *m, int from, int tile) {
+    int before = tile;
+    while (tile != from) {
+        before = tile;
+        tile = tile_beside(m, tile, (m->search->from[tile] + 4) % 8);
+    }
+    return before;
 }
 
 int search_largest(Match *m) {

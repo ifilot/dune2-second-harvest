@@ -27,7 +27,11 @@ enum {
     COIN_DARK, // and five more
     SMALL_GROUND = 24, // of the small map, by Ground
     SMALL_HOUSE = 40,  // and by player
-    PICTURES = 48,     // from here on those of the pictures, as they are needed
+    SMALL_GREY = 48,   // the ground where nobody watches
+    POWER_BLUE = 64,   // behind the lightning, and three more
+    POWER_RED = 68,    // the same when there is too little power
+    NOISE = 72,        // of the radar that goes on or off, and nine more
+    PICTURES = 82,     // from here on those of the pictures, as they are needed
 };
 enum { HOUSE_FIRST = 144, HOUSE_STEP = 16 }; // in the colours of the game
 enum { BORDER = 10, WIDE = 36, HIGH = 28, TOP = 42, BUTTONS = 18 };
@@ -37,7 +41,8 @@ static const uint8_t unit_icons[UNIT_TYPES] = {
     [UNIT_INFANTRY] = 93,   [UNIT_TROOPERS] = 103,   [UNIT_SOLDIER] = 102, [UNIT_TROOPER] = 88,
     [UNIT_LAUNCHER] = 85,   [UNIT_DEVIATOR] = 98,    [UNIT_TANK] = 90,     [UNIT_SIEGE_TANK] = 84,
     [UNIT_DEVASTATOR] = 87, [UNIT_SONIC_TANK] = 91,  [UNIT_TRIKE] = 92,    [UNIT_RAIDER_TRIKE] = 99,
-    [UNIT_QUAD] = 86,       [UNIT_HARVESTER] = 100,  [UNIT_MCV] = 101};
+    [UNIT_QUAD] = 86,       [UNIT_HARVESTER] = 100,  [UNIT_MCV] = 101,
+    [UNIT_CARRYALL] = 89,   [UNIT_THOPTER] = 97};
 // Those of the buildings are in the order of their types but for the large slab.
 static int building_icon(int type) {
     return type == BUILDING_SLAB    ? BUILDING_ICON
@@ -115,16 +120,17 @@ static int digits_of(int number) {
     return count;
 }
 
-enum { COIN = 26, COIN_OUT = 12 }; // its size, and how much of it is outside of the box
+enum { EMBLEM = 26, EMBLEM_OUT = 12 }; // the coin and the lightning: the size, and how much is outside of the box
 
+// Room for five digits at least, so that what is beside it seldom moves.
 static Rect credits_box(const View *v) {
-    const int digits = digits_of(v->credits), w = 12 * (digits < 4 ? 4 : digits) + COIN + 10; // with the coin
+    const int digits = digits_of(v->credits), w = 12 * (digits < 5 ? 5 : digits) + EMBLEM + 10; // with the coin
     return (Rect){v->layers[LAYER_PANEL].picture.width - BORDER - w, BORDER, w, 26};
 }
 
 static Rect power_box(const View *v) {
     const Player *p = v->match->players + v->player;
-    const int w = 42 + 12 * (digits_of(p->power_used) + digits_of(p->power_made));
+    const int w = EMBLEM + 18 + 12 * (digits_of(p->power_used) + digits_of(p->power_made));
     return (Rect){credits_box(v).x - 6 - w, BORDER, w, 26};
 }
 
@@ -140,6 +146,11 @@ bool panel_covers(const View *v) {
 
 // ---- The picture ----
 
+// Those of the game that STATIC.WSA has, but for the black.
+enum { NOISES_USED = 10 };
+static const uint8_t noise_colors[NOISES_USED] = {13, 14, 15, 128, 129, 130, 131, 132, 133, 134};
+_Static_assert(NOISE + NOISES_USED == PICTURES, "the colours of the radar need another room");
+
 static void panel_colors(View *v) {
     static const uint8_t own[][4] = {
         [CLEAR] = {0, 0, 0, 0},           [SHADE] = {16, 12, 10, 190},
@@ -153,7 +164,11 @@ static void panel_colors(View *v) {
         [GREY] = {150, 156, 163, 255},    [AWAY] = {22, 27, 32, 170},
         [COIN_DARK] = {48, 26, 4, 255},   [COIN_DARK + 1] = {96, 56, 12, 255},
         [COIN_DARK + 2] = {150, 100, 26, 255}, [COIN_DARK + 3] = {176, 125, 34, 255},
-        [COIN_DARK + 4] = {206, 150, 48, 255}, [COIN_DARK + 5] = {255, 240, 190, 255}};
+        [COIN_DARK + 4] = {206, 150, 48, 255}, [COIN_DARK + 5] = {255, 240, 190, 255},
+        [POWER_BLUE] = {10, 22, 40, 255},      [POWER_BLUE + 1] = {20, 44, 76, 255},
+        [POWER_BLUE + 2] = {34, 72, 116, 255}, [POWER_BLUE + 3] = {64, 116, 166, 255},
+        [POWER_RED] = {44, 8, 6, 255},         [POWER_RED + 1] = {88, 18, 12, 255},
+        [POWER_RED + 2] = {136, 34, 22, 255},  [POWER_RED + 3] = {190, 66, 44, 255}};
     _Static_assert(COIN_DARK + 5 < SMALL_GROUND, "no room for the colours");
     // Those of the small map of the original.
     static const uint8_t ground[GROUND_KINDS] = {88, 28, 92, 89, 30, 29, 12, 133, 215, 216, 133, 133, 133, 50};
@@ -162,6 +177,12 @@ static void panel_colors(View *v) {
     for (int i = 0; i < GROUND_KINDS; i++) {
         memcpy(to[SMALL_GROUND + i], v->art->colors[ground[i]], 3);
         to[SMALL_GROUND + i][3] = 255;
+        memcpy(to[SMALL_GREY + i], v->art->colors[v->art->grey[ground[i]]], 3);
+        to[SMALL_GREY + i][3] = 255;
+    }
+    for (int i = 0; i < NOISES_USED; i++) {
+        memcpy(to[NOISE + i], v->art->colors[noise_colors[i]], 3);
+        to[NOISE + i][3] = 255;
     }
     for (int i = 0; i < 6; i++) {
         memcpy(to[SMALL_HOUSE + i], v->art->colors[HOUSE_FIRST + HOUSE_STEP * i], 3);
@@ -177,28 +198,72 @@ static void panel_box(Surface s, Rect r, int inside) {
     box(s, (Rect){r.x + 2, r.y + 2, r.w - 4, r.h - 4}, inside);
 }
 
+// The radar goes on or off, as in the original for 3 of 60 parts of a second each
+// picture, but the match does not wait for it. False when that is over.
+static bool paint_noise(const View *v, Surface s, Rect r) {
+    enum { EACH = 20 }; // in a second
+    const int count = v->art->radar_frames, time = whole((v->seconds - v->radar_since) * EACH);
+    if (time < 0 || time >= count)
+        return false;
+    const uint8_t *from = v->art->radar + (size_t)(v->radar ? count - 1 - time : time) * RADAR_SIDE * RADAR_SIDE;
+    for (int y = 0; y < r.h; y++)
+        for (int x = 0; x < r.w; x++) {
+            const uint8_t c = from[y * RADAR_SIDE / r.h * RADAR_SIDE + x * RADAR_SIDE / r.w];
+            const uint8_t *at = memchr(noise_colors, c, NOISES_USED);
+            if (at)
+                dot(s, r.x + x, r.y + y, NOISE + (int)(at - noise_colors));
+        }
+    return true;
+}
+
+// Why there is not more to see.
+static void radar_hint(const View *v, Surface s, Rect r) {
+    const char *text = v->match->players[v->player].built >> BUILDING_OUTPOST & 1 ? "Radar: too little power" : "Radar: needs an outpost";
+    const int w = 6 * small_columns(text) + 5, x = r.x + r.w - w;
+    box(s, (Rect){x, r.y - 15, w, 11}, SHADE);
+    small_text(s, x + 3, r.y - 13, small_columns(text), WHITE, text);
+}
+
 static void paint_small_map(View *v, Surface s) {
     const Match *m = v->match;
     const Rect r = small_map(v);
     panel_box(s, (Rect){r.x - 2, r.y - 2, r.w + 4, r.h + 4}, UNDER);
+    if (!v->radar && small_map_at(v))
+        radar_hint(v, s, r);
+    if (paint_noise(v, s, r))
+        return;
     for (int y = 0; y < r.h; y++)
         for (int x = 0; x < r.w; x++) {
-            const Tile *tile = m->tiles + y * m->height / r.h * m->width + x * m->width / r.w;
-            const int owner = tile->building != NOWHERE         ? m->buildings[tile->building].player
+            const int at = y * m->height / r.h * m->width + x * m->width / r.w;
+            const Tile *tile = m->tiles + at;
+            // Without the radar only the buildings of the player.
+            if (!v->radar && (tile->building == NOWHERE || m->buildings[tile->building].player != v->player))
+                continue;
+            if (!view_sees(v, at)) {
+                dot(s, r.x + x, r.y + y, UNDER);
+                continue;
+            }
+            const bool hidden = tile->building != NOWHERE && !view_knows(v, m->buildings + tile->building);
+            const int owner = hidden                            ? NOBODY
+                              : tile->building != NOWHERE       ? m->buildings[tile->building].player
                               : tile->ground == GROUND_WALL ? tile->owner
                                                                 : NOBODY;
             dot(s, r.x + x, r.y + y,
-                owner == NOBODY ? SMALL_GROUND + tile->ground : SMALL_HOUSE + color_of(m, owner));
+                owner == NOBODY ? (view_watches(v, at) ? SMALL_GROUND : SMALL_GREY) +
+                                      (int)(hidden ? terrain_ground(tile->image) : (Ground)tile->ground) : SMALL_HOUSE + color_of(m, owner));
         }
-    for (int i = 0; i < m->width * m->height; i++)
-        if (m->tiles[i].ground == GROUND_BLOOM)
+    for (int i = 0; v->radar && i < m->width * m->height; i++)
+        if (m->tiles[i].ground == GROUND_BLOOM && view_sees(v, i))
             box(s, (Rect){r.x + i % m->width * r.w / m->width - 1, r.y + i / m->width * r.h / m->height - 1, 3, 3}, CHOSEN);
     // At least two dots, so that one is seen on a large map.
-    for (int i = 0; i < m->unit_count; i++)
-        if (m->units[i].id && !unit_inside(m->units + i))
+    for (int i = 0; v->radar && i < m->unit_count; i++)
+        if (m->units[i].id && !unit_inside(m->units + i) && view_sees_unit(v, m->units + i))
             box(s, (Rect){r.x + m->units[i].x / TILE * r.w / m->width,
                           r.y + m->units[i].y / TILE * r.h / m->height, 2, 2},
                 SMALL_HOUSE + color_of(m, m->units[i].player));
+    for (int i = 0; v->radar && i < m->worm_count; i++)
+        if (view_sees_worm(v, m->worms + i))
+            box(s, (Rect){r.x + m->worms[i].x / TILE * r.w / m->width, r.y + m->worms[i].y / TILE * r.h / m->height, 2, 2}, WHITE);
     // For some seconds after a hit a frame blinks there.
     const Player *p = m->players + v->player;
     if (p->hit != NOWHERE && m->tick - p->hit_tick < 5 * TICKS && m->tick / 15 % 2) {
@@ -290,9 +355,19 @@ static void sign(Surface s, const char *const *rows, int count, int x, int y, in
                 box(s, (Rect){x + column * scale, y + row * scale, scale, scale}, color);
 }
 
+// A round picture with a golden edge; 1 to 4 is what lies behind, from field on.
+static void emblem(Surface s, const char *const *rows, int x, int y, int field) {
+    static const char letters[] = "kdfmglw"; // from dark to light
+    static const uint8_t shades[] = {COIN_DARK, COIN_DARK + 1, COIN_DARK + 2, COIN_DARK + 3, COIN_DARK + 4, EDGE_LIGHT, COIN_DARK + 5};
+    for (int i = 0; i < EMBLEM * EMBLEM; i++) {
+        const char c = rows[i / EMBLEM][i % EMBLEM];
+        if (c != '.')
+            dot(s, x + i % EMBLEM, y + i / EMBLEM, c >= '1' && c <= '4' ? field + c - '1' : shades[strchr(letters, c) - letters]);
+    }
+}
+
 // A coin of the empire, with the golden lion of House Corrino under its crown.
-static void coin(Surface s, int x, int y) {
-    static const char *const rows[COIN] = {
+static const char *const coin[EMBLEM] = {
         "..........wwllll..........", ".......wwwwddddllll.......", "......wwdddffffdddll......",
         "....wwddffffffffffddll....", "...wwddffwffwffwfffddll...", "...wdffffwwwwwwwkffffdg...",
         "..wddffffkkkkkkkgffffddg..", ".wwdfffflllgggdgggffffmgg.", ".wdfffflllldkgdggdgffffmg.",
@@ -302,32 +377,45 @@ static void coin(Surface s, int x, int y) {
         ".lldfffffgdggdggdggkfflmm.", "..lddfffffggdggdggkkfllm..", "...ldffffffkgdggkkkfflm...",
         "...llddffffffkkkkffllmm...", "....lgdmffffffffffllmm....", "......ggmmmfffflllmm......",
         ".......ggggmlllmmmm.......", "..........ggmmmm.........."};
-    static const char letters[] = "kdfmglw"; // from dark to light
-    static const uint8_t shades[] = {COIN_DARK, COIN_DARK + 1, COIN_DARK + 2, COIN_DARK + 3, COIN_DARK + 4, EDGE_LIGHT, COIN_DARK + 5};
-    for (int i = 0; i < COIN * COIN; i++) {
-        const char c = rows[i / COIN][i % COIN];
-        if (c != '.')
-            dot(s, x + i % COIN, y + i / COIN, shades[strchr(letters, c) - letters]);
-    }
+static const char *const lightning[EMBLEM] = {
+        "..........wwllll..........", ".......wwwwddddllll.......", "......wwddd2222dddll......",
+        "....wwdd12222333wkddll....", "...wwdd12223333wgk2ddll...", "...wd111223344wlgk322dg...",
+        "..wdd11223344wlgkk332ddg..", ".wwd11122334wllgk43322mgg.", ".wd111122344wlgkk443221mg.",
+        ".wd11122334wllgk4443221mg.", "wwd1112233wllgkk4433221mgg", "wd1112233wllllwwwwk32211mg",
+        "ld1112233wlllllllgk22111lm", "ld111223wgggllllgkk22111lm", "ld112233kkkkwllgkk322111lm",
+        "lld122334444wlgkk322111lmm", ".ld12234444wlgkk3322111lm.", ".ld12234444wlgk43221111lm.",
+        ".lld2233444wgkk3322111lmm.", "..ldd23344wgkk4332211llm..", "...ld22334wkk43322111lm...",
+        "...lldd233kk3332221llmm...", "....lgdm2233322221llmm....", "......ggmmm2222lllmm......",
+        ".......ggggmlllmmmm.......", "..........ggmmmm.........."};
+
+// How much of the power is in use, as a number and as a bar; both and what is
+// behind the lightning are red when it is too little.
+static void paint_power(const View *v, Surface s) {
+    const Player *p = v->match->players + v->player;
+    const Rect r = power_box(v);
+    const int used = p->power_used, made = p->power_made, left = r.x + EMBLEM + 4, slash = left + 12 * digits_of(used);
+    const bool little = used > made;
+    panel_box(s, (Rect){r.x + EMBLEM_OUT, r.y, r.w - EMBLEM_OUT, r.h}, INSIDE);
+    emblem(s, lightning, r.x, r.y, little ? POWER_RED : POWER_BLUE);
+    number_text(s, used, left, r.y + 4, 2, little ? TOO_MUCH : WHITE);
+    for (int i = 0; i < 7; i++)
+        box(s, (Rect){slash + 7 - i, r.y + 4 + 2 * i, 2, 2}, GREY);
+    number_text(s, made, slash + 11, r.y + 4, 2, WHITE);
+    // Yellow when a tenth or less is left.
+    const Rect bar = {left, r.y + 20, r.x + r.w - 5 - left, 3};
+    const int part = little ? bar.w : made ? (int)((int64_t)bar.w * used / made) : 0;
+    box(s, bar, UNDER);
+    box(s, (Rect){bar.x, bar.y, part, bar.h}, little ? TOO_MUCH : (int64_t)used * 10 >= (int64_t)made * 9 ? CHOSEN : READY);
 }
 
-static void paint_numbers(View *v, Surface s) {
-    static const char *const bolt[8] = {"...###", "..###.", ".###..", "######", "..###.", "..##..", ".##...", ".#...."};
-    const Player *p = v->match->players + v->player;
-    const Rect money = credits_box(v), power = power_box(v);
-    const Rect menu = menu_box(v);
+static void paint_numbers(const View *v, Surface s) {
+    const Rect money = credits_box(v), menu = menu_box(v);
     panel_box(s, menu, INSIDE);
     small_text(s, menu.x + 9, menu.y + 10, 4, v->inside && panel_menu_at(v) ? CHOSEN : WHITE, "MENU");
-    panel_box(s, (Rect){money.x + COIN_OUT, money.y, money.w - COIN_OUT, money.h}, INSIDE);
-    coin(s, money.x, money.y);
+    panel_box(s, (Rect){money.x + EMBLEM_OUT, money.y, money.w - EMBLEM_OUT, money.h}, INSIDE);
+    emblem(s, coin, money.x, money.y, INSIDE);
     number_text(s, v->credits, money.x + money.w - 5 - 12 * digits_of(v->credits), money.y + 6, 2, WHITE);
-    panel_box(s, power, INSIDE);
-    sign(s, bolt, 8, power.x + 7, power.y + 5, 2, CHOSEN);
-    const int slash = power.x + 25 + 12 * digits_of(p->power_used);
-    number_text(s, p->power_used, power.x + 25, power.y + 6, 2, p->power_used > p->power_made ? TOO_MUCH : WHITE);
-    for (int i = 0; i < 7; i++)
-        box(s, (Rect){slash + 7 - i, power.y + 6 + 2 * i, 2, 2}, GREY);
-    number_text(s, p->power_made, slash + 11, power.y + 6, 2, WHITE);
+    paint_power(v, s);
 }
 
 // The colours of the game that a picture has get places of their own here.
@@ -491,7 +579,8 @@ static const char *notice(const View *v) {
     static const char *const texts[] = {[NOTICE_DELIVERY] = "The ship has landed at the starport",
                                         [NOTICE_PALACE] = "The weapon of the palace is ready",
                                         [NOTICE_FREMEN] = "The Fremen have come to help",
-                                        [NOTICE_MISSILE] = "A missile is on its way!"};
+                                        [NOTICE_MISSILE] = "A missile is on its way!",
+                                        [NOTICE_SABOTEUR] = "A saboteur is coming!  Space shows where"};
     const Player *p = v->match->players + v->player;
     if (v->launching)
         return "Click where the missile is to come down; the right button takes it back";
@@ -507,7 +596,7 @@ void panel_paint(View *v) {
     if (v->text && v->line)
         row = line(s, row, SAND, v->line);
     if (notice(v))
-        row = line(s, row, v->match->players[v->player].notice == NOTICE_MISSILE ? TOO_MUCH : READY, notice(v));
+        row = line(s, row, v->match->players[v->player].notice >= NOTICE_MISSILE ? TOO_MUCH : READY, notice(v));
     if (v->text) {
         selected_text(v, text, sizeof text);
         row = line(s, row, v->selected.count || v->building ? WHITE : DIM, text);

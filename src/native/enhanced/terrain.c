@@ -373,11 +373,10 @@ int terrain_spice(const Match *m) {
     return layers;
 }
 
-// The nearest one to a tile, or NOWHERE.
-int32_t terrain_bloom(const Match *m, int from) {
+int32_t terrain_bloom(const Match *m, int player, int from) {
     int32_t best = NOWHERE;
     for (int i = 0; i < m->width * m->height; i++)
-        if (m->tiles[i].ground == GROUND_BLOOM &&
+        if (m->tiles[i].ground == GROUND_BLOOM && tile_seen(m, player, i) &&
             (best == NOWHERE || unit_goal_distance(m, from, i) < unit_goal_distance(m, from, best)))
             best = i;
     return best;

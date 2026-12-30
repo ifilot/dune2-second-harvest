@@ -34,7 +34,7 @@ static int units_of(const Match *m, int player, bool armed) {
     int count = 0;
     for (int i = 0; i < m->unit_count; i++)
         count += m->units[i].id && m->units[i].player == player && !m->units[i].wild &&
-                 (!armed || unit_rules[m->units[i].type].weapon.shot);
+                 (!armed || (unit_rules[m->units[i].type].weapon.shot && !unit_flies(m->units[i].type)));
     return count;
 }
 
@@ -107,6 +107,17 @@ static bool each_other(void) {
             waves += a.computers[i].waves;
             CHECK(a.match->players[i].credits >= 0 && units_of(a.match, i, true) <= 60 + players);
         }
+        // What is counted for the results: nobody destroys what nobody loses.
+        const Results results = skirmish_results(a.match);
+        int buildings = 0, buildings_lost = 0, units = 0, units_lost = 0;
+        for (int i = 0; i < players; i++) {
+            const Tally *t = &results.lines[i].tally;
+            CHECK(t->spice > 2000 && t->spice % 7 == 0 && results.lines[i].score >= 0 && t->units_lost > 10);
+            buildings += t->buildings, buildings_lost += t->buildings_lost;
+            units += t->units, units_lost += t->units_lost;
+        }
+        CHECK(results.count == players && results.tick == a.match->tick);
+        CHECK(buildings > 0 && buildings <= buildings_lost && units > units_lost / 2);
         int left = 0;
         for (int i = 0; i < players; i++)
             left += player_alive(a.match, i);
@@ -168,7 +179,8 @@ static bool spice_comes(void) {
     const int first = terrain_spice(m);
     CHECK(first > 50 && m->spice == first / 2);
     terrain_new_bloom(m);
-    CHECK(terrain_bloom(m, 0) == NOWHERE);
+    for (int i = 0; i < m->width * m->height; i++)
+        CHECK(m->tiles[i].ground != GROUND_BLOOM);
     for (int i = 0; i < 64 * 64; i++)
         while (has_spice(m, i)) terrain_less_spice(m, i);
     CHECK(!terrain_spice(m));

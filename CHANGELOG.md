@@ -3,6 +3,71 @@
 What is new for players in each version of Second Harvest. The newest is at the
 top.
 
+## 0.3.0 (30 December 2026)
+
+This version is about Enhanced. Classic plays as in 0.2.0.
+
+### Added
+
+- **Fog of war.** As in the original game the map is black until your units and
+  buildings have seen it, and stays visible after that. It is the same for the
+  computer players: they send out scouts to find you.
+- **Explored map.** On the setup page you choose what happens to ground that you have
+  seen: it stays visible, or it turns grey where none of your units and buildings are
+  near. On grey ground you do not see enemy units, nor what was built there since.
+- **Carryalls.** The hi-tech factory makes them, and the starport sells them. They
+  work by themselves: they fetch full harvesters, bring them back to the spice, and
+  take damaged vehicles to the repair facility when you send those there.
+- **Ornithopters.** From the hi-tech factory after an upgrade and a House of IX, or
+  from the starport; Harkonnen can only buy them. They take orders like your other
+  units, fly over everything and fire two rockets in each attack. With H they hunt by
+  themselves, where you have seen the map, until you give them another order.
+- **Defence against aircraft.** Troopers, launchers and both turrets shoot at them.
+  Other units cannot.
+- The computer players use both. Their ornithopters go for your harvesters.
+- **Capturing buildings.** Infantry and troopers can walk into an enemy building, which
+  uses them up. When it has less than a quarter of its hit points left it is yours:
+  select only units on foot and use the right button on it. With C and then the left
+  button they go into a stronger one too, and damage it. A captured factory makes the
+  units of the house that built it. The computer players do it too.
+- **Sandworms.** They live in the sand and swallow units that stand or drive on it. On
+  rock you are safe. You see them by the trembling sand, and the voice warns you when one
+  comes for a unit of yours. Units and turrets can drive them away. After three units one
+  has had enough, and some minutes later another comes. Turn them on or off on the setup
+  page.
+- **Harvesters call for help.** A harvester that feels a sandworm warns you, with a sign
+  above it, and calls a free carryall that takes it to the refinery. Then it looks for
+  spice without a worm.
+- **Results.** When a match is over, a page shows the score, the spice, and the units and
+  buildings that every player destroyed and lost. You can look around on the map after it,
+  and find it again in the menu.
+- **Saboteurs.** The voice warns you when an enemy saboteur comes into sight, and Space
+  shows where it is.
+- **Dust.** A harvester at work on spice raises dust behind it, as in the original game.
+
+### Changed
+
+- **Radar.** As in the original game the small map needs an outpost and enough power.
+  Without them it shows only your own buildings. You see and hear it go on and off.
+- The computer players lay concrete below their buildings, at every difficulty.
+- The Ordos computer player spends less on foot soldiers and more on tanks, so that it is a
+  better match for the other two.
+- Power has a new emblem beside the coin, and a bar that shows how much of it is in
+  use: green, yellow when a tenth or less is left, and red when there is too little.
+
+### Fixed
+
+- A match that was saved at the moment when a vehicle came free from foreign control
+  could not be loaded again.
+- A computer player that lost its construction yard early never built a new one, and
+  its own waiting units could shut in a vehicle that had just been built.
+- The voice did not tell you of what a unit of yours destroyed with its last shot, or a
+  saboteur with its explosion.
+
+### Known limits
+
+- Matches saved with 0.2.0 cannot be loaded.
+
 ## 0.2.0 (30 December 2026)
 
 This version is about Enhanced. Classic plays as in 0.1.0.

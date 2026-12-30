@@ -37,13 +37,15 @@ static void group_living(Group *g, const Match *m) {
     g->count = left;
 }
 
+static bool falls(const Unit *u) { return unit_flies(u->type) && u->fuse; }
+
 // Without units that are under foreign control. A numbered group keeps those,
 // because they come back.
 static void selected_living(View *v) {
     int left = 0;
     for (int i = 0; i < v->selected.count; i++) {
         const Unit *u = match_unit(v->match, v->selected.ids[i]);
-        if (u && u->player == v->player)
+        if (u && u->player == v->player && !falls(u))
             v->selected.ids[left++] = u->id;
     }
     v->selected.count = left;
@@ -103,6 +105,24 @@ static bool on_small_map(const View *v, bool any, double *x, double *y) {
     return any || in_rect(r, p);
 }
 
+bool small_map_at(const View *v) {
+    double x, y;
+    return v->inside && on_small_map(v, false, &x, &y);
+}
+
+bool view_sees(const View *v, int tile) { return v->all || tile_seen(v->match, v->player, tile); }
+
+bool view_watches(const View *v, int tile) { return v->all || tile_watched(v->match, v->player, tile); }
+
+bool view_knows(const View *v, const Building *b) { return v->all || building_seen(v->match, v->player, b); }
+
+// A carryall of the player watches nothing itself.
+bool view_sees_unit(const View *v, const Unit *u) {
+    return (u->player == v->player ? view_sees : view_watches)(v, u->y / TILE * v->match->width + u->x / TILE);
+}
+
+bool view_sees_worm(const View *v, const Worm *w) { return w->there && view_watches(v, w->tile); }
+
 void view_open(View *v, const Art *art, int player) {
     *v = (View){.art = art, .player = player, .zoom = 0, .clicked = -1, .ordered = -9, .grouped = -9};
 }
@@ -120,7 +140,7 @@ void view_match(View *v, Match *m, int tile) {
     v->match = m;
     v->selected.count = 0;
     v->building = 0;
-    v->placing = v->aiming = v->launching = false;
+    v->placing = v->aiming = v->capturing = v->launching = false;
     v->grouped = -9;
     for (int i = 0; i < GROUPS; i++)
         v->groups[i].count = 0;
@@ -128,6 +148,9 @@ void view_match(View *v, Match *m, int tile) {
     v->ordered = -9;
     v->credits = m->players[v->player].credits;
     v->part = v->counted = 0;
+    v->radar = v->all || player_radar(m, v->player); // it was so before, and nobody has to be told
+    v->radar_since = -9;
+    v->radar_told = 0;
     if (v->width)
         look_at(v, (tile % m->width + .5) * TILE_DOTS, (tile / m->width + .5) * TILE_DOTS);
 }
@@ -211,8 +234,9 @@ Rect drag_rect(const View *v) {
                   (int)fabs(at_y(v) - v->from_y) + 1};
 }
 
+// Carryalls work by themselves: nobody selects them.
 static bool is_mine(const View *v, const Unit *u) {
-    return u->id && u->player == v->player && !u->wild && !unit_inside(u);
+    return u->id && u->player == v->player && !u->wild && !unit_inside(u) && u->type != UNIT_CARRYALL && !falls(u);
 }
 
 static UnitId unit_at(const View *v, double x, double y) {
@@ -246,7 +270,18 @@ static void select_in(View *v, Rect r, int type) {
     }
 }
 
-// The nearest enemy unit, or what stands on the tile.
+// One of the selected at least can shoot at it.
+static bool any_hits(const View *v, Target target) {
+    for (int i = 0; i < v->selected.count; i++) {
+        const Unit *u = match_unit(v->match, v->selected.ids[i]);
+        if (u && unit_armed(u->type) && can_hit(v->match, u->type, target))
+            return true;
+    }
+    return false;
+}
+
+// The nearest enemy unit, or what stands on the tile. Aircraft only for who can
+// shoot at them: the others get what is below.
 static Target target_at(const View *v, double x, double y) {
     const Match *m = v->match;
     Target best = {0};
@@ -256,8 +291,16 @@ static Target target_at(const View *v, double x, double y) {
         int ux, uy;
         unit_dot(m, u, 1, &ux, &uy);
         const double way = fmax(fabs(ux - x), fabs(uy - y));
-        if (u->id && !unit_inside(u) && way < least && match_enemies(m, v->player, u->player))
-            best = (Target){TARGET_UNIT, i, u->id}, least = way;
+        const Target target = {TARGET_UNIT, i, u->id};
+        if (u->id && way < least && view_sees_unit(v, u) && target_open(m, v->player, target) && (!unit_flies(u->type) || any_hits(v, target)))
+            best = target, least = way;
+    }
+    for (int i = 0; i < m->worm_count; i++) {
+        const Worm *w = m->worms + i;
+        const Target target = {TARGET_WORM, i, w->id};
+        const double way = fmax(fabs((double)w->x * TILE_DOTS / TILE - x), fabs((double)w->y * TILE_DOTS / TILE - y));
+        if (way < least && view_sees_worm(v, w) && any_hits(v, target))
+            best = target, least = way;
     }
     return best.kind ? best : match_target(m, v->player, tile_at(v, x, y));
 }
@@ -269,6 +312,32 @@ static bool have_weapons(const View *v) {
             return true;
     }
     return false;
+}
+
+static bool have_foot(const View *v) {
+    for (int i = 0; i < v->selected.count; i++) {
+        const Unit *u = match_unit(v->match, v->selected.ids[i]);
+        if (u && unit_rules[u->type].movement == MOVE_FOOT && u->type != UNIT_SABOTEUR)
+            return true;
+    }
+    return false;
+}
+
+// Those on foot can go into it. all: nobody else is selected.
+static bool can_capture(const View *v, Target target, bool all) {
+    int able = 0, others = 0;
+    for (int i = 0; i < v->selected.count; i++) {
+        const Unit *u = match_unit(v->match, v->selected.ids[i]);
+        if (u)
+            unit_captures(v->match, u, target) ? able++ : others++;
+    }
+    return able && !(all && others);
+}
+
+// The right button on a building that is weak enough; others are shot at. With tanks
+// among them too: those would only destroy it.
+static bool right_captures(const View *v, Target target) {
+    return target.kind == TARGET_BUILDING && building_weak(v->match->buildings + target.slot) && can_capture(v, target, true);
 }
 
 // On the map itself, with nothing going on that a click would be for.
@@ -330,7 +399,7 @@ static void select_end(View *v) {
 }
 
 static void order(View *v, OrderKind kind, int32_t tile, Target target) {
-    const bool to = kind == ORDER_MOVE || kind == ORDER_ADVANCE || kind == ORDER_ATTACK;
+    const bool to = kind == ORDER_MOVE || kind == ORDER_ADVANCE || kind == ORDER_ATTACK || kind == ORDER_CAPTURE;
     if (!v->selected.count || (to && tile == NOWHERE))
         return;
     match_order(v->match, &(Order){.kind = kind,
@@ -339,9 +408,7 @@ static void order(View *v, OrderKind kind, int32_t tile, Target target) {
                                    .target = target,
                                    .units = v->selected.ids,
                                    .count = v->selected.count});
-    v->ask = kind == ORDER_MOVE                                                      ? ASK_MOVE
-             : kind == ORDER_ATTACK || kind == ORDER_ADVANCE || kind == ORDER_STOP ? ASK_FIGHT
-                                                                                     : ASK_OTHER;
+    v->ask = kind == ORDER_MOVE ? ASK_MOVE : to || kind == ORDER_STOP ? ASK_FIGHT : ASK_OTHER;
     if (to) {
         v->ordered = v->seconds;
         v->ordered_attack = kind != ORDER_MOVE;
@@ -431,17 +498,34 @@ static bool building_pressed(View *v, bool right, int32_t tile, bool small) {
 void view_stop(View *v) { order(v, ORDER_STOP, NOWHERE, (Target){0}); }
 void view_deploy(View *v) { order(v, ORDER_DEPLOY, NOWHERE, (Target){0}); }
 void view_destruct(View *v) { order(v, ORDER_DESTRUCT, NOWHERE, (Target){0}); }
+void view_hunt(View *v) {
+    for (int i = 0; i < v->selected.count; i++) {
+        const Unit *u = match_unit(v->match, v->selected.ids[i]);
+        if (u && u->type == UNIT_THOPTER) { // nobody answers when there is none
+            order(v, ORDER_HUNT, NOWHERE, (Target){0});
+            return;
+        }
+    }
+}
 bool view_clear(View *v) {
-    const bool intends = v->placing || v->aiming || v->launching, any = intends || v->selected.count || v->building;
+    const bool intends = v->placing || v->aiming || v->capturing || v->launching, any = intends || v->selected.count || v->building;
     if (!intends) {
         v->selected.count = 0;
         v->building = 0;
     }
-    v->placing = v->aiming = v->launching = false;
+    v->placing = v->aiming = v->capturing = v->launching = false;
     return any;
 }
 
-void view_aim(View *v) { v->aiming = have_weapons(v); }
+void view_aim(View *v) {
+    v->aiming = have_weapons(v);
+    v->capturing = false;
+}
+
+void view_capture(View *v) {
+    v->capturing = have_foot(v);
+    v->aiming = false;
+}
 
 static void look_at_tile(View *v, int32_t tile) {
     look_at(v, (tile % v->match->width + .5) * TILE_DOTS, (tile / v->match->width + .5) * TILE_DOTS);
@@ -557,11 +641,20 @@ void view_button(View *v, MouseButton button, bool down, unsigned keys) {
         v->aiming = false;
         return;
     }
+    if (button != MOUSE_MIDDLE && v->drag == DRAG_NONE && v->capturing) {
+        const Target target = match_target(v->match, v->player, small ? NOWHERE : tile); // also behind a unit
+        if (button == MOUSE_LEFT && can_capture(v, target, false))
+            order(v, ORDER_CAPTURE, tile, target);
+        v->capturing = false;
+        return;
+    }
     if (button != MOUSE_MIDDLE && v->drag == DRAG_NONE && building_pressed(v, button == MOUSE_RIGHT, tile, small))
         return;
     if (button == MOUSE_RIGHT) {
         const Target target = small || keys & HELD_CTRL ? (Target){0} : target_at(v, at_x(v), at_y(v));
-        if (target.kind && have_weapons(v))
+        if (right_captures(v, target))
+            order(v, ORDER_CAPTURE, tile, target);
+        else if (target.kind && have_weapons(v))
             order(v, ORDER_ATTACK, tile, target);
         else
             order(v, keys & HELD_CTRL ? ORDER_ADVANCE : ORDER_MOVE, tile, target);
@@ -619,15 +712,29 @@ static void count_credits(View *v, double seconds) {
     }
 }
 
+static void watch_radar(View *v) {
+    const bool now = v->all || player_radar(v->match, v->player);
+    if (now == v->radar)
+        return;
+    v->radar = now;
+    if (v->all)
+        return;
+    v->radar_since = v->seconds;
+    v->radar_told = now ? 1 : -1;
+}
+
 void view_step(View *v, double seconds) {
     v->seconds += seconds;
     count_credits(v, seconds);
+    watch_radar(v);
     selected_living(v);
     v->aiming &= have_weapons(v);
+    v->capturing &= have_foot(v);
     const Building *b = match_building(v->match, v->building);
-    if (!b)
+    const bool mine = b && b->player == v->player; // an enemy may have captured it
+    if (!mine)
         v->building = 0;
-    v->placing &= b && b->ready;
+    v->placing &= mine && b->ready;
     v->launching &= b && b->type == BUILDING_PALACE && !b->due;
     const unsigned to = v->scroll | edges(v);
     const double way = SCROLL_SPEED * seconds / v->zoom;
@@ -655,6 +762,8 @@ static Cursor order_cursor(const View *v, int32_t tile) {
     if (tile == NOWHERE)
         return CURSOR_ARROW;
     const Match *m = v->match;
+    if (!view_sees(v, tile)) // nobody knows yet what is there
+        return CURSOR_MOVE;
     const Building *b = match_building(m, building_at(v, tile));
     bool harvesters = true, there = false, mends = false;
     for (int i = 0; i < v->selected.count; i++) {
@@ -688,8 +797,16 @@ Cursor view_cursor(const View *v) {
     if (v->launching)
         return CURSOR_ATTACK;
     if (on_small_map(v, false, &x, &y))
-        return v->aiming ? CURSOR_ADVANCE : v->selected.count ? order_cursor(v, tile_at(v, x, y)) : CURSOR_ARROW;
+        return v->aiming             ? CURSOR_ADVANCE
+               : v->capturing        ? CURSOR_NO_CAPTURE
+               : !v->selected.count ? CURSOR_ARROW
+               : v->radar            ? order_cursor(v, tile_at(v, x, y))
+                                     : CURSOR_MOVE; // it does not tell what is there
     const Target target = target_at_pointer(v);
+    if (v->capturing)
+        return can_capture(v, match_target(v->match, v->player, tile_at(v, at_x(v), at_y(v))), false) ? CURSOR_CAPTURE : CURSOR_NO_CAPTURE;
+    if (!v->aiming && right_captures(v, target))
+        return CURSOR_CAPTURE;
     if (v->aiming || (target.kind && have_weapons(v)))
         return target.kind ? CURSOR_ATTACK : CURSOR_ADVANCE;
     const Building *b = match_building(v->match, v->building);

@@ -28,7 +28,7 @@ typedef enum {
     GROUND_KINDS
 } Ground;
 
-typedef enum { MOVE_FOOT, MOVE_TRACKED, MOVE_HARVESTER, MOVE_WHEELED, MOVEMENTS } Movement;
+typedef enum { MOVE_FOOT, MOVE_TRACKED, MOVE_HARVESTER, MOVE_WHEELED, MOVE_AIR, MOVEMENTS } Movement;
 
 typedef struct {
     const char *name;
@@ -57,6 +57,8 @@ typedef enum {
     UNIT_HARVESTER,
     UNIT_MCV,
     UNIT_SABOTEUR, // of a palace
+    UNIT_CARRYALL, // from here on they fly (air.c)
+    UNIT_THOPTER,
     UNIT_TYPES
 } UnitType;
 
@@ -76,13 +78,20 @@ typedef enum {
     BLAST_BARRAGE,
     BLAST_COLLAPSE,
     BLAST_BUILDING_SMOKE,
+    BLAST_AIRCRAFT,
+    BLAST_SWALLOW, // a sandworm comes up
     // These do nothing, they are only to be seen.
     BLAST_WRECK,
+    BLAST_FALLEN, // the wreck of an aircraft
     BLAST_BODY,
     BLAST_CRUSHED,
     BLAST_RUBBLE,
     BLAST_KINDS
 } BlastKind;
+
+// A sandworm (worm.c): its hit points, half of which it takes before it goes; its speed,
+// and that of its ground, both of 256; and how many units it swallows.
+enum { WORM_POINTS = 1000, WORM_SPEED = 35, WORM_GROUND = 192, WORM_PREY = 3 };
 
 typedef enum {
     SHOT_NONE,
@@ -129,6 +138,7 @@ typedef struct {
     bool twice;  // two shots, as long as it has more than half of its hit points
 } UnitRule;
 extern const UnitRule unit_rules[UNIT_TYPES];
+bool unit_flies(UnitType type);
 
 typedef enum {
     BUILDING_SLAB, // this one, the next and the wall become part of the ground
@@ -175,6 +185,7 @@ int unit_level(UnitType type, House house);
 uint32_t building_needs(BuildingType type, House house);
 int building_levels(BuildingType type, House house);
 int building_first_level(BuildingType type, House house);
+bool building_can_be_captured(BuildingType type);
 
 // What a palace does, and the seconds until it can do that again.
 typedef enum { PALACE_MISSILE, PALACE_FREMEN, PALACE_SABOTEUR } PalaceWeapon;

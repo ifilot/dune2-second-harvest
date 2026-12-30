@@ -1,18 +1,21 @@
 // The computer opponent: it looks at the match once a second and gives the same
 // orders as the player, with match_order. It pays the same prices and gets
-// nothing for free, at every difficulty: that is only how well it plays. As long as there is no fog it sees the whole map, like the
-// player.
+// nothing for free, at every difficulty: that is only how well it plays. It knows no more
+// of the map than the player would: what its units and buildings have seen.
 #pragma once
 #include "match.h"
 
 typedef enum { EASY, NORMAL, HARD, DIFFICULTIES } Difficulty;
+
+enum { SCOUTS_MOST = 6 };
 
 typedef struct {
     int player;
     Difficulty difficulty;
     uint32_t random;   // of its own, so that a match can be repeated
     int32_t home;      // a tile in its base
-    int32_t enemy;     // a tile of the nearest building of an enemy, or NOWHERE
+    int32_t enemy;     // a tile of the nearest building of an enemy that it knows of, or NOWHERE
+    UnitId scouts[SCOUTS_MOST]; // who looks for one, or 0
     int32_t rally;     // where its units wait
     int waves;         // attacks so far
     uint32_t rested;   // the tick from which it has had nobody out

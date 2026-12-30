@@ -13,6 +13,8 @@ typedef enum {
     CURSOR_ADVANCE, // the left button: go there and fight on the way
     CURSOR_HARVEST,
     CURSOR_ENTER,   // a harvester into a refinery, damaged units into a repair facility
+    CURSOR_CAPTURE, // somebody on foot into an enemy building
+    CURSOR_NO_CAPTURE, // that is looked for, but this is none
     CURSOR_RALLY,
     CURSOR_REPAIR,
     CURSOR_DRAG,    // the map, with the middle button

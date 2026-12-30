@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+enum { TO_RESULTS = 7 }; // the last item of the first page
 enum { MUSIC_LESS, MUSIC_MORE, SOUND_LESS, SOUND_MORE, SPEEDS, TICK_ORIGINAL = SPEEDS + 4, TICK_COINS, TEXT_OFF, TEXT_ON };
 enum { TICK_ROW = NAMED + 3 * NAMED_ROW - 6, TEXT_ROW = TICK_ROW + 32 };
 
@@ -16,12 +17,18 @@ const HelpLine *pause_help(int *count) {
         {"Factory", "left button adds to its queue, right takes away; Shift: five"},
         {"", "The right button on the map: where its units go"},
         {"Building", "when it is ready, click its picture and then the map"},
+        {"Infantry", "right button: goes into an enemy building with little left and takes it"},
+        {"C, then left", "goes into a stronger one, and only damages it; right takes it back"},
         {"Damaged", "select it and click the wrench; vehicles: right button on a repair facility"},
         {"Starport", "is paid at once, at the price of the minute, and comes with a ship"},
         {"Palace", "has a weapon that takes some minutes; click its picture when it is ready"},
+        {"Aircraft", "carryalls work by themselves; troopers, launchers and turrets hit aircraft"},
         {"Spice bloom", "a shot opens it, and spice comes out; who drives onto it is lost"},
-        {"E   F   X", "stop; deploy an MCV on rock; blow up devastators"},
+        {"Sandworm", "swallows who is on sand; rock is safe, and enough hits drive it away"},
+        {"", "! above a harvester: it feels one, and calls a carryall that is free"},
+        {"E  F  X  H", "stop; deploy an MCV on rock; blow up devastators; ornithopters hunt"},
         {"Ctrl+1..9", "keeps a group; 1..9 selects it, twice goes there; Ctrl+A selects all"},
+        {"Small map", "needs an outpost and enough power; else it shows only your buildings"},
         {"Space", "goes to where you were hit last"},
         {"P   +   -", "pause, faster, slower"},
         {"F1  F2", "this help; text about the match and what is selected"},
@@ -31,6 +38,10 @@ const HelpLine *pause_help(int *count) {
 }
 
 // ---- What is on a page ----
+
+// The results: a group for each kind, with a line for each player.
+enum { KINDS = 4, GROUP_TOP = TOP + 41, GROUP_HEAD = 12, LINE = 10, GROUP_GAP = 6 };
+static int group_high(const Pause *p) { return GROUP_HEAD + LINE * p->results.count + GROUP_GAP; }
 
 static const char *verb(PauseDo what) {
     return what == DO_SAVE ? "SAVE OVER IT" : what == DO_LOAD ? "LOAD" : what == DO_RESTART ? "RESTART" : "LEAVE";
@@ -47,6 +58,7 @@ static Rect panel_place(const Pause *p) {
     case PAUSE_OPTIONS: return (Rect){LEFT, TOP, narrow, 233};
     case PAUSE_HELP: return (Rect){LEFT, TOP, 600, 26 + 11 * lines + 37};
     case PAUSE_QUESTION: return (Rect){LEFT, TOP, narrow, 91};
+    case PAUSE_RESULTS: return (Rect){LEFT, TOP, ROW_WIDTH + 2 * (IN - LEFT), GROUP_TOP - TOP + KINDS * group_high(p) + 37};
     default: return (Rect){LEFT, TOP, narrow, 150};
     }
 }
@@ -65,7 +77,18 @@ int pause_items(const Pause *p, PauseItem items[PAUSE_ITEMS]) {
         for (; count < 7; count++)
             items[count] = (PauseItem){{count && count % 2 == 0 ? SECOND : IN, TOP + 28 + (count + 1) / 2 * 29, count ? HALF : OUT - IN, 23},
                                        names[count], PIECE_BUTTON, true, false};
+        if (p->results.tick) { // beside the first one
+            items[0].place.w = HALF;
+            items[count++] = (PauseItem){{SECOND, items[0].place.y, HALF, 23}, "RESULTS", PIECE_BUTTON, true, false};
+        }
         return count;
+    case PAUSE_RESULTS:
+        for (; count < 2; count++)
+            items[count] = (PauseItem){{IN + count * (THIRD + 4), back.place.y, THIRD, 23}, names[count + 5], PIECE_BUTTON, true, false};
+        items[count] = back;
+        if (p->direct)
+            items[count].name = "LOOK AROUND";
+        return count + 1;
     case PAUSE_QUESTION:
         items[count++] = (PauseItem){{IN, back.place.y, p->asks == DO_SAVE ? HALF : THIRD, 23}, verb(p->asks), PIECE_BUTTON, true, false};
         if (p->asks != DO_SAVE)
@@ -112,11 +135,12 @@ static Rect moved(Rect r, Point by) { return (Rect){r.x + by.x, r.y + by.y, r.w,
 static void turn(Pause *p, PausePage page, int chosen) {
     p->page = page;
     p->chosen = chosen;
+    p->seconds = 0;
     *p->note = 0;
 }
 
 void pause_open(Pause *p, PausePage page, bool direct) {
-    turn(p, page, 0);
+    turn(p, page, page == PAUSE_RESULTS ? 2 : 0); // it opens by itself: nothing is lost by a key too many
     p->direct = direct;
     if (page != PAUSE_SAVE && page != PAUSE_LOAD)
         return;
@@ -140,7 +164,9 @@ static void back(Pause *p) {
     } else if (from == PAUSE_MENU || p->direct)
         turn(p, PAUSE_OFF, 0);
     else // to the item that led there
-        turn(p, PAUSE_MENU, from == PAUSE_QUESTION ? p->asks == DO_LEAVE ? 6 : 5 : (int)(from - PAUSE_MENU));
+        turn(p, PAUSE_MENU, from == PAUSE_QUESTION ? p->asks == DO_LEAVE ? 6 : 5
+                            : from == PAUSE_RESULTS ? TO_RESULTS
+                                                    : (int)(from - PAUSE_MENU));
 }
 
 void pause_done(Pause *p, bool good, const char *note) {
@@ -162,6 +188,10 @@ static PauseDo wanted(Pause *p, PauseDo what) {
 }
 
 static PauseDo press(Pause *p, int item) {
+    // Whoever was still fighting when this page came up did not mean it.
+    enum { SETTLES = 1 };
+    if (p->page == PAUSE_RESULTS && p->direct && p->seconds < SETTLES)
+        return DO_NOTHING;
     PauseItem items[PAUSE_ITEMS];
     const int count = pause_items(p, items);
     if (item >= count || !items[item].ready)
@@ -172,10 +202,14 @@ static PauseDo press(Pause *p, int item) {
             back(p);
         else if (item <= 4)
             pause_open(p, PAUSE_MENU + item, false);
+        else if (item == TO_RESULTS)
+            pause_open(p, PAUSE_RESULTS, false);
         else
             return wanted(p, item == 6 ? DO_LEAVE : p->result == MATCH_ON ? DO_RESTART : DO_AGAIN);
     } else if (item == count - 1) {
         back(p);
+    } else if (p->page == PAUSE_RESULTS) {
+        return item ? DO_LEAVE : DO_AGAIN;
     } else if (p->page == PAUSE_QUESTION) {
         if (item == 0)
             return p->asks;
@@ -257,6 +291,37 @@ PauseDo pause_click(Pause *p, const View *v, Point at) {
     return press(p, item);
 }
 
+// ---- The results ----
+
+static const double START = .4, EACH = .8, GROWS = .6; // seconds; from one group to the next
+
+static double grown(const Pause *p, int group) {
+    const double part = (p->seconds - START - group * EACH) / GROWS;
+    return part < 0 ? 0 : part > 1 ? 1 : part;
+}
+
+void pause_time(Pause *p, double seconds) { p->seconds += seconds; }
+
+bool pause_grows(const Pause *p) {
+    bool grows = false;
+    for (int i = 0; i < KINDS; i++)
+        grows |= grown(p, i) > 0 && grown(p, i) < 1;
+    return p->page == PAUSE_RESULTS && grows;
+}
+
+static const char *house_name(House house) {
+    return house == HOUSE_HARKONNEN ? "Harkonnen" : house == HOUSE_ATREIDES ? "Atreides" : "Ordos";
+}
+
+static int32_t value_of(const Results *r, int group, int player) {
+    const Tally *t = &r->lines[player].tally;
+    return group == 0 ? r->lines[player].score : group == 1 ? t->spice : group == 2 ? t->units : t->buildings;
+}
+
+static void right(Surface s, int x, int y, int color, const char *text) {
+    piece_words(s, x - 6 * small_columns(text) + 1, y, color, text);
+}
+
 // ---- The picture ----
 
 enum { VEIL = 255 }; // over the match
@@ -281,6 +346,42 @@ static void options(const Pause *p, Surface s, Point by) {
     piece_words(s, by.x + IN, by.y + TEXT_ROW + 13, FAINT, "F2 switches at any time");
 }
 
+// The columns: who, the bar, how many, and how many of its own it has lost.
+static void results(const Pause *p, Surface s, Point by, const View *v, uint8_t *colors) {
+    enum { PLAYER = 240, BAR = IN + 108, BAR_WIDTH = 220, VALUE = BAR + BAR_WIDTH + 48, LOST = IN + ROW_WIDTH };
+    static const char *const names[KINDS] = {"SCORE", "SPICE HARVESTED", "UNITS DESTROYED", "BUILDINGS DESTROYED"};
+    const Results *r = &p->results;
+    char text[64];
+    const unsigned seconds = r->tick / TICKS;
+    snprintf(text, sizeof text, "The match took %u:%02u:%02u", seconds / 3600, seconds / 60 % 60, seconds % 60);
+    piece_words(s, by.x + IN, by.y + TOP + 26, TEXT, text);
+    for (int i = 0; i < r->count && v->art && v->match; i++)
+        memcpy(colors + 4 * (PLAYER + i), v->art->colors[color_of(v->match, i) * 16 + 146], 3), colors[4 * (PLAYER + i) + 3] = 255;
+    for (int group = 0; group < KINDS; group++) {
+        const int top = by.y + GROUP_TOP + group * group_high(p);
+        const bool loses = group > 1;
+        int32_t most = 1;
+        for (int i = 0; i < r->count; i++)
+            most = value_of(r, group, i) > most ? value_of(r, group, i) : most;
+        piece_part(s, by.x + IN, top, names[group]);
+        if (loses)
+            right(s, by.x + LOST, top, FAINT, "lost");
+        for (int i = 0; i < r->count; i++) {
+            const int y = top + GROUP_HEAD + i * LINE;
+            const int32_t value = (int32_t)(value_of(r, group, i) * grown(p, group) + .5);
+            snprintf(text, sizeof text, i == v->player && !v->all ? "You, %s" : "%s", house_name(r->lines[i].house));
+            piece_words(s, by.x + IN, y, i == v->player && !v->all ? HARVEST : TEXT, text);
+            box(s, (Rect){by.x + BAR, y, BAR_WIDTH, 7}, STONE + 2);
+            box(s, (Rect){by.x + BAR, y, (int)((int64_t)BAR_WIDTH * value / most), 7}, v->art && v->match ? PLAYER + i : BRIGHT);
+            snprintf(text, sizeof text, "%d", (int)value);
+            right(s, by.x + VALUE, y, TEXT, text);
+            snprintf(text, sizeof text, "%d", (int)(group == 2 ? r->lines[i].tally.units_lost : r->lines[i].tally.buildings_lost));
+            if (loses)
+                right(s, by.x + LOST, y, FAINT, text);
+        }
+    }
+}
+
 void pause_paint(const Pause *p, View *v) {
     const Surface s = view_menu(v, p->page != PAUSE_OFF);
     if (p->page == PAUSE_OFF)
@@ -295,7 +396,7 @@ void pause_paint(const Pause *p, View *v) {
     static const char *const headings[] = {[PAUSE_SAVE] = "SAVE MATCH", [PAUSE_LOAD] = "LOAD MATCH",
                                            [PAUSE_OPTIONS] = "OPTIONS", [PAUSE_HELP] = "HELP"};
     piece_panel(s, moved(panel_place(p), by), p->page == PAUSE_QUESTION ? verb(p->asks)
-                                   : p->page != PAUSE_MENU   ? headings[p->page]
+                                   : p->page != PAUSE_MENU && p->page != PAUSE_RESULTS ? headings[p->page]
                                    : p->result == MATCH_WON  ? "YOU HAVE WON"
                                    : p->result == MATCH_LOST ? "YOU HAVE LOST"
                                                              : "MATCH");
@@ -304,6 +405,8 @@ void pause_paint(const Pause *p, View *v) {
                     p->asks == DO_SAVE ? "There is a match in this place." : "This match has not been saved.");
     if (p->page == PAUSE_OPTIONS)
         options(p, s, by);
+    if (p->page == PAUSE_RESULTS)
+        results(p, s, by, v, colors);
     int lines;
     const HelpLine *help = pause_help(&lines);
     for (int i = 0; p->page == PAUSE_HELP && i < lines; i++) {

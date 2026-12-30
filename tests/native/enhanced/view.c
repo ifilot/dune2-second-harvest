@@ -5,6 +5,7 @@
 #include "demo.h"
 #include "skirmish.h"
 #include "view.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -607,6 +608,435 @@ static int ending(const Art *art) {
     return 0;
 }
 
+// How many dots of a tile are not black.
+static int bright(const View *v, int tile) {
+    const Surface s = v->layers[LAYER_MAP].picture;
+    const int x = tile % v->match->width * TILE_DOTS - (int)floor(v->x), y = tile / v->match->width * TILE_DOTS - (int)floor(v->y);
+    int count = 0;
+    for (int i = 0; i < TILE_DOTS * TILE_DOTS; i++) {
+        const uint8_t *c = v->layers[LAYER_MAP].colors[s.pixels[(size_t)(y + i / TILE_DOTS) * s.pitch + x + i % TILE_DOTS]];
+        count += c[0] || c[1] || c[2];
+    }
+    return count;
+}
+
+// What is in the fog is not to be seen, nor to be found out with the pointer.
+static int fog(const Art *art) {
+    enum { SEES = 3, ALL = TILE_DOTS * TILE_DOTS };
+    Skirmish s = skirmish_new(&(SkirmishSetup){.difficulty = NORMAL, .seed = 5, .side = 64, .house = HOUSE_ORDOS, .players = 2, .credits = 1000});
+    CHECK(s.match);
+    Match *m = s.match;
+    const int middle = 30 * 64 + 30;
+    for (int i = 0; i < 64 * 64; i++)
+        m->tiles[i].seen = 0;
+    for (int j = 20; j < 40; j++)
+        for (int i = 20; i < 40; i++)
+            m->tiles[j * 64 + i].ground = GROUND_ROCK;
+    match_see(m, 0, middle, SEES);
+    const UnitId near = match_place(m, UNIT_TANK, 1, 31, 30, 0), far = match_place(m, UNIT_SIEGE_TANK, 1, 34, 30, 0);
+    const UnitId own = match_place(m, UNIT_CARRYALL, 0, 28, 30, 0); // it sees nothing
+    CHECK(near && far && own);
+    View v;
+    view_open(&v, art, 0);
+    view_size(&v, 1280, 720);
+    view_match(&v, m, middle);
+    view_draw(&v, 0);
+    CHECK(bright(&v, middle) == ALL && !bright(&v, middle + 4) && !bright(&v, middle + 5) && !bright(&v, middle - 4 * 64));
+    const int edge = bright(&v, middle + SEES);
+    CHECK(edge > ALL / 4 && edge < ALL); // cut off at the side of the fog
+    // An enemy who can be seen, and one who cannot.
+    v.selected.count = 0;
+    Point at = place(&v, middle + 1);
+    view_pointer(&v, at.x, at.y);
+    CHECK(target_at_pointer(&v).id == near);
+    at = place(&v, middle + 4);
+    view_pointer(&v, at.x, at.y);
+    CHECK(!target_at_pointer(&v).kind);
+    // Rock where nobody gets onto looks like any other place from here.
+    match_place(m, UNIT_TANK, 0, 30, 30, 0);
+    for (int i = 0; i < 64 * 64; i++)
+        m->tiles[i].seen = 0;
+    match_see(m, 0, middle, SEES);
+    m->tiles[middle + 6].ground = GROUND_MOUNTAIN;
+    search_ground_changed(m);
+    view_select_all(&v);
+    CHECK(v.selected.count);
+    at = place(&v, middle + 6);
+    view_pointer(&v, at.x, at.y);
+    CHECK(view_cursor(&v) == CURSOR_MOVE);
+    // Grey: the ground is there, but darker, and the enemy on it is not.
+    m->fades = true;
+    match_see(m, 0, middle + 4, SEES);
+    for (int i = 0; i < 64 * 64; i++)
+        m->tiles[i].watched = 0;
+    view_draw(&v, 0);
+    const Surface map = v.layers[LAYER_MAP].picture;
+    const int from = ((middle + 5) / 64 * TILE_DOTS - (int)floor(v.y)) * map.pitch + (middle + 5) % 64 * TILE_DOTS - (int)floor(v.x);
+    const uint8_t grey = map.pixels[from + 8 * map.pitch + 8];
+    CHECK(bright(&v, middle + 5) > ALL / 2);
+    at = place(&v, middle + 4);
+    view_pointer(&v, at.x, at.y);
+    CHECK(!target_at_pointer(&v).kind);
+    match_see(m, 0, middle + 4, SEES);
+    view_draw(&v, 0);
+    CHECK(map.pixels[from + 8 * map.pitch + 8] != grey && art->grey[map.pixels[from + 8 * map.pitch + 8]] == grey);
+    CHECK(target_at_pointer(&v).id == far);
+    // Who only watches sees everything.
+    at = place(&v, middle - 6); // no mark around the enemy
+    view_pointer(&v, at.x, at.y);
+    v.all = true;
+    view_draw(&v, 0);
+    CHECK(bright(&v, middle + 4) && bright(&v, middle + 5) == ALL && bright(&v, middle + SEES) == ALL);
+    at = place(&v, middle + 4);
+    view_pointer(&v, at.x, at.y);
+    CHECK(view_cursor(&v) == CURSOR_MOVE || target_at_pointer(&v).id == far);
+    view_close(&v);
+    skirmish_free(&s);
+    return 0;
+}
+
+// A harvester at work raises dust behind it, in three images; not where there is
+// no spice, nor when it only drives across.
+static int dust(const Art *art) {
+    enum { HEADINGS = 8, TIMES = 3, NEAR = 30, ACROSS = 2 * NEAR + 1, PLACE = 30 };
+    Skirmish s = skirmish_new(&(SkirmishSetup){.difficulty = NORMAL, .seed = 5, .side = 64, .house = HOUSE_ORDOS, .players = 2, .credits = 1000});
+    CHECK(s.match);
+    Match *m = s.match;
+    m->fog = false;
+    for (int j = PLACE - 5; j < PLACE + 5; j++)
+        for (int i = PLACE - 5; i < PLACE + 5; i++)
+            m->tiles[j * 64 + i].ground = GROUND_SAND;
+    const UnitId id = match_place(m, UNIT_HARVESTER, 0, PLACE, PLACE, 0);
+    CHECK(id);
+    Unit *u = m->units + (match_unit(m, id) - m->units);
+    View v;
+    view_open(&v, art, 0);
+    view_size(&v, WIDTH, HEIGHT);
+    view_match(&v, m, u->tile);
+    view_pointer(&v, 5, 5); // no mark around it
+    for (int heading = 0; heading < HEADINGS; heading++) {
+        static uint8_t dots[2 + TIMES][ACROSS * ACROSS];
+        static const int ways[HEADINGS][2] = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
+        u->facing = (uint8_t)(32 * heading);
+        const uint32_t tick = m->tick;
+        // Across spice, at work without spice, and at work on spice.
+        for (int i = 0; i < 2 + TIMES; i++) {
+            u->work = i ? WORK_HARVEST : WORK_NONE;
+            m->tiles[u->tile].ground = i == 1 ? GROUND_SAND : i & 1 ? GROUND_THICK_SPICE : GROUND_SPICE;
+            m->tick = tick + (i > 2 ? 25 * (i - 2) : 0);
+            view_draw(&v, 0);
+            const Surface map = v.layers[LAYER_MAP].picture;
+            const int left = PLACE * TILE_DOTS + 8 - (int)floor(v.x) - NEAR, top = PLACE * TILE_DOTS + 8 - (int)floor(v.y) - NEAR;
+            for (int k = 0; k < ACROSS; k++)
+                memcpy(dots[i] + k * ACROSS, map.pixels + (size_t)(top + k) * map.pitch + left, ACROSS);
+        }
+        m->tick = tick;
+        CHECK(!memcmp(dots[0], dots[1], sizeof dots[0]));
+        for (int i = 2; i < 2 + TIMES; i++) {
+            int count = 0, ahead = 0;
+            for (int k = 0; k < ACROSS * ACROSS; k++)
+                if (dots[i][k] != dots[0][k])
+                    count++, ahead += (k % ACROSS - NEAR) * ways[heading][0] + (k / ACROSS - NEAR) * ways[heading][1];
+            CHECK(count > 5 && ahead < 0);
+            CHECK(memcmp(dots[i], dots[i == 2 ? 1 + TIMES : i - 1], sizeof dots[0]));
+        }
+    }
+    view_close(&v);
+    skirmish_free(&s);
+    return 0;
+}
+
+// How many dots of the row at the top have a color.
+static int in_top_row(View *v, int red, int green, int blue) {
+    view_draw(v, 0);
+    view_compose(v, rgb);
+    int count = 0;
+    for (int i = 0; i < WIDTH * 40; i++)
+        count += rgb[3 * i] == red && rgb[3 * i + 1] == green && rgb[3 * i + 2] == blue;
+    return count;
+}
+
+// The bar for the power grows with what is in use, and is yellow and red in time.
+static int power(const Art *art) {
+    Skirmish s = skirmish_new(&(SkirmishSetup){.difficulty = NORMAL, .seed = 5, .side = 64, .house = HOUSE_ORDOS, .players = 2, .credits = 1000});
+    CHECK(s.match);
+    Player *p = s.match->players;
+    View v;
+    view_open(&v, art, 0);
+    view_size(&v, WIDTH, HEIGHT);
+    p->credits = 1234567;
+    p->power_made = 200;
+    p->power_used = 100;
+    view_match(&v, s.match, s.start);
+    const int half = in_top_row(&v, 157, 250, 89);
+    CHECK(half && !in_top_row(&v, 255, 131, 114) && !in_top_row(&v, 136, 34, 22));
+    p->power_used = 150;
+    CHECK(in_top_row(&v, 157, 250, 89) > half);
+    p->power_used = 200; // all of it, but enough
+    CHECK(!in_top_row(&v, 157, 250, 89) && in_top_row(&v, 255, 189, 56) && !in_top_row(&v, 136, 34, 22));
+    p->power_used = 201;
+    CHECK(!in_top_row(&v, 157, 250, 89) && in_top_row(&v, 255, 131, 114) && in_top_row(&v, 136, 34, 22));
+    p->power_used = p->power_made = 0;
+    CHECK(!in_top_row(&v, 157, 250, 89) && !in_top_row(&v, 255, 131, 114));
+    // The button for the menu stays where it is up to five digits.
+    int first[3];
+    for (int i = 0; i < 3; i++) {
+        p->credits = i == 0 ? 5 : i == 1 ? 99999 : 100000;
+        view_match(&v, s.match, s.start);
+        view_draw(&v, 0);
+        for (first[i] = 0; first[i] < WIDTH; first[i]++) {
+            view_pointer(&v, first[i], 20);
+            if (panel_menu_at(&v))
+                break;
+        }
+    }
+    CHECK(first[0] < WIDTH && first[0] == first[1] && first[2] < first[1]);
+    view_close(&v);
+    skirmish_free(&s);
+    return 0;
+}
+
+// The right button on a weak building, and the key for any: what the pointer tells is
+// what the click does.
+static int capturing(const Art *art) {
+    Skirmish s = skirmish_new(&(SkirmishSetup){.difficulty = NORMAL, .seed = 5, .side = 64, .house = HOUSE_ORDOS, .players = 2, .credits = 1000});
+    CHECK(s.match);
+    Match *m = s.match;
+    m->fog = false;
+    m->peace = 0;
+    for (int j = 20; j < 40; j++)
+        for (int i = 20; i < 40; i++)
+            m->tiles[j * 64 + i].ground = GROUND_ROCK;
+    m->tiles[29 * 64 + 32].ground = GROUND_SLAB; // so that it may stand there
+    m->tiles[29 * 64 + 32].owner = 1;
+    search_ground_changed(m);
+    const BuildingId id = match_build(m, BUILDING_WINDTRAP, 1, 32, 30);
+    Building *b = m->buildings + (match_building(m, id) - m->buildings);
+    const UnitId soldier = match_place(m, UNIT_SOLDIER, 0, 28, 30, 0), tank = match_place(m, UNIT_TANK, 0, 28, 32, 0);
+    CHECK(id && soldier && tank);
+    View v;
+    view_open(&v, art, 0);
+    view_size(&v, WIDTH, HEIGHT);
+    view_match(&v, m, b->tile);
+    const int free = 25 * 64 + 25;
+    view_select_all(&v); // so that there is room for them
+    const int full = building_rules[BUILDING_WINDTRAP].hitpoints;
+    v.selected.count = 1;
+    v.selected.ids[0] = soldier;
+    CHECK(cursor_at(&v, b->tile) == CURSOR_ATTACK); // strong
+    b->hitpoints = full / 4 - 1;
+    CHECK(cursor_at(&v, b->tile) == CURSOR_CAPTURE);
+    v.selected.count = 2; // a tank would only destroy it
+    v.selected.ids[1] = tank;
+    CHECK(cursor_at(&v, b->tile) == CURSOR_ATTACK);
+    Point at = place(&v, b->tile);
+    click(&v, MOUSE_RIGHT, at.x, at.y, 0);
+    CHECK(match_unit(m, soldier)->mission == MISSION_ATTACK && match_unit(m, tank)->mission == MISSION_ATTACK);
+    // With the key only those on foot go in, also when it is strong.
+    b->hitpoints = full;
+    view_capture(&v);
+    CHECK(v.capturing && cursor_at(&v, b->tile) == CURSOR_CAPTURE && cursor_at(&v, free) == CURSOR_NO_CAPTURE);
+    click(&v, MOUSE_LEFT, at.x, at.y, 0);
+    CHECK(!v.capturing && match_unit(m, soldier)->mission == MISSION_CAPTURE && match_unit(m, tank)->mission == MISSION_ATTACK);
+    view_stop(&v);
+    // The right button takes it back, a click beside it does nothing.
+    view_capture(&v);
+    click(&v, MOUSE_RIGHT, at.x, at.y, 0);
+    CHECK(!v.capturing && match_unit(m, soldier)->mission == MISSION_NONE);
+    view_capture(&v);
+    at = place(&v, free);
+    click(&v, MOUSE_LEFT, at.x, at.y, 0);
+    CHECK(!v.capturing && match_unit(m, soldier)->goal == NOWHERE && v.selected.count == 2);
+    // One key takes the place of the other, and Esc ends it without losing the units.
+    view_aim(&v);
+    view_capture(&v);
+    CHECK(v.capturing && !v.aiming);
+    view_aim(&v);
+    CHECK(!v.capturing && v.aiming);
+    view_capture(&v);
+    view_clear(&v);
+    CHECK(!v.capturing && v.selected.count == 2);
+    v.selected.ids[0] = tank;
+    v.selected.count = 1;
+    view_capture(&v);
+    CHECK(!v.capturing); // nobody who could
+    // And the right button alone, to the end: then it is a building like any other.
+    v.selected.ids[0] = soldier;
+    b->hitpoints = full / 4 - 1;
+    at = place(&v, b->tile);
+    click(&v, MOUSE_RIGHT, at.x, at.y, 0);
+    CHECK(match_unit(m, soldier)->mission == MISSION_CAPTURE);
+    for (int i = 0; i < 20 * TICKS && b->player; i++)
+        match_tick(m);
+    CHECK(b->player == 0 && !match_unit(m, soldier));
+    view_step(&v, 1);
+    click(&v, MOUSE_LEFT, at.x, at.y, 0);
+    CHECK(v.building == id);
+    b->player = 1; // an enemy has it now
+    view_step(&v, 1);
+    CHECK(!v.building);
+    view_draw(&v, 0);
+    view_close(&v);
+    skirmish_free(&s);
+    return 0;
+}
+
+// Dots of the small map that are not dark, and of the ground in the middle of nowhere.
+static int on_the_small_map(View *v) {
+    view_draw(v, 0);
+    const Rect r = small_map(v);
+    const Layer *l = v->layers + LAYER_PANEL;
+    int count = 0;
+    for (int i = 0; i < r.w * r.h; i++) {
+        const uint8_t *c = l->colors[l->picture.pixels[(size_t)(r.y + i / r.w) * l->picture.pitch + r.x + i % r.w]];
+        count += c[0] + c[1] + c[2] > 80;
+    }
+    return count;
+}
+
+// The small map needs an outpost and enough power, and says so.
+static int radar(const Art *art) {
+    Skirmish s = skirmish_new(&(SkirmishSetup){.difficulty = NORMAL, .seed = 5, .side = 64, .house = HOUSE_ORDOS, .players = 2, .credits = 1000});
+    CHECK(s.match);
+    Match *m = s.match;
+    Player *p = m->players;
+    m->fog = false;
+    View v;
+    view_open(&v, art, 0);
+    view_size(&v, WIDTH, HEIGHT);
+    view_match(&v, m, 0); // at the corner, away from the base
+    view_step(&v, 5);
+    const Rect r = small_map(&v);
+    const int all = r.w * r.h, frame = 2 * (r.w + r.h);
+    int off = on_the_small_map(&v);
+    // The yard of four tiles, and the frame of what is in the window.
+    CHECK(!v.radar && off > 0 && off <= frame + 4 * 4);
+    // Power alone is not enough, and the outpost not without power.
+    p->power_made = 100;
+    view_step(&v, 1);
+    CHECK(!v.radar);
+    p->built |= 1u << BUILDING_OUTPOST;
+    p->power_used = 101;
+    view_step(&v, 1);
+    CHECK(!v.radar && on_the_small_map(&v) == off);
+    // A small map that tells nothing: neither does the pointer.
+    view_select_all(&v);
+    const int scale = v.layers[LAYER_PANEL].scale;
+    bool same = true;
+    for (int i = 4; i < r.w - 4; i += 4) {
+        view_pointer(&v, (r.x + i) * scale, (r.y + i) * scale);
+        same &= view_cursor(&v) == CURSOR_MOVE;
+    }
+    CHECK(same);
+    p->power_used = 100;
+    view_step(&v, .01);
+    CHECK(v.radar && v.radar_told == 1);
+    // First a dot, then a line and static on all of it, and then the map.
+    const int dot = on_the_small_map(&v);
+    view_step(&v, .9);
+    const int noise = on_the_small_map(&v);
+    view_step(&v, 1);
+    const int on = on_the_small_map(&v);
+    CHECK(dot < all / 50 && noise > all / 2 && on > all / 2);
+    p->power_used = 101;
+    view_step(&v, .01);
+    CHECK(!v.radar && on_the_small_map(&v) > all / 2);
+    view_step(&v, 2);
+    view_pointer(&v, 300, 300);
+    CHECK(on_the_small_map(&v) == off);
+    // A match that is loaded begins with it; who only watches always has it.
+    p->power_used = 100;
+    view_match(&v, m, 0);
+    v.radar_told = 0;
+    view_step(&v, .01);
+    CHECK(v.radar && !v.radar_told && on_the_small_map(&v) == on);
+    p->power_used = 101;
+    v.all = true;
+    view_step(&v, .01);
+    CHECK(v.radar && !v.radar_told);
+    view_close(&v);
+    skirmish_free(&s);
+    return 0;
+}
+
+// Dots of the map around a tile that differ from the last time.
+static int changed(View *v, int tile, uint8_t *before) {
+    enum { AROUND = 24 };
+    view_draw(v, 0);
+    const Surface s = v->layers[LAYER_MAP].picture;
+    const int x = (tile % v->match->width) * TILE_DOTS + 8 - (int)v->x, y = (tile / v->match->width) * TILE_DOTS + 8 - (int)v->y;
+    int count = 0;
+    for (int i = 0; i < 4 * AROUND * AROUND; i++) {
+        const uint8_t now = s.pixels[(size_t)(y - AROUND + i / (2 * AROUND)) * s.pitch + x - AROUND + i % (2 * AROUND)];
+        count += now != before[i];
+        before[i] = now;
+    }
+    return count;
+}
+
+// A worm: the sand trembles where it is, it can be pointed at and shot at, a dot on the
+// small map; and the sign over a harvester that feels one.
+static int worms(const Art *art) {
+    static uint8_t before[48 * 48];
+    Match *m = match_new(&(MatchSetup){.width = 64, .height = 64, .seed = 3, .houses = (House[2]){HOUSE_ATREIDES, HOUSE_ORDOS}, .player_count = 2});
+    for (int i = 0; i < 64 * 64; i++) {
+        m->tiles[i].ground = GROUND_SPICE; // not all of one colour
+        m->tiles[i].image = 64;
+    }
+    search_ground_changed(m);
+    View v;
+    view_open(&v, art, 0);
+    view_size(&v, WIDTH, HEIGHT);
+    view_match(&v, m, 30 * 64 + 30);
+    v.all = true;
+    view_step(&v, .1);
+    const int tile = 30 * 64 + 30, map = on_the_small_map(&v);
+    changed(&v, tile, before);
+    CHECK(!changed(&v, tile, before));
+    worms_begin(m);
+    m->worms[0] = (Worm){.id = 1, .there = true, .hitpoints = WORM_POINTS, .hunger = WORM_PREY, .x = 30 * TILE + 128, .y = 30 * TILE + 128,
+                         .tile = tile, .next = NOWHERE, .goal = NOWHERE, .behind = {tile - 1, tile - 2}, .patience = 9999};
+    const int part = changed(&v, tile, before);
+    CHECK(part > 20 && part < 48 * 24);
+    CHECK(on_the_small_map(&v) >= map);
+    m->tick += 2; // it goes on trembling
+    CHECK(changed(&v, tile, before) > 20);
+    // Only a target for who can do something to it.
+    CHECK(cursor_at(&v, tile) == CURSOR_ARROW);
+    const UnitId id = match_place(m, UNIT_TANK, 0, 34, 30, 0), harvester = match_place(m, UNIT_HARVESTER, 0, 34, 33, 0);
+    v.selected.count = 0;
+    view_select_all(&v);
+    CHECK(cursor_at(&v, tile) == CURSOR_ATTACK);
+    const Point at = place(&v, tile);
+    click(&v, MOUSE_RIGHT, at.x, at.y, 0);
+    CHECK(match_unit(m, id)->mission == MISSION_ATTACK && match_unit(m, id)->target.kind == TARGET_WORM);
+    // Not where nobody sees it.
+    v.all = false;
+    m->fog = true;
+    m->tiles[tile].seen = 0;
+    CHECK(!view_sees_worm(&v, m->worms) && cursor_at(&v, tile) != CURSOR_ATTACK);
+    v.all = true;
+    m->fog = false;
+    m->worms[0].there = false;
+    // The sign blinks, over those of the player.
+    m->tick = 15;
+    view_pointer(&v, 5, 200);
+    v.selected.count = 0;
+    const int over = 32 * 64 + 34;
+    changed(&v, over, before);
+    match_unit(m, harvester)->alarm = ALARM_TOLD;
+    CHECK(changed(&v, over, before) > 20);
+    m->tick = 30;
+    CHECK(changed(&v, over, before) > 20);
+    match_unit(m, harvester)->player = 1;
+    changed(&v, over, before);
+    m->tick = 45;
+    CHECK(changed(&v, over, before) < 20);
+    view_close(&v);
+    match_free(m);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     char reason[STORE_REASON];
     static Art art;
@@ -691,7 +1121,7 @@ int main(int argc, char **argv) {
     match_free(m);
     if (building(&art, argc > 4 ? argv[4] : NULL, argc > 5 ? argv[5] : NULL))
         return 1;
-    if (ending(&art) || pointing(&art) || specials(&art) || fighting(&art, argc > 6 ? argv[6] : NULL))
+    if (worms(&art) || radar(&art) || capturing(&art) || power(&art) || dust(&art) || fog(&art) || ending(&art) || pointing(&art) || specials(&art) || fighting(&art, argc > 6 ? argv[6] : NULL))
         return 1;
     puts("PASS");
     return 0;

@@ -20,7 +20,7 @@ void *match_room(void *old, size_t count, size_t size) {
 Match *match_new(const MatchSetup *setup) {
     const int width = setup->width, height = setup->height;
     if (width < MAP_LEAST || height < MAP_LEAST || width % 4 || height % 4 ||
-        width > INT32_MAX / TILE / 2 || height > INT32_MAX / 4 / width)
+        width > INT32_MAX / TILE / 2 || height > INT32_MAX / 4 / width || setup->player_count > PLAYERS_MOST)
         return NULL;
     Match *m = match_room(NULL, 1, sizeof *m);
     m->width = width;
@@ -57,6 +57,7 @@ void match_free(Match *m) {
     free(m->players);
     search_free(m->search);
     free(m->shots);
+    free(m->worms);
     free(m->blasts);
     free(m->units);
     free(m->tiles);
@@ -68,11 +69,91 @@ void match_noise(Match *m, Noise noise) {
     m->noises[m->noise_count++ % NOISES] = noise;
 }
 
+void match_lost(Match *m, Noise noise) {
+    const bool building = noise.kind == NOISE_BUILDING_LOST;
+    const int worth = building ? building_rules[noise.type].cost / 100 : 0;
+    noise.by = noise.by == GONE ? m->shooter : noise.by;
+    match_noise(m, noise);
+    if (!noise.wild) { // the Fremen are not its own
+        Tally *t = &m->players[noise.player].tally;
+        ++*(building ? &t->buildings_lost : &t->units_lost);
+        t->worth -= worth;
+    }
+    if (noise.by == NOBODY || !match_enemies(m, noise.player, noise.by))
+        return;
+    Tally *t = &m->players[noise.by].tally;
+    ++*(building ? &t->buildings : &t->units);
+    t->worth += worth;
+}
+
 uint32_t match_random(Match *m) {
     m->random ^= m->random << 13;
     m->random ^= m->random >> 17;
     m->random ^= m->random << 5;
     return m->random >> 8;
+}
+
+bool tile_seen(const Match *m, int player, int tile) { return !m->fog || m->tiles[tile].seen >> player & 1; }
+
+bool tile_watched(const Match *m, int player, int tile) {
+    return m->fog && m->fades ? m->tiles[tile].watched >> player & 1 : tile_seen(m, player, tile);
+}
+
+bool building_seen(const Match *m, int player, const Building *b) {
+    if (m->fog && m->fades)
+        return b->known >> player & 1;
+    const BuildingRule *rule = building_rules + b->type;
+    for (int i = 0; i < rule->width * rule->height; i++)
+        if (tile_seen(m, player, b->tile + i / rule->width * m->width + i % rule->width))
+            return true;
+    return false;
+}
+
+// It uncovers as far as sees, and watches what is uncovered as far as watches.
+static void look(Match *m, int player, int tile, int sees, int watches) {
+    const int tiles_far = sees > watches ? sees : watches;
+    const uint16_t bit = player < 0 ? 0 : (uint16_t)(1u << player);
+    const int x = tile % m->width, y = tile / m->width;
+    for (int j = y - tiles_far; j <= y + tiles_far; j++)
+        for (int i = x - tiles_far; i <= x + tiles_far; i++) {
+            if (i < 0 || j < 0 || i >= m->width || j >= m->height)
+                continue;
+            Tile *t = m->tiles + j * m->width + i;
+            const int way = unit_goal_distance(m, tile, j * m->width + i);
+            if (way <= sees)
+                t->seen |= bit;
+            if (way > watches || !(t->seen & bit))
+                continue;
+            t->watched |= bit;
+            if (t->building != NOWHERE)
+                m->buildings[t->building].known |= bit;
+        }
+}
+
+// Without fog too, so that it can begin at any time.
+void match_see(Match *m, int player, int tile, int tiles_far) { look(m, player, tile, tiles_far, tiles_far); }
+
+// A carryall sees nothing. Whoever shoots farther than they see watches as far as that:
+// soldiers see one tile far in Classic, where what was seen once stays visible.
+void unit_sees(Match *m, const Unit *u) {
+    const int sight = unit_rules[u->type].sight, range = unit_flies(u->type) ? 0 : unit_rules[u->type].weapon.range;
+    if (sight)
+        look(m, u->player, u->tile, sight, sight > range ? sight : range);
+}
+
+void match_watch(Match *m) {
+    for (int i = 0; i < m->width * m->height; i++)
+        m->tiles[i].watched = 0;
+    for (int i = 0; i < m->unit_count; i++)
+        if (m->units[i].id && !unit_inside(m->units + i))
+            unit_sees(m, m->units + i);
+    for (int i = 0; i < m->building_count; i++) {
+        const Building *b = m->buildings + i;
+        const BuildingRule *rule = building_rules + b->type;
+        const int far = rule->sight > rule->weapon.range ? rule->sight : rule->weapon.range;
+        for (int k = 0; b->id && k < rule->width * rule->height; k++)
+            look(m, b->player, b->tile + k / rule->width * m->width + k % rule->width, rule->sight, far);
+    }
 }
 
 Unit *match_unit(const Match *m, UnitId id) {
@@ -87,7 +168,7 @@ UnitId match_place(Match *m, UnitType type, int player, int x, int y, uint8_t fa
     if (x < 0 || y < 0 || x >= m->width || y >= m->height || (unsigned)type >= UNIT_TYPES)
         return 0;
     const int tile = y * m->width + x;
-    if (!can_enter(m, type, tile) || m->tiles[tile].unit != NOWHERE)
+    if (!can_enter(m, type, tile) || (m->tiles[tile].unit != NOWHERE && !unit_flies(type)))
         return 0;
     int slot = 0;
     while (slot < m->unit_count && m->units[slot].id) slot++;
@@ -117,7 +198,9 @@ UnitId match_place(Match *m, UnitType type, int player, int x, int y, uint8_t fa
                             .next = NOWHERE,
                             .field = NOWHERE,
                             .goal = NOWHERE};
-    m->tiles[tile].unit = slot;
+    if (!unit_flies(type))
+        m->tiles[tile].unit = slot;
+    unit_sees(m, m->units + slot);
     return m->units[slot].id;
 }
 
@@ -183,12 +266,22 @@ void match_order(Match *m, const Order *order) {
             if (order->units[i] && m->units[slot].id == order->units[i] &&
                 m->units[slot].player == order->player && !m->units[slot].wild) {
                 Unit *u = m->units + slot;
+                if (u->type == UNIT_CARRYALL || (unit_flies(u->type) && u->fuse)) // that works by itself
+                    break;
                 if (drives && sent_to_work(m, u, order->tile))
                     break;
                 if (u->work == WORK_ENTER || unit_inside(u)) { // it comes out first
                     unit_go(m, u, drives ? order->tile : NOWHERE);
+                    Unit *carryall = u->work == WORK_CARRIED ? match_unit(m, u->partner) : NULL;
+                    if (carryall && drives) { // that takes it there
+                        carryall->goal = NOWHERE;
+                        u->dock = 0;
+                    }
                     break;
                 }
+                if ((order->kind == ORDER_HUNT && u->type != UNIT_THOPTER) || // the others go on as they were
+                    (order->kind == ORDER_CAPTURE && !unit_captures(m, u, order->target)))
+                    break;
                 if (order->kind != ORDER_DEPLOY && order->kind != ORDER_DESTRUCT)
                     unit_peaceful(u);
                 if (order->kind != ORDER_DEPLOY && order->kind != ORDER_DESTRUCT && u->type != UNIT_HARVESTER) {
@@ -198,6 +291,18 @@ void match_order(Match *m, const Order *order) {
                 units[count++] = u;
                 break;
             }
+    if (drives) { // aircraft do not need a tile there
+        Unit **flying = match_room(NULL, count, sizeof *flying);
+        int left = 0, up = 0;
+        for (int i = 0; i < count; i++)
+            if (unit_flies(units[i]->type))
+                flying[up++] = units[i];
+            else
+                units[left++] = units[i];
+        aircraft_go(m, flying, up, order->tile, order->kind == ORDER_ADVANCE);
+        free(flying);
+        count = left;
+    }
     if (drives && count) {
         int32_t *places = match_room(NULL, count, sizeof *places);
         search_places(m, order->tile, units, count, places);
@@ -218,21 +323,49 @@ void match_order(Match *m, const Order *order) {
     else if (order->kind == ORDER_ATTACK) {
         for (int i = 0; i < count; i++)
             unit_attack(m, units[i], order->target);
+    } else if (order->kind == ORDER_CAPTURE) {
+        for (int i = 0; i < count; i++)
+            unit_capture(m, units[i], order->target);
     } else if (order->kind == ORDER_DESTRUCT) {
         for (int i = 0; i < count; i++)
             if (units[i]->type == UNIT_DEVASTATOR && !units[i]->fuse)
                 units[i]->fuse = TICKS;
+    } else if (order->kind == ORDER_HUNT) {
+        for (int i = 0; i < count; i++) {
+            unit_go(m, units[i], NOWHERE);
+            units[i]->mission = MISSION_HUNT;
+        }
     } else if (order->kind == ORDER_DEPLOY)
         for (int i = 0; i < count; i++)
             order_deploy(m, units[i]);
     free(units);
 }
 
+// Whoever sees an enemy saboteur is told, once for each of them.
+static void saboteurs_seen(Match *m) {
+    for (int i = 0; i < m->unit_count; i++) {
+        Unit *u = m->units + i;
+        if (!u->id || u->type != UNIT_SABOTEUR || unit_inside(u))
+            continue;
+        for (int k = 0; k < m->player_count; k++) {
+            if (u->warned >> k & 1 || !match_enemies(m, k, u->player) || !tile_watched(m, k, u->tile))
+                continue;
+            u->warned |= (uint16_t)(1u << k);
+            m->players[k].hit = u->tile;
+            m->players[k].hit_tick = m->tick;
+            player_notice(m, k, NOTICE_SABOTEUR);
+        }
+    }
+}
+
 void match_tick(Match *m) {
     m->tick++;
     for (int i = 0; i < m->unit_count; i++)
         if (m->units[i].id)
-            move_unit(m, m->units + i);
+            (unit_flies(m->units[i].type) ? fly_unit : move_unit)(m, m->units + i);
+    worms_tick(m);
+    if (m->worm_count && m->tick % LOOK_TIME == 0)
+        harvest_alarms(m);
     fight_tick(m);
     if (m->tick % WORK_TIME == 0)
         build_work(m);
@@ -246,6 +379,10 @@ void match_tick(Match *m) {
         build_harvesters(m);
     if (m->tick % SPICE_TIME == 0)
         terrain_new_bloom(m);
+    if (m->fades && m->tick % LOOK_TIME == 0)
+        match_watch(m);
+    if (m->tick % LOOK_TIME == 0)
+        saboteurs_seen(m);
     // Steps and turns take a multiple of this, so nobody waits for it.
     if (m->tick % DECISION)
         return;
@@ -262,8 +399,13 @@ void match_tick(Match *m) {
         Unit *u = m->units + (m->decided + i) % m->unit_count;
         if (!u->id)
             continue;
-        if (u->id)
-            fight_unit(m, u);
+        if (unit_flies(u->type)) {
+            decide_aircraft(m, u);
+            continue;
+        }
+        fight_unit(m, u);
+        if (!u->id)
+            continue;
         if (u->work && u->goal == NOWHERE)
             harvest_unit(m, u);
         else if (!unit_inside(u))
@@ -288,19 +430,29 @@ uint64_t match_sum(const Match *m) {
     add(&sum, m->peace);
     add(&sum, m->spice);
     add(&sum, m->market);
+    add(&sum, m->fog);
+    add(&sum, m->fades);
     for (int i = 0; i < UNIT_TYPES; i++)
         add(&sum, m->stock[i]);
+    for (int i = 0; i < m->worm_count; i++) {
+        const Worm *w = m->worms + i;
+        const int64_t values[] = {w->id, w->there, w->hitpoints, w->hunger, w->x, w->y, w->tile, w->next, w->goal,
+                                  w->elapsed, w->duration, w->rest, w->patience, w->prey};
+        for (size_t k = 0; k < sizeof values / sizeof *values; k++)
+            add(&sum, values[k]);
+    }
     for (int i = 0; i < m->shot_count; i++) {
         const Shot *s = m->shots + i;
         const int64_t values[] = {s->type,  s->player,  s->x,       s->y,           s->to_x,        s->to_y, s->left,
                                   s->flight, s->power,  s->heading, s->turn_to,     s->source.kind, s->source.slot,
-                                  s->source.id, s->fresh};
+                                  s->source.id, s->fresh, s->at.kind, s->at.slot, s->at.id};
         for (size_t k = 0; k < sizeof values / sizeof *values; k++)
             add(&sum, values[k]);
     }
     for (int i = 0; i < m->width * m->height; i++) {
         const Tile *t = m->tiles + i;
         add(&sum, (int64_t)t->unit * 65536 + t->ground * 256 + t->image);
+        add(&sum, t->watched * 65536 + t->seen);
         if (t->building != NOWHERE || t->owner != NOBODY)
             add(&sum, (int64_t)t->building * 65536 + t->owner);
     }
@@ -317,7 +469,7 @@ uint64_t match_sum(const Match *m) {
                                   b->level,    b->upgrading, b->repairing, b->upgrade, b->queue_count,
                                   b->repeat,   b->ready,    b->waiting, b->progress, b->paid,
                                   b->rest,     b->rally,    b->inside, b->pause, b->aim, b->reload, b->bare,
-                                  b->landed,   b->due};
+                                  b->landed,   b->due, b->known, b->maker};
         for (size_t k = 0; k < sizeof values / sizeof *values; k++)
             add(&sum, values[k]);
         for (int k = 0; k < b->queue_count; k++)
@@ -332,7 +484,8 @@ uint64_t match_sum(const Match *m) {
                                   u->dock, u->mission,  u->target.kind, u->target.slot, u->target.id,
                                   u->post,     u->halted,   u->aim,        u->aim_to,    u->reload,
                                   u->second,   u->crushes,  u->deviation,  u->home,      u->fuse,
-                                  u->helps,    u->pause,    u->wild};
+                                  u->helps,    u->pause,    u->wild,       u->partner,   u->away,
+                                  u->alarm};
         for (size_t k = 0; k < sizeof values / sizeof *values; k++)
             add(&sum, values[k]);
         for (int k = 0; k < u->path_count; k++)

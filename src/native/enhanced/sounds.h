@@ -21,8 +21,11 @@ typedef enum {
     SOUND_BLAST_LARGE,
     SOUND_BLAST_SAND,
     SOUND_BLAST_GAS,
+    SOUND_SWALLOW, // a sandworm
     SOUND_CRUMBLE,
     SOUND_PLACED,
+    SOUND_SET_DOWN,
+    SOUND_STATIC, // the radar goes on or off
     SOUND_SONIC, // these three come from the music driver
     SOUND_CREDIT_UP,
     SOUND_CREDIT_DOWN,
@@ -46,12 +49,17 @@ typedef enum {
     WORD_MISSILE,
     WORD_FRIGATE,
     WORD_WARNING,
+    WORD_WORM,
     WORD_DEPLOYED,
     WORD_DESTROYED,
+    WORD_CAPTURED,
     WORD_REPAIRED,
     WORD_LAUNCHED,
     WORD_ARRIVED,
     WORD_APPROACHING,
+    WORD_RADAR,
+    WORD_ON,
+    WORD_OFF,
     WORD_CONSTRUCTED, // these are whole sentences
     WORD_ATTACKED,
     WORD_WON,

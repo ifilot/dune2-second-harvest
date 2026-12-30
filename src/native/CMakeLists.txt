@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(dune2_native VERSION 0.2.0 LANGUAGES C)
+project(dune2_native VERSION 0.3.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -137,7 +137,7 @@ add_custom_command(OUTPUT text_tables.inc
 # a screen, what the player sees of them, the match in a window, which the
 # launcher starts too, and a program of its own to work on it.
 add_library(enhanced_rules STATIC enhanced/build.c enhanced/fight.c enhanced/harvest.c enhanced/match.c enhanced/move.c
-    enhanced/path.c enhanced/rules.c enhanced/terrain.c enhanced/computer.c enhanced/skirmish.c enhanced/record.c)
+    enhanced/air.c enhanced/worm.c enhanced/path.c enhanced/rules.c enhanced/terrain.c enhanced/computer.c enhanced/skirmish.c enhanced/record.c)
 target_include_directories(enhanced_rules PUBLIC enhanced)
 add_library(enhanced_view STATIC enhanced/view.c enhanced/cursors.c enhanced/paint.c enhanced/blasts.c enhanced/panel.c enhanced/art.c enhanced/sounds.c enhanced/pause.c enhanced/music.c enhanced/demo.c
     sound/alfx.c vendor/nuked-opl3/opl3.c
@@ -184,7 +184,7 @@ if(BUILD_TESTING)
     add_game_test(menu menu_checks)
     add_test(NAME reject_engine COMMAND dune2 --engine missing)
     set_tests_properties(reject_engine PROPERTIES WILL_FAIL TRUE)
-    foreach(name rules view travel economy combat special computer sounds saving pause music)
+    foreach(name rules view travel economy combat special air fog capture worm computer sounds saving pause music)
         add_executable(enhanced_${name}_checks "${root}/tests/native/enhanced/${name}.c")
         target_link_libraries(enhanced_${name}_checks PRIVATE enhanced_view)
     endforeach()
@@ -193,6 +193,10 @@ if(BUILD_TESTING)
     add_test(NAME enhanced_economy COMMAND enhanced_economy_checks)
     add_test(NAME enhanced_combat COMMAND enhanced_combat_checks)
     add_test(NAME enhanced_special COMMAND enhanced_special_checks)
+    add_test(NAME enhanced_air COMMAND enhanced_air_checks)
+    add_test(NAME enhanced_fog COMMAND enhanced_fog_checks)
+    add_test(NAME enhanced_capture COMMAND enhanced_capture_checks)
+    add_test(NAME enhanced_worm COMMAND enhanced_worm_checks)
     add_test(NAME enhanced_computer COMMAND enhanced_computer_checks)
     add_test(NAME enhanced_saving COMMAND enhanced_saving_checks)
     add_test(NAME enhanced_pause COMMAND enhanced_pause_checks)

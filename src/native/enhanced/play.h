@@ -12,6 +12,8 @@ typedef struct {
     House house;
     Difficulty difficulty;
     int32_t credits;     // of every player at the start
+    bool fades;          // Match.fades
+    bool worms;          // there are sandworms
     bool watched;        // the computer plays for the player too
     bool mute;
     const char *saves;   // the folder of the saved matches

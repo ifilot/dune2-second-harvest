@@ -14,8 +14,8 @@ static void error(int code, const char *what) { fprintf(stderr, "GLFW %d: %s\n",
 
 static const char usage[] =
     "enhanced [--game DIR] [--map NUMBER] [--side N] [--house NAME]\n"
-    "         [--opponents N] [--difficulty NAME] [--watch] [--full-screen]\n"
-    "         [--mute] [--saves DIR]\n"
+    "         [--opponents N] [--difficulty NAME] [--grey] [--watch]\n"
+    "         [--full-screen] [--mute] [--saves DIR]\n"
     "  --game DIR   the folder of Dune II, this time only. Without it the one\n"
     "               in second-harvest.cfg beside the program; or drop the\n"
     "               folder on the window\n"
@@ -24,6 +24,8 @@ static const char usage[] =
     "  --house      harkonnen, atreides or ordos\n"
     "  --opponents  1 to 3 of them\n"
     "  --difficulty easy, normal or hard\n"
+    "  --grey       explored ground turns grey where nobody of yours is\n"
+    "  --no-worms   no sandworms\n"
     "  --watch      the computer plays for you too\n"
     "  --mute       no sound\n"
     "  --saves DIR  where the matches are saved; else the present folder\n"
@@ -66,6 +68,10 @@ int main(int argc, char **argv) {
             ;
         else if (i--, !strcmp(word, "--full-screen"))
             full = true;
+        else if (!strcmp(word, "--grey"))
+            p.fades = true;
+        else if (!strcmp(word, "--no-worms"))
+            p.worms = false;
         else if (!strcmp(word, "--watch"))
             p.watched = true;
         else if (!strcmp(word, "--mute"))

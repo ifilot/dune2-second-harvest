@@ -37,6 +37,10 @@ static const struct {
                        [CREDIT_ITEMS + 1] = {PAGE_ENHANCED, "2500", NULL},
                        [CREDIT_ITEMS + 2] = {PAGE_ENHANCED, "5000", NULL},
                        [CREDIT_ITEMS + 3] = {PAGE_ENHANCED, "10000", NULL},
+                       [FOG_ITEMS] = {PAGE_ENHANCED, "STAYS VISIBLE", NULL},
+                       [FOG_ITEMS + 1] = {PAGE_ENHANCED, "TURNS GREY", NULL},
+                       [WORM_ITEMS] = {PAGE_ENHANCED, "ON", NULL},
+                       [WORM_ITEMS + 1] = {PAGE_ENHANCED, "OFF", NULL},
                        [ENHANCED_PLAY] = {PAGE_ENHANCED, "PLAY", NULL},
                        [ENHANCED_LOAD] = {PAGE_ENHANCED, "LOAD", NULL},
                        [ENHANCED_BACK] = {PAGE_ENHANCED, "BACK", NULL},
@@ -64,7 +68,7 @@ const Engine *menu_engine(const Menu *m, MenuItem item) {
 
 // The setting of the match that an item stands for, and its value; or NULL.
 static int *match_item(MenuItem item, int *value) {
-    static const int first[MATCH_SETTINGS + 1] = {HOUSE_ITEMS, OPPONENT_ITEMS, DIFFICULTY_ITEMS, SIDE_ITEMS, CREDIT_ITEMS, MATCH_END};
+    static const int first[MATCH_SETTINGS + 1] = {HOUSE_ITEMS, OPPONENT_ITEMS, DIFFICULTY_ITEMS, SIDE_ITEMS, CREDIT_ITEMS, FOG_ITEMS, WORM_ITEMS, MATCH_END};
     for (int which = 0; which < MATCH_SETTINGS; which++)
         if ((int)item >= first[which] && (int)item < first[which + 1]) {
             *value = match_choices[which][item - first[which]];

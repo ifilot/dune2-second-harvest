@@ -69,6 +69,11 @@ Skirmish skirmish_new(const SkirmishSetup *setup) {
         for (int i = 0; i < players && good; i++)
             good = begin(s.match, i, starts[i], region);
         s.start = starts[0];
+        s.match->fog = true; // the places of the bases had to be found first
+        s.match->fades = setup->fades;
+        match_watch(s.match);
+        if (setup->worms)
+            worms_begin(s.match);
         s.computers = match_room(NULL, players, sizeof *s.computers);
         for (int i = setup->watched ? 0 : 1; i < players; i++)
             computer_open(s.computers + s.computer_count++, i, setup->difficulty, starts[i], setup->seed);
@@ -108,4 +113,30 @@ Result skirmish_result(const Skirmish *s, int player) {
         if (i != player && player_alive(s->match, i))
             return MATCH_ON;
     return MATCH_WON;
+}
+
+// As in Classic: what was destroyed and lost, what there is, and for who has won
+// the minutes below 45.
+static int32_t score_of(const Match *m, int player) {
+    enum { SOON = 45, MINUTE = 60 * TICKS };
+    const Player *p = m->players + player;
+    int32_t score = p->tally.worth > 0 ? p->tally.worth : 0;
+    bool alone = player_alive(m, player);
+    for (int i = 0; i < m->player_count; i++)
+        alone &= i == player || !player_alive(m, i);
+    for (int i = 0; i < m->building_count; i++)
+        if (m->buildings[i].id && m->buildings[i].player == player)
+            score += building_rules[m->buildings[i].type].cost / 100;
+    const int minutes = (int)(m->tick / MINUTE) + 1;
+    return score + p->credits / 100 + (alone && minutes < SOON ? SOON - minutes : 0);
+}
+
+Results skirmish_results(const Match *m) {
+    Results results = {.tick = m->tick, .count = m->player_count};
+    for (int i = 0; i < m->player_count; i++) {
+        results.lines[i].house = m->players[i].house;
+        results.lines[i].score = score_of(m, i);
+        results.lines[i].tally = m->players[i].tally;
+    }
+    return results;
 }

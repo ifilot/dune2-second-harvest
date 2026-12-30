@@ -30,6 +30,8 @@ typedef struct {
     int opponents;
     Difficulty difficulty;
     int32_t credits;
+    bool fades;   // see Match
+    bool worms;   // there are some
     bool watched; // the computer plays for everybody
     bool mute, sound; // sound: it is open
     bool tune;        // another one has begun
@@ -42,6 +44,8 @@ typedef struct {
     double noted; // when the note goes
     char note[STORE_REASON];
     Result result;
+    Results results; // when it is decided
+    double shows;    // seconds until they are shown by themselves, or 0
     bool pause;
     double wheel; // what is left of a whole step
     GLFWcursor *cursors[CURSORS]; // as they are needed
@@ -64,26 +68,34 @@ static void new_match(Program *p) {
                                              .watched = p->watched,
                                              .difficulty = p->difficulty,
                                              .credits = p->credits,
+                                             .fades = p->fades,
+                                             .worms = p->worms,
                                              .peace = START_PEACE});
     if (!next.match)
         match_fail("no map of this size has room for the players");
     skirmish_free(&p->game);
     p->game = next;
     p->result = MATCH_ON;
+    p->results = (Results){0};
+    p->shows = 0;
     p->ears = (Ears){0};
     p->tune |= music_begin();
     p->kept = 0;
     view_match(&p->view, next.match, next.start);
+    p->view.all = p->game.computer_count == next.match->player_count; // nobody plays
 }
 
 // The match goes on after it was decided, for who wants to look around.
 static void play_tick(Program *p) {
+    enum { LAST_BLASTS = 3 }; // seconds, to see how it ends
     skirmish_tick(&p->game);
     if (p->result != MATCH_ON || p->game.match->tick % TICKS)
         return;
     p->result = skirmish_result(&p->game, 0);
     if (p->result == MATCH_ON)
         return;
+    p->results = skirmish_results(p->game.match);
+    p->shows = LAST_BLASTS;
     ears_end(&p->ears, p->result == MATCH_WON);
     p->tune |= music_mood(p->result == MATCH_WON ? MOOD_WON : MOOD_LOST, p->house);
 }
@@ -107,8 +119,12 @@ static bool record_program(Program *p, Record *r) {
     const int difficulty = (int)record_within(r, p->difficulty, 0, DIFFICULTIES - 1);
     const int32_t credits = (int32_t)record_within(r, p->credits, 0, INT32_MAX);
     const int result = (int)record_within(r, p->result, MATCH_ON, MATCH_LOST);
-    if (r->bad)
+    Results results = p->results;
+    record_results(r, &results);
+    if (r->bad || (results.tick != 0) != (result != MATCH_ON) || (results.count && results.count != opponents + 1))
         return false;
+    p->results = results;
+    p->shows = 0;
     p->seed = seed;
     p->side = side;
     p->speed = speed;
@@ -163,9 +179,12 @@ static bool load_match(Program *p, int place) {
     }
     skirmish_free(&p->game);
     p->game = next;
+    p->fades = next.match->fades;
+    p->worms = next.match->worm_count > 0;
     p->ears = (Ears){.ended = p->result != MATCH_ON};
     p->tune |= music_begin();
     view_match(&p->view, next.match, next.start);
+    p->view.all = p->game.computer_count == next.match->player_count; // nobody plays
     view_record(&p->view, &r);
     free(r.data);
     if (p->sound && p->house != before)
@@ -212,6 +231,7 @@ static void show_text(Program *p, bool text) {
 static void open_menu(Program *p, PausePage page, bool direct) {
     p->menu.folder = p->saves;
     p->menu.result = p->result;
+    p->menu.results = p->results;
     p->menu.kept = p->kept == p->game.match->tick;
     p->menu.speed = p->speed;
     p->menu.music = choices.music;
@@ -453,6 +473,10 @@ static void keyboard(GLFWwindow *window, int key, int scancode, int action, int 
         view_deploy(v);
     else if (letter == 'x')
         view_destruct(v);
+    else if (letter == 'c')
+        view_capture(v);
+    else if (letter == 'h')
+        view_hunt(v);
     else if (letter == 'p' || key == GLFW_KEY_PAUSE)
         p->pause = !p->pause;
     else if (letter == 'n' && p->result != MATCH_ON) // as the banner says
@@ -540,7 +564,12 @@ static void run(GLFWwindow *window, Program *p) {
         if (p->view.menu && p->menu.page == PAUSE_OFF)
             open_menu(p, PAUSE_MENU, false);
         p->view.menu = false;
+        if (p->shows && p->menu.page == PAUSE_OFF && (p->shows -= seconds) <= 0) {
+            p->shows = 0;
+            open_menu(p, PAUSE_RESULTS, true);
+        }
         const bool open = p->menu.page != PAUSE_OFF;
+        pause_time(&p->menu, seconds < .1 ? seconds : .1);
         if (open || !glfwGetWindowAttrib(window, GLFW_FOCUSED))
             p->view.inside = false, p->view.scroll = 0;
         if (!p->pause && !open)
@@ -552,7 +581,7 @@ static void run(GLFWwindow *window, Program *p) {
         view_step(&p->view, seconds < .1 ? seconds : .1);
         show_cursor(window, p, h);
         ears_listen(&p->ears, &p->view, speaker_speaking(), &heard);
-        heard.tick = tick_of(heard.tick);
+        heard.tick = tick_of(pause_grows(&p->menu) ? SOUND_CREDIT_UP : heard.tick);
         speaker_play(&heard);
         snprintf(status, sizeof status, "%s against %d, %s   map %d by %d   %u:%02u   speed %d%s", house_name(p->house),
                  p->opponents, difficulties[p->difficulty], p->side, p->side, (unsigned)p->game.match->tick / (60 * TICKS),
@@ -638,8 +667,8 @@ static bool try_window(GLFWwindow *window, Program *p) {
     glfwGetFramebufferSize(window, &w, &h);
     view_size(&p->view, w, h);
     new_match(p);
-    printf("%s against %d, %s, map %d, %d credits\n", house_name(p->house), p->opponents, difficulties[p->difficulty], p->side,
-           (int)p->game.match->players[0].credits);
+    printf("%s against %d, %s, map %d, %d credits%s%s\n", house_name(p->house), p->opponents, difficulties[p->difficulty], p->side,
+           (int)p->game.match->players[0].credits, p->fades ? ", explored map grey" : "", p->worms ? "" : ", no sandworms");
     view_select_all(&p->view);
     for (size_t i = 0; i < sizeof zooms / sizeof *zooms; i++) {
         view_wheel(&p->view, zooms[i] - p->view.zoom);
@@ -671,6 +700,8 @@ static Program *begin(const PlaySetup *setup) {
     p.opponents = setup->opponents;
     p.difficulty = setup->difficulty;
     p.credits = setup->credits;
+    p.fades = setup->fades;
+    p.worms = setup->worms;
     p.watched = setup->watched;
     p.mute = setup->mute;
     p.saves = setup->saves;
@@ -698,7 +729,7 @@ static void end(Program *p) {
 
 PlaySetup play_usual(void) {
     return (PlaySetup){.seed = (uint32_t)time(NULL) % 100000, .side = 64, .house = HOUSE_ATREIDES, .opponents = 1, .difficulty = NORMAL,
-                       .credits = START_CREDITS, .saves = "."};
+                       .credits = START_CREDITS, .worms = true, .saves = "."};
 }
 
 int play_picture(const PlaySetup *setup, const char *file, int ticks, int width, int height, int zoom) {
@@ -753,6 +784,8 @@ int enhanced_host_play(const HostCall *call) {
     setup.difficulty = (Difficulty)choices.difficulty;
     setup.side = choices.side;
     setup.credits = choices.credits;
+    setup.fades = choices.fog;
+    setup.worms = choices.worms;
     setup.mute = mute;
     setup.saves = saves;
     setup.saved = choices.saved;

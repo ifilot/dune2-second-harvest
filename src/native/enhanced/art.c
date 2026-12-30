@@ -48,6 +48,45 @@ bool game_read(void (*read)(void *), void *to, char reason[STORE_REASON]) {
     return true;
 }
 
+// A third of the way to black (remap_generate in Classic): never the colour itself.
+static void darken(Art *art) {
+    enum { BLACK = 12, PART = 84, LEVELS = 4 }; // of 256; the colours of the files have 64 levels
+    static const uint8_t moving[] = {223, 239, 255}; // these change all the time
+    for (int i = 1; i < 256; i++) {
+        int least = INT32_MAX;
+        for (int k = 1; k < 256; k++) {
+            int off = 0;
+            for (int part = 0; part < 3; part++) {
+                const int from = art->colors[i][part] / LEVELS, to = art->colors[BLACK][part] / LEVELS;
+                const int way = art->colors[k][part] / LEVELS - (from - ((from - to) * PART >> 8));
+                off += way * way;
+            }
+            if (off < least && (k != i || i == BLACK))
+                art->dark[i] = (uint8_t)k, least = off;
+        }
+    }
+    for (size_t i = 0; i < sizeof moving; i++)
+        art->dark[moving[i]] = moving[i];
+}
+
+// Half as bright, and with little left of its colour.
+static void turn_grey(Art *art) {
+    for (int i = 1; i < 256; i++) {
+        const uint8_t *c = art->colors[i];
+        const int light = (3 * c[0] + 6 * c[1] + c[2]) / 10;
+        int least = INT32_MAX;
+        for (int k = 1; k < 256; k++) {
+            int off = 0;
+            for (int part = 0; part < 3; part++) {
+                const int way = art->colors[k][part] - (3 * light + c[part]) / 8;
+                off += way * way;
+            }
+            if (off < least)
+                art->grey[i] = (uint8_t)k, least = off;
+        }
+    }
+}
+
 static void art_read(void *to) {
     Art *art = to;
     static const char *const sheets[] = {"MOUSE.SHP",  "BTTN.ENG",   "SHAPES.SHP",
@@ -56,10 +95,12 @@ static void art_read(void *to) {
     need(colors.size == 768, "the colors have another size");
     for (int i = 0; i < 768; i++) // of 64 levels
         art->colors[i / 3][i % 3] = (uint8_t)((colors.data[i] & 63) << 2 | (colors.data[i] & 63) >> 4);
+    darken(art);
+    turn_grey(art);
     // The groups of ICON.MAP, from the table of the original (strudata.c).
     static const uint8_t groups[BUILDING_TYPES] = {8,  8,  11, 12, 13, 14, 15, 16, 17, 19,
                                                    18, 20, 21, 22, 6,  23, 24, 25, 26};
-    enum { ROCK_GROUP = 1, SAND_GROUP = 2, BODY_GROUP = 4, WALL_GROUP = 6, SLAB_GROUP = 8, LAND_GROUP = 9, BLOOM_GROUP = 10 };
+    enum { ROCK_GROUP = 1, SAND_GROUP = 2, FALLEN_GROUP = 3, BODY_GROUP = 4, WALL_GROUP = 6, FOG_GROUP = 7, SLAB_GROUP = 8, LAND_GROUP = 9, BLOOM_GROUP = 10 };
     const Span map = member("ICON.MAP");
     int tiles, many[256];
     art->tiles = (void *)icn_decode(member("ICON.ICN"), &tiles);
@@ -74,6 +115,11 @@ static void art_read(void *to) {
     memcpy(art->crater[1], many, sizeof *art->crater);
     need(icon_group(map, BODY_GROUP, many, 256) >= BODIES, "the bodies have another size");
     memcpy(art->body, many, sizeof art->body);
+    need(icon_group(map, FALLEN_GROUP, many, 256) >= WRECKS, "the wrecks have another size");
+    memcpy(art->fallen, many, sizeof art->fallen);
+    need(icon_group(map, FOG_GROUP, many, 256) >= FOGS, "the fog has another size");
+    for (int i = 0; i < FOGS; i++)
+        need((art->fog[i] = many[i]) < tiles, "a tile is missing");
     need(icon_group(map, SLAB_GROUP, many, 256) > 2, "the slab has another size");
     art->slab = many[2];
     need(icon_group(map, BLOOM_GROUP, many, 256) > 0 && many[0] < tiles, "the spice bloom is missing");
@@ -92,6 +138,12 @@ static void art_read(void *to) {
             art->building[type][i] = many[i];
         }
     }
+    const Span noise = member("STATIC.WSA");
+    const Movie movie = wsa_head(noise);
+    need(movie.width == RADAR_SIDE && movie.height == RADAR_SIDE, "the radar has another size");
+    art->radar = decode_room((size_t)movie.frames * RADAR_SIDE * RADAR_SIDE);
+    art->radar_frames = movie.frames;
+    wsa_decode(noise, NULL, art->radar, movie.frames);
     int all = 0;
     for (size_t i = 0; i < sizeof sheets / sizeof *sheets; i++) {
         int count;

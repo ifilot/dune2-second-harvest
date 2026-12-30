@@ -12,12 +12,18 @@ uint8_t look_colors[1024];
     [first] = {IN, NAMED + (row) * NAMED_ROW, THIRD, 17},                                          \
     [(first) + 1] = {IN + THIRD + 4, NAMED + (row) * NAMED_ROW, THIRD, 17},                        \
     [(first) + 2] = {IN + 2 * (THIRD + 4), NAMED + (row) * NAMED_ROW, THIRD, 17}
+// Three beside others in the same row.
+#define IN_PART(first, row, x, width)                                                              \
+    [first] = {x, NAMED + (row) * NAMED_ROW, width, 17},                                           \
+    [(first) + 1] = {(x) + (width) + 4, NAMED + (row) * NAMED_ROW, width, 17},                     \
+    [(first) + 2] = {(x) + 2 * ((width) + 4), NAMED + (row) * NAMED_ROW, width, 17}
 #define IN_FOUR(first, row)                                                                        \
     [first] = {IN, NAMED + (row) * NAMED_ROW, FOURTH, 17},                                         \
     [(first) + 1] = {IN + FOURTH + 5, NAMED + (row) * NAMED_ROW, FOURTH, 17},                      \
     [(first) + 2] = {IN + 2 * (FOURTH + 5), NAMED + (row) * NAMED_ROW, FOURTH, 17},                \
     [(first) + 3] = {IN + 3 * (FOURTH + 5), NAMED + (row) * NAMED_ROW, FOURTH, 17}
 #define ROW(place) [SAVED_FIRST + (place)] = {IN, ROWS + 20 * (place), ROW_WIDTH, 17}
+enum { HARDER = OUT - 3 * 53 - 2 * 4 }; // the difficulties, beside the opponents
 enum { VERSIONS = TOP + 46, QUESTIONS = TOP + 142, SCREEN = TOP + 32, FILES = SCREEN + 42 };
 static const Rect places[MENU_ITEMS] = {[TOP_CLASSIC] = {LEFT, TOP, RIGHT - LEFT, 63},
                                         [TOP_ENHANCED] = {LEFT, TOP + 72, RIGHT - LEFT, 63},
@@ -31,10 +37,14 @@ static const Rect places[MENU_ITEMS] = {[TOP_CLASSIC] = {LEFT, TOP, RIGHT - LEFT
                                         [CLASSIC_PLAY] = {IN, TOP + 172, HALF, 23},
                                         [CLASSIC_BACK] = {SECOND, TOP + 172, HALF, 23},
                                         IN_THREE(HOUSE_ITEMS, 0),
-                                        IN_THREE(OPPONENT_ITEMS, 1),
-                                        IN_THREE(DIFFICULTY_ITEMS, 2),
-                                        IN_FOUR(SIDE_ITEMS, 3),
-                                        IN_FOUR(CREDIT_ITEMS, 4),
+                                        IN_PART(OPPONENT_ITEMS, 1, IN, 28),
+                                        IN_PART(DIFFICULTY_ITEMS, 1, HARDER, 53),
+                                        IN_FOUR(SIDE_ITEMS, 2),
+                                        IN_FOUR(CREDIT_ITEMS, 3),
+                                        [FOG_ITEMS] = {IN, NAMED + 4 * NAMED_ROW, 95, 17},
+                                        [FOG_ITEMS + 1] = {IN + 99, NAMED + 4 * NAMED_ROW, 77, 17},
+                                        [WORM_ITEMS] = {OUT - 84, NAMED + 4 * NAMED_ROW, 40, 17},
+                                        [WORM_ITEMS + 1] = {OUT - 40, NAMED + 4 * NAMED_ROW, 40, 17},
                                         [ENHANCED_PLAY] = {IN, TOP + 202, THIRD, 23},
                                         [ENHANCED_LOAD] = {IN + THIRD + 4, TOP + 202, THIRD, 23},
                                         [ENHANCED_BACK] = {IN + 2 * (THIRD + 4), TOP + 202, THIRD, 23},
@@ -164,11 +174,15 @@ static void classic_draw(const Menu *m, Surface s) {
 }
 
 static void enhanced_draw(Surface s) {
-    static const char *const names[MATCH_SETTINGS] = {"YOUR HOUSE", "OPPONENTS", "DIFFICULTY", "MAP, TILES A SIDE",
-                                                     "CREDITS AT THE START"};
+    static const struct {
+        MenuItem first; // of those below it
+        const char *name;
+    } names[MATCH_SETTINGS] = {{HOUSE_ITEMS, "YOUR HOUSE"}, {OPPONENT_ITEMS, "OPPONENTS"}, {DIFFICULTY_ITEMS, "DIFFICULTY"},
+                               {SIDE_ITEMS, "MAP, TILES A SIDE"}, {CREDIT_ITEMS, "CREDITS AT THE START"}, {FOG_ITEMS, "EXPLORED MAP"},
+                               {WORM_ITEMS, "SANDWORMS"}};
     piece_panel(s, (Rect){LEFT, TOP, RIGHT - LEFT, 240}, "ENHANCED");
     for (int i = 0; i < MATCH_SETTINGS; i++)
-        piece_part(s, IN, NAMED + i * NAMED_ROW - 12, names[i]);
+        piece_part(s, places[names[i].first].x, places[names[i].first].y - 12, names[i].name);
 }
 
 static void saved_draw(Surface s) {

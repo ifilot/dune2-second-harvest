@@ -175,6 +175,35 @@ static bool in_window(int width, int height) {
     p.kept = false;
     p.result = MATCH_LOST;
     CHECK(page(&p, &v) && enter(&p, "ANOTHER MATCH") == DO_AGAIN && enter(&p, "LEAVE MATCH") == DO_LEAVE);
+    // The results: only of a match that is decided. They come up by themselves,
+    // and then a click that was meant for the fight does nothing.
+    CHECK(item(&p, "RESULTS") < 0);
+    for (int players = 2; players <= 4; players++) {
+        p.results = (Results){.tick = 200000, .count = players};
+        for (int i = 0; i < players; i++) {
+            p.results.lines[i].house = (House)(i % HOUSES);
+            p.results.lines[i].score = 999999 >> i;
+            p.results.lines[i].tally = (Tally){9999999 * (i % 2), 9999 * i, 99999, 99999, 99999, 0}; // nothing at all too
+        }
+        pause_open(&p, PAUSE_MENU, false);
+        CHECK(page(&p, &v) && click(&p, &v, "RESULTS", &what) && p.page == PAUSE_RESULTS && page(&p, &v));
+        CHECK(item(&p, "LOOK AROUND") < 0 && enter(&p, "ANOTHER MATCH") == DO_AGAIN && enter(&p, "LEAVE MATCH") == DO_LEAVE);
+        pause_key(&p, PAUSE_BACK);
+        CHECK(p.page == PAUSE_MENU && p.chosen == item(&p, "RESULTS"));
+        pause_open(&p, PAUSE_RESULTS, true);
+        CHECK(p.chosen == item(&p, "LOOK AROUND") && page(&p, &v) && !pause_grows(&p));
+        CHECK(enter(&p, "ANOTHER MATCH") == DO_NOTHING && enter(&p, "LOOK AROUND") == DO_NOTHING && p.page == PAUSE_RESULTS);
+        bool grew = false;
+        for (int i = 0; i < 100; i++) {
+            pause_time(&p, .05);
+            grew |= pause_grows(&p);
+            CHECK(i % 9 || page(&p, &v));
+        }
+        CHECK(grew && !pause_grows(&p) && enter(&p, "ANOTHER MATCH") == DO_AGAIN && enter(&p, "LOOK AROUND") == DO_NOTHING);
+        CHECK(p.page == PAUSE_OFF && !pause_grows(&p));
+    }
+    p.results = (Results){0};
+    pause_open(&p, PAUSE_MENU, false);
     // How loud and how fast: up to the ends, and no further.
     CHECK(click(&p, &v, "OPTIONS", &what) && page(&p, &v));
     for (int i = 0, sound = 1; i < 4; i++) { // the first two are the music

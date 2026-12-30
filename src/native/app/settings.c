@@ -9,19 +9,21 @@
 #include <unistd.h>
 #endif
 
-enum { USUAL_HOUSE = 1, USUAL_OPPONENTS = 1, USUAL_DIFFICULTY = 1, USUAL_SIDE = 64, USUAL_CREDITS = 2500 };
+enum { USUAL_HOUSE = 1, USUAL_OPPONENTS = 1, USUAL_DIFFICULTY = 1, USUAL_SIDE = 64, USUAL_CREDITS = 2500, USUAL_FOG = 0, USUAL_WORMS = 1 };
 enum { USUAL_MUSIC = 8, USUAL_SOUND = 10, LOUDEST = 10 };
-Choices choices = {"", -1, -1, USUAL_HOUSE, USUAL_OPPONENTS, USUAL_DIFFICULTY, USUAL_SIDE, USUAL_CREDITS, USUAL_MUSIC, USUAL_SOUND, false, false, 0};
-static const int usual[MATCH_SETTINGS] = {USUAL_HOUSE, USUAL_OPPONENTS, USUAL_DIFFICULTY, USUAL_SIDE, USUAL_CREDITS};
+Choices choices = {"", -1, -1, USUAL_HOUSE, USUAL_OPPONENTS, USUAL_DIFFICULTY, USUAL_SIDE, USUAL_CREDITS, USUAL_FOG, USUAL_WORMS, USUAL_MUSIC, USUAL_SOUND, false, false, 0};
+static const int usual[MATCH_SETTINGS] = {USUAL_HOUSE, USUAL_OPPONENTS, USUAL_DIFFICULTY, USUAL_SIDE, USUAL_CREDITS, USUAL_FOG, USUAL_WORMS};
 const int match_choices[MATCH_SETTINGS][MATCH_CHOICES] = {
-    {0, 1, 2, -1}, {1, 2, 3, -1}, {0, 1, 2, -1}, {64, 96, 128, 256}, {1000, 2500, 5000, 10000}};
-static const char *const match_names[MATCH_SETTINGS] = {"house", "opponents", "difficulty", "map", "credits"};
+    {0, 1, 2, -1}, {1, 2, 3, -1}, {0, 1, 2, -1}, {64, 96, 128, 256}, {1000, 2500, 5000, 10000}, {0, 1, -1}, {1, 0, -1}};
+static const char *const match_names[MATCH_SETTINGS] = {"house", "opponents", "difficulty", "map", "credits", "explored", "sandworms"};
 // The values that are a word in the file.
 static const char *const words[MATCH_SETTINGS][MATCH_CHOICES] = {[MATCH_HOUSE] = {"harkonnen", "atreides", "ordos"},
-                                                     [MATCH_DIFFICULTY] = {"easy", "normal", "hard"}};
+                                                     [MATCH_DIFFICULTY] = {"easy", "normal", "hard"},
+                                                     [MATCH_FOG] = {"visible", "grey"},
+                                                     [MATCH_WORMS] = {"on", "off"}};
 
 int *match_setting(int which) {
-    int *const all[MATCH_SETTINGS] = {&choices.house, &choices.opponents, &choices.difficulty, &choices.side, &choices.credits};
+    int *const all[MATCH_SETTINGS] = {&choices.house, &choices.opponents, &choices.difficulty, &choices.side, &choices.credits, &choices.fog, &choices.worms};
     return all[which];
 }
 // In use, and as remembered: --game does not change the second.
@@ -161,8 +163,10 @@ bool settings_save(void) {
         const int value = *match_setting(which);
         if (value == usual[which])
             continue;
+        int place = 0;
+        while (match_choices[which][place] != value) place++;
         if (words[which][0])
-            fprintf(f, "%s = %s\n", match_names[which], words[which][value]);
+            fprintf(f, "%s = %s\n", match_names[which], words[which][place]);
         else
             fprintf(f, "%s = %d\n", match_names[which], value);
     }
