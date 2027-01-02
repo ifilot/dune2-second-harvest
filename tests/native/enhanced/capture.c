@@ -134,6 +134,8 @@ static bool belongs(void) {
         if (m->units[i].id && m->units[i].type == UNIT_HARVESTER)
             u = m->units + i;
     CHECK(b && u && u->player == 1);
+    for (int i = 0; i < 30 * SECOND && u->work != WORK_HARVEST; i++) // it comes by air
+        match_tick(m);
     u->load = FULL_LOAD;
     match_order(m, &(Order){.kind = ORDER_MOVE, .player = 1, .units = &u->id, .count = 1, .tile = b->tile});
     for (int i = 0; i < 30 * SECOND && u->work != WORK_UNLOAD; i++)

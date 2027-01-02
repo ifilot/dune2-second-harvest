@@ -3,6 +3,52 @@
 What is new for players in each version of Second Harvest. The newest is at the
 top.
 
+## 0.4.0 (2 January 2027)
+
+This version is about Enhanced. Classic plays as in 0.3.0.
+
+### Added
+
+- **Maps.** Eight maps that were laid out by hand, from Four Corners (64 by 64) to The
+  Spiral and The Open Desert (128 by 128). You choose one from a list with a picture of it.
+  Each has places for four players, and you begin at another one each time. Random maps are
+  still there, at the top of the list.
+- **A new setup page.** The map is on the left. On the right is a line for each player with
+  the house, the difficulty and the team; a click on one of them goes on to the next value.
+  Several players can have the same house; each still has its own colour.
+- **Teams.** You are in team 1, and whoever has the same number is an ally. Allies do not
+  fight each other, share what they see, start beside each other and win together. When
+  your base is gone the match goes on as long as an ally has a building left. Computer
+  players help an ally nearby that is attacked. Explosions still hurt everybody who is near.
+  A small white diamond is on all that belongs to an ally, and on their base on the small map.
+- **Nobody stays locked in.** A unit in a building without a way out is fetched by a
+  carryall, as in the original game. When none is free one comes from outside and leaves again.
+- **Buildings at work.** A tank rolls out of the heavy factory, the lamp of the light factory
+  turns green, the dome of the hi-tech factory opens for its aircraft, the lights of a
+  refinery go on when a harvester is on its way, and the gate of the repair facility opens
+  and closes. The dome and the gate are those of version 1.0; version 1.07 had lost them.
+- **R repairs.** With a damaged building selected, R begins the repair and stops it again, as
+  a click on the wrench does.
+
+### Changed
+
+- **A new sign for repairs.** The wrench on a damaged building is made of steel, on a round
+  plate with an edge of gold, which is green while it is repaired.
+- **Harvesters come by air.** As in the original game a carryall brings the harvester of a
+  new refinery, and another one when you have none left. It leaves the map after that.
+- **Sandworms keep away from the bases.** They come up in the middle of the map and never
+  near a building. One that has swallowed somebody leaves the others alone for a minute, so
+  it does not take one harvester after the other. Harvesters that leave a refinery look for
+  spice without a worm nearby.
+- **Fremen come out of the sand**, and Space shows where. Sandworms do not harm them.
+- A unit comes out of the light, heavy or hi-tech factory a second after it is finished.
+- Matches of Enhanced that were saved with 0.3.0 cannot be loaded.
+
+### Fixed
+
+- A carryall picked up vehicles before it was right above them. Now it also turns first, until
+  it points the same way, as in the original game.
+
 ## 0.3.0 (30 December 2026)
 
 This version is about Enhanced. Classic plays as in 0.2.0.

@@ -128,7 +128,10 @@ static bool eats(void) {
     // Three, and it is gone.
     for (int i = 0; i < 4; i++)
         match_place(m, UNIT_TANK, 1, 42 + 2 * i, 30, 0);
-    run(m, 2 * MINUTE);
+    const UnitId first = m->units[m->unit_count - 1].id;
+    run(m, MINUTE - 5 * SECOND); // it is full, for a minute
+    CHECK(w->hunger == WORM_PREY - 1 && !w->prey && match_unit(m, first));
+    for (int i = 0; i < 10 * MINUTE && w->there; i++) match_tick(m);
     int left = 0;
     for (int i = 0; i < m->unit_count; i++)
         left += m->units[i].id && m->units[i].type == UNIT_TANK;
@@ -146,6 +149,15 @@ static bool eats(void) {
         CHECK(m->tiles[w->tile].ground != GROUND_ROCK);
     }
     CHECK(match_unit(m, id) && match_unit(m, far) && w->hunger == WORM_PREY && m->tiles[AT(38, 30)].ground == GROUND_BLOOM);
+    // Fremen walk beside it, and nobody is hurt.
+    const UnitId fremen = match_place(m, UNIT_TROOPERS, 0, 41, 31, 0);
+    match_unit(m, fremen)->wild = true;
+    run(m, MINUTE);
+    CHECK(match_unit(m, fremen) && w->hunger == WORM_PREY && w->hitpoints == WORM_POINTS);
+    match_unit(m, fremen)->wild = false; // others do not
+    run(m, MINUTE);
+    CHECK(!match_unit(m, fremen) && w->hunger == WORM_PREY - 1);
+    w = worm_at(m, 40, 30);
     // Over sand it is hunted.
     match_order(m, &(Order){.kind = ORDER_MOVE, .units = &id, .count = 1, .tile = AT(50, 30)});
     run(m, MINUTE);
@@ -271,6 +283,59 @@ static bool calls(bool carryall) {
     return true;
 }
 
+// Where they come up and go: in the middle, and far from the bases.
+static bool keeps_away(void) {
+    Match *m = desert(0);
+    ground(m, 2, 2, 10, 10, GROUND_ROCK);
+    ground(m, 52, 52, 10, 10, GROUND_ROCK);
+    CHECK(match_build(m, BUILDING_CONSTRUCTION_YARD, 0, 9, 9) && match_build(m, BUILDING_CONSTRUCTION_YARD, 1, 53, 53));
+    int came = 0, near = 0, all = 0;
+    bool there[2] = {false, false};
+    for (int i = 0; i < 300 * MINUTE; i++) {
+        match_tick(m);
+        for (int k = 0; k < 2; k++) {
+            const Worm *w = m->worms + k;
+            const int a = unit_goal_distance(m, m->buildings[0].tile, w->tile), b = unit_goal_distance(m, m->buildings[1].tile, w->tile);
+            if (w->there && !there[k]) {
+                CHECK(a > 24 && b > 24);
+                const int x = w->tile % SIDE, y = w->tile / SIDE;
+                came++;
+                near += x >= 16 && x < 48 && y >= 16 && y < 48;
+            }
+            CHECK(!w->there || (a > 12 && b > 12)); // also on its way
+            all += w->there && (a <= 20 || b <= 20);
+            there[k] = w->there;
+        }
+    }
+    printf("%d worms came, %d of them in the middle; %d ticks within 20 tiles of a base\n", came, near, all);
+    CHECK(came > 30 && near == came);
+    match_free(m);
+    return true;
+}
+
+// A new harvester does not go where the last one was swallowed, when there is another field.
+static bool looks_first(void) {
+    for (int worm = 0; worm < 2; worm++) {
+        Match *m = desert(0);
+        ground(m, 20, 20, 12, 12, GROUND_ROCK);
+        for (int i = 0; i < SIDE * SIDE; i++)
+            m->tiles[i].seen = 1;
+        CHECK(match_build(m, BUILDING_CONSTRUCTION_YARD, 0, 22, 24) && match_build(m, BUILDING_REFINERY, 0, 24, 24));
+        ground(m, 34, 24, 4, 4, GROUND_THICK_SPICE); // the nearer one
+        ground(m, 4, 24, 4, 4, GROUND_THICK_SPICE);
+        worm_at(m, 40, 25)->rest = worm ? 10 * MINUTE : 0;
+        m->worms[0].there = worm;
+        const Unit *u = NULL;
+        for (int i = 0; i < m->unit_count; i++)
+            if (m->units[i].type == UNIT_HARVESTER)
+                u = m->units + i;
+        for (int i = 0; i < MINUTE && !u->load; i++) match_tick(m);
+        CHECK(u->load && (u->tile % SIDE < 20) == worm);
+        match_free(m);
+    }
+    return true;
+}
+
 static bool matches(void) {
     int swallowed = 0;
     for (uint32_t seed = 1; seed <= 4; seed++) {
@@ -302,6 +367,8 @@ int main(void) {
     good &= is_shot();
     good &= calls(false);
     good &= calls(true);
+    good &= keeps_away();
+    good &= looks_first();
     good &= matches();
     puts(good ? "PASS" : "FAIL");
     return !good;

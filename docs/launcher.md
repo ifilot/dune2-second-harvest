@@ -10,10 +10,10 @@ shows the menu and starts one of four engines:
 | `classic107plus` | 1.0.7+ | `classic107` with corrected files and two options, see [classic107plus.md](classic107plus.md) |
 | `enhanced` | Enhanced | a match against the computer, see [ENHANCED.md](../ENHANCED.md) |
 
-Enhanced first shows a page for the match: your house, one to three opponents and
-how well they play, the size of the map, the credits at the start, what happens to
-explored ground, and whether there are sandworms. The launcher
-remembers the choices. In the match Esc, F10 or MENU opens its menu, to save,
+Enhanced first shows a page for the match: the map, which is random or one of eight, a
+line for you and for each of one to three computer players with the house, how well it
+plays and the team, the credits at the start, what happens to explored ground, and
+whether there are sandworms. The launcher remembers the choices. In the match Esc, F10 or MENU opens its menu, to save,
 load, begin again or leave, and to set the music, the sound and the speed; F5
 saves and F9 loads at once. F1 shows the help, and F2 text about the match and
 what is selected. LOAD on the launcher's page goes on with a saved match too. The

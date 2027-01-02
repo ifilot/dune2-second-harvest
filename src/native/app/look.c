@@ -3,27 +3,24 @@
 #include "pieces.h"
 #include "settings.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 const uint8_t look_ground[3] = {30, 22, 14};
 uint8_t look_colors[1024];
 
-#define IN_THREE(first, row)                                                                       \
-    [first] = {IN, NAMED + (row) * NAMED_ROW, THIRD, 17},                                          \
-    [(first) + 1] = {IN + THIRD + 4, NAMED + (row) * NAMED_ROW, THIRD, 17},                        \
-    [(first) + 2] = {IN + 2 * (THIRD + 4), NAMED + (row) * NAMED_ROW, THIRD, 17}
-// Three beside others in the same row.
-#define IN_PART(first, row, x, width)                                                              \
-    [first] = {x, NAMED + (row) * NAMED_ROW, width, 17},                                           \
-    [(first) + 1] = {(x) + (width) + 4, NAMED + (row) * NAMED_ROW, width, 17},                     \
-    [(first) + 2] = {(x) + 2 * ((width) + 4), NAMED + (row) * NAMED_ROW, width, 17}
-#define IN_FOUR(first, row)                                                                        \
-    [first] = {IN, NAMED + (row) * NAMED_ROW, FOURTH, 17},                                         \
-    [(first) + 1] = {IN + FOURTH + 5, NAMED + (row) * NAMED_ROW, FOURTH, 17},                      \
-    [(first) + 2] = {IN + 2 * (FOURTH + 5), NAMED + (row) * NAMED_ROW, FOURTH, 17},                \
-    [(first) + 3] = {IN + 3 * (FOURTH + 5), NAMED + (row) * NAMED_ROW, FOURTH, 17}
 #define ROW(place) [SAVED_FIRST + (place)] = {IN, ROWS + 20 * (place), ROW_WIDTH, 17}
-enum { HARDER = OUT - 3 * 53 - 2 * 4 }; // the difficulties, beside the opponents
+// The page of a match: the maps on the left, and on the right who plays and how.
+enum { LIST_TOP = TOP + 26, LIST_ROW = 15, LIST_WIDTH = 136, VIEW = 128, VIEW_X = OUT - VIEW, MATCH_HIGH = 240 };
+enum { ASIDE = 340, ASIDE_IN = ASIDE + 16, ASIDE_WIDTH = 281, ASIDE_OUT = ASIDE + ASIDE_WIDTH - 16 };
+enum { PLAYER_TOP = TOP + 27, PLAYER_ROW = 22, FIELDS = ASIDE_IN + 48, MORE_TOP = PLAYER_TOP + 4 * PLAYER_ROW + 10, MORE_X = ASIDE_OUT - 117 };
+enum { THIRD_ASIDE = 79, LAST_ROW = TOP + 202 };
+#define MAP(place) [MAP_ITEMS + (place)] = {IN + 2, LIST_TOP + 2 + LIST_ROW * (place), LIST_WIDTH - 4, LIST_ROW}
+#define OTHER(number)                                                                              \
+    [OTHER_ITEMS + OTHER_EACH * (number)] = {FIELDS, PLAYER_TOP + PLAYER_ROW * ((number) + 1), 84, 17}, \
+    {FIELDS + 88, PLAYER_TOP + PLAYER_ROW * ((number) + 1), 46, 17},                               \
+    {FIELDS + 138, PLAYER_TOP + PLAYER_ROW * ((number) + 1), 46, 17},                              \
+    {FIELDS + 188, PLAYER_TOP + PLAYER_ROW * ((number) + 1), 13, 17}
 enum { VERSIONS = TOP + 46, QUESTIONS = TOP + 142, SCREEN = TOP + 32, FILES = SCREEN + 42 };
 static const Rect places[MENU_ITEMS] = {[TOP_CLASSIC] = {LEFT, TOP, RIGHT - LEFT, 63},
                                         [TOP_ENHANCED] = {LEFT, TOP + 72, RIGHT - LEFT, 63},
@@ -36,18 +33,17 @@ static const Rect places[MENU_ITEMS] = {[TOP_CLASSIC] = {LEFT, TOP, RIGHT - LEFT
                                         [QUESTIONS_OFF] = {IN + 34, QUESTIONS, 35, 17},
                                         [CLASSIC_PLAY] = {IN, TOP + 172, HALF, 23},
                                         [CLASSIC_BACK] = {SECOND, TOP + 172, HALF, 23},
-                                        IN_THREE(HOUSE_ITEMS, 0),
-                                        IN_PART(OPPONENT_ITEMS, 1, IN, 28),
-                                        IN_PART(DIFFICULTY_ITEMS, 1, HARDER, 53),
-                                        IN_FOUR(SIDE_ITEMS, 2),
-                                        IN_FOUR(CREDIT_ITEMS, 3),
-                                        [FOG_ITEMS] = {IN, NAMED + 4 * NAMED_ROW, 95, 17},
-                                        [FOG_ITEMS + 1] = {IN + 99, NAMED + 4 * NAMED_ROW, 77, 17},
-                                        [WORM_ITEMS] = {OUT - 84, NAMED + 4 * NAMED_ROW, 40, 17},
-                                        [WORM_ITEMS + 1] = {OUT - 40, NAMED + 4 * NAMED_ROW, 40, 17},
-                                        [ENHANCED_PLAY] = {IN, TOP + 202, THIRD, 23},
-                                        [ENHANCED_LOAD] = {IN + THIRD + 4, TOP + 202, THIRD, 23},
-                                        [ENHANCED_BACK] = {IN + 2 * (THIRD + 4), TOP + 202, THIRD, 23},
+                                        MAP(0), MAP(1), MAP(2), MAP(3), MAP(4), MAP(5), MAP(6), MAP(7), MAP(8),
+                                        [SIDE_ITEM] = {VIEW_X, LIST_TOP + VIEW + 9, VIEW, 17},
+                                        [HOUSE_ITEM] = {FIELDS, PLAYER_TOP, 84, 17},
+                                        OTHER(0), OTHER(1), OTHER(2),
+                                        [OTHER_ADD] = {FIELDS, 0, 201, 17}, // below the others: place_of
+                                        [CREDIT_ITEM] = {MORE_X, MORE_TOP, 117, 17},
+                                        [FOG_ITEM] = {MORE_X, MORE_TOP + PLAYER_ROW, 117, 17},
+                                        [WORM_ITEM] = {MORE_X, MORE_TOP + 2 * PLAYER_ROW, 117, 17},
+                                        [ENHANCED_PLAY] = {ASIDE_IN, LAST_ROW, THIRD_ASIDE, 23},
+                                        [ENHANCED_LOAD] = {ASIDE_IN + THIRD_ASIDE + 6, LAST_ROW, THIRD_ASIDE, 23},
+                                        [ENHANCED_BACK] = {ASIDE_IN + 2 * (THIRD_ASIDE + 6), LAST_ROW, THIRD_ASIDE, 23},
                                         ROW(0), ROW(1), ROW(2), ROW(3), ROW(4), ROW(5), ROW(6), ROW(7),
                                         [SAVED_BACK] = {IN + ROW_WIDTH - HALF, ROWS + 20 * SAVED_PLACES + 4, HALF, 23},
                                         [FULL_ON] = {OUT - 69, SCREEN - 2, 31, 17},
@@ -56,6 +52,13 @@ static const Rect places[MENU_ITEMS] = {[TOP_CLASSIC] = {LEFT, TOP, RIGHT - LEFT
                                         [SETTINGS_BACK] = {SECOND, TOP + 128, HALF, 23},
                                         [ASK_FULL] = {IN, TOP + 80, HALF, 23},
                                         [ASK_WINDOW] = {SECOND, TOP + 80, HALF, 23}};
+
+static Rect place_of(MenuItem item) {
+    Rect place = places[item];
+    if (item == OTHER_ADD)
+        place.y = PLAYER_TOP + PLAYER_ROW * (choices.opponents + 1);
+    return place;
+}
 
 int look_scale(int width, int height) {
     int scale =
@@ -75,26 +78,29 @@ Point look_size(int width, int height) {
 
 MenuItem look_item(const Menu *m, Point p) {
     for (MenuItem i = 0; i < MENU_ITEMS; i++)
-        if (menu_page(i) == m->page && in_rect(places[i], p))
+        if (menu_page(i) == m->page && menu_there(i) && in_rect(place_of(i), p))
             return i;
     return NO_ITEM;
 }
 
-// To the nearest row above or below, and there to the nearest item; or along
-// the row.
+// To the nearest row above or below in the same panel, and there to the nearest item;
+// or along the row, and from its end to the nearest row of the other panel.
 MenuItem look_next(const Menu *m, MenuKey arrow) {
-    const Rect from = places[m->item];
+    const Rect from = place_of(m->item);
     const int x = from.x + from.w / 2, y = from.y + from.h / 2;
     const bool along = arrow == KEY_LEFT || arrow == KEY_RIGHT;
     const int way = arrow == KEY_LEFT || arrow == KEY_UP ? -1 : 1;
     MenuItem best = m->item;
     int least = 1 << 30;
     for (MenuItem i = 0; i < MENU_ITEMS; i++) {
-        if (menu_page(i) != m->page || i == m->item)
+        if (menu_page(i) != m->page || i == m->item || !menu_there(i))
             continue;
-        int dx = places[i].x + places[i].w / 2 - x, dy = places[i].y + places[i].h / 2 - y;
-        int distance = along ? dx * way : dy * 1000 * way + (dx < 0 ? -dx : dx);
-        if ((along && dy) || (!along && dy * way <= 0) || distance <= 0 || distance >= least)
+        const bool over = menu_aside(i) != menu_aside(m->item);
+        const Rect to = place_of(i);
+        int dx = to.x + to.w / 2 - x, dy = to.y + to.h / 2 - y;
+        int distance = along && over ? (dx * way > 0 ? 1000000 + 1000 * (dy < 0 ? -dy : dy) + dx * way : 0)
+                       : along ? dx * way : dy * 1000 * way + (dx < 0 ? -dx : dx);
+        if ((along && dy && !over) || (!along && (over || dy * way <= 0)) || distance <= 0 || distance >= least)
             continue;
         least = distance;
         best = i;
@@ -120,10 +126,11 @@ static const char *const *card(const Menu *m, MenuItem item) {
 }
 
 static void item_draw(const Menu *m, Surface s, MenuItem item) {
-    const Rect b = places[item];
+    const Rect b = place_of(item);
     const bool ready = menu_ready(m, item), choice = menu_choice(item);
     const char *const *lines = card(m, item);
-    piece_item(s, b, choice ? PIECE_CHOICE : item == FILES_CHANGE || menu_row(item) ? PIECE_ROW : PIECE_BUTTON,
+    const bool map = item >= MAP_ITEMS && item < SIDE_ITEM, row = item == FILES_CHANGE || menu_row(item) || (item >= MATCH_FIRST && item < MATCH_END);
+    piece_item(s, b, map ? PIECE_LINE : choice ? PIECE_CHOICE : row ? PIECE_ROW : PIECE_BUTTON,
                (m->item == item ? ITEM_HERE : 0) | (ready ? ITEM_READY : 0) | (choice && menu_holds(m, item) ? ITEM_HELD : 0),
                menu_name(m, item), lines ? 2 : 1);
     for (int i = 0; lines && lines[i]; i++)
@@ -132,7 +139,7 @@ static void item_draw(const Menu *m, Surface s, MenuItem item) {
 
 static void items_draw(const Menu *m, Surface s) {
     for (MenuItem i = 0; i < MENU_ITEMS; i++)
-        if (menu_page(i) == m->page && i != m->item)
+        if (menu_page(i) == m->page && i != m->item && menu_there(i))
             item_draw(m, s, i);
     item_draw(m, s, m->item); // its frame lies over the others
 }
@@ -173,16 +180,66 @@ static void classic_draw(const Menu *m, Surface s) {
     version_draw(s, e ? e : m->version);
 }
 
+// The chosen map from above, with the places to start; of a random one nobody knows.
+static void map_draw(Surface s) {
+    const Rect r = {VIEW_X, LIST_TOP + 1, VIEW, VIEW};
+    const MapInfo *map = choices.map ? maps + choices.map - 1 : NULL;
+    box(s, r, FIELD);
+    for (int i = 0; map && i < VIEW * VIEW; i++)
+        dot(s, r.x + i % VIEW, r.y + i / VIEW,
+            LAND_COLORS + (int)map_land(map, i / VIEW * map->side / VIEW * map->side + i % VIEW * map->side / VIEW));
+    for (int i = 0; map && i < MAP_STARTS; i++) {
+        const int x = r.x + map->starts[i] % map->side * VIEW / map->side, y = r.y + map->starts[i] / map->side * VIEW / map->side;
+        box(s, (Rect){x - 3, y - 3, 7, 7}, EDGE);
+        box(s, (Rect){x - 2, y - 2, 5, 5}, WHITE_MARK);
+    }
+    if (!map)
+        piece_letters(s, r.x + (VIEW - piece_wide(7, 0, "?")) / 2, r.y + (VIEW - 49) / 2, 7, 0, FIELD_EDGE, "?");
+    frame(s, (Rect){r.x - 1, r.y - 1, r.w + 2, r.h + 2}, EDGE, EDGE);
+    if (map) {
+        char side[24];
+        snprintf(side, sizeof side, "%d BY %d", map->side, map->side);
+        piece_centred(s, r.x + VIEW / 2, LIST_TOP + VIEW + 14, FAINT, side);
+    }
+    piece_paragraph(s, IN, LIST_TOP + 166, (OUT - IN) / 6, TEXT,
+                    map ? map->about : "Another landscape each time, made from a number as in the original game.");
+}
+
+static bool is_friend(int other) { return choices.others[other].team == 1; }
+
 static void enhanced_draw(Surface s) {
-    static const struct {
-        MenuItem first; // of those below it
-        const char *name;
-    } names[MATCH_SETTINGS] = {{HOUSE_ITEMS, "YOUR HOUSE"}, {OPPONENT_ITEMS, "OPPONENTS"}, {DIFFICULTY_ITEMS, "DIFFICULTY"},
-                               {SIDE_ITEMS, "MAP, TILES A SIDE"}, {CREDIT_ITEMS, "CREDITS AT THE START"}, {FOG_ITEMS, "EXPLORED MAP"},
-                               {WORM_ITEMS, "SANDWORMS"}};
-    piece_panel(s, (Rect){LEFT, TOP, RIGHT - LEFT, 240}, "ENHANCED");
-    for (int i = 0; i < MATCH_SETTINGS; i++)
-        piece_part(s, places[names[i].first].x, places[names[i].first].y - 12, names[i].name);
+    piece_panel(s, (Rect){LEFT, TOP, RIGHT - LEFT, MATCH_HIGH}, "MAP");
+    const Rect list = {IN, LIST_TOP, LIST_WIDTH, (MAP_COUNT + 1) * LIST_ROW + 4};
+    box(s, list, FIELD);
+    frame(s, list, STONE + 2, FIELD_EDGE);
+    map_draw(s);
+    piece_panel(s, (Rect){ASIDE, TOP, ASIDE_WIDTH, MATCH_HIGH}, "PLAYERS");
+    piece_part(s, ASIDE_IN, PLAYER_TOP + 5, "YOU");
+    for (int i = 0; i < choices.opponents; i++) {
+        const int y = PLAYER_TOP + PLAYER_ROW * (i + 1) + 5;
+        piece_part(s, ASIDE_IN, y, is_friend(i) ? "ALLY" : "ENEMY");
+        for (int row = -3; is_friend(i) && row <= 3; row++) // the mark of allies in a match
+            box(s, (Rect){ASIDE_IN + 36 - 3 + abs(row), y + 3 + row, 7 - 2 * abs(row), 1}, EDGE);
+        for (int row = -2; is_friend(i) && row <= 2; row++)
+            box(s, (Rect){ASIDE_IN + 36 - 2 + abs(row), y + 3 + row, 5 - 2 * abs(row), 1}, WHITE_MARK);
+    }
+    piece_words(s, FIELDS + 142, PLAYER_TOP + 5, STONE + 3, "TEAM 1");
+    box(s, (Rect){ASIDE_IN, MORE_TOP - 9, ASIDE_OUT - ASIDE_IN, 1}, FIELD_EDGE);
+    static const char *const names[] = {"CREDITS", "EXPLORED MAP", "SANDWORMS"};
+    for (int i = 0; i < 3; i++)
+        piece_part(s, ASIDE_IN, MORE_TOP + PLAYER_ROW * i + 5, names[i]);
+}
+
+// A dot in the colour of the house on its field, over the field itself.
+static void houses_draw(Surface s) {
+    for (int i = -1; i < choices.opponents; i++) {
+        const int house = i < 0 ? choices.house : choices.others[i].house;
+        const Rect b = places[i < 0 ? HOUSE_ITEM : (MenuItem)(OTHER_ITEMS + OTHER_EACH * i)];
+        if (house > 2)
+            continue;
+        box(s, (Rect){b.x + 5, b.y + 5, 7, 7}, EDGE);
+        box(s, (Rect){b.x + 6, b.y + 6, 5, 5}, HOUSE_COLORS + house);
+    }
 }
 
 static void saved_draw(Surface s) {
@@ -266,5 +323,7 @@ void look_draw(const Menu *m, Surface s) {
     }
     if (m->page != PAGE_FILES)
         items_draw(m, s);
+    if (m->page == PAGE_ENHANCED)
+        houses_draw(s);
     bar(m, s);
 }

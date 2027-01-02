@@ -96,6 +96,7 @@ void view_stop(View *v);             // the selected ones
 void view_deploy(View *v);
 void view_destruct(View *v);
 void view_hunt(View *v); // the ornithopters of them
+void view_repair(View *v); // the selected building, when it is damaged: begins or stops, as a click on its wrench
 void view_capture(View *v); // the next click says which building
 void view_select_all(View *v);
 void view_group(View *v, int number, bool store); // twice in a row: looks at it too
@@ -127,6 +128,8 @@ bool small_map_at(const View *v);              // the small map
 bool panel_menu_at(const View *v);             // the button of the menu is below the pointer
 int whole(double value);
 int color_of(const Match *m, int player);
+bool is_ally(const View *v, int player); // another player in the team of the one who looks
+void paint_ally(Surface s, int x, int y, int color);
 Rect repair_sign(const Match *m, const Building *b); // in dots of the map; empty when undamaged
 int32_t placing_tile(const View *v);                 // the upper left one at the pointer, or NOWHERE
 // From the edge of the map to the starports, and away over it.

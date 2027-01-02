@@ -27,7 +27,10 @@ Match *match_new(const MatchSetup *setup) {
     m->height = height;
     m->random = setup->seed ? setup->seed : 1;
     m->tiles = match_room(NULL, (size_t)width * height, sizeof *m->tiles);
-    terrain_generate(m, setup->seed, setup->starts, setup->starts ? setup->player_count : 0);
+    if (setup->land)
+        terrain_lay(m, setup->land);
+    else
+        terrain_generate(m, setup->seed, setup->starts, setup->starts ? setup->player_count : 0);
     for (int i = 0; i < width * height; i++) {
         m->tiles[i].unit = m->tiles[i].building = NOWHERE;
         m->tiles[i].owner = NOBODY;
@@ -39,6 +42,10 @@ Match *match_new(const MatchSetup *setup) {
                                  .credits = setup->credits,
                                  .start_credits = setup->credits,
                                  .hit = NOWHERE};
+    for (int i = 0; i < m->player_count; i++)
+        for (int k = 0; k < m->player_count; k++)
+            if (i == k || (setup->teams && setup->teams[i] == setup->teams[k]))
+                m->players[i].allies |= (uint16_t)(1u << k);
     m->search = search_new(m);
     m->peace = setup->peace;
     market_open(m, setup->seed);
@@ -72,7 +79,6 @@ void match_noise(Match *m, Noise noise) {
 void match_lost(Match *m, Noise noise) {
     const bool building = noise.kind == NOISE_BUILDING_LOST;
     const int worth = building ? building_rules[noise.type].cost / 100 : 0;
-    noise.by = noise.by == GONE ? m->shooter : noise.by;
     match_noise(m, noise);
     if (!noise.wild) { // the Fremen are not its own
         Tally *t = &m->players[noise.player].tally;
@@ -112,7 +118,7 @@ bool building_seen(const Match *m, int player, const Building *b) {
 // It uncovers as far as sees, and watches what is uncovered as far as watches.
 static void look(Match *m, int player, int tile, int sees, int watches) {
     const int tiles_far = sees > watches ? sees : watches;
-    const uint16_t bit = player < 0 ? 0 : (uint16_t)(1u << player);
+    const uint16_t bits = player < 0 ? 0 : m->players[player].allies; // who sees it: all of its team
     const int x = tile % m->width, y = tile / m->width;
     for (int j = y - tiles_far; j <= y + tiles_far; j++)
         for (int i = x - tiles_far; i <= x + tiles_far; i++) {
@@ -121,12 +127,12 @@ static void look(Match *m, int player, int tile, int sees, int watches) {
             Tile *t = m->tiles + j * m->width + i;
             const int way = unit_goal_distance(m, tile, j * m->width + i);
             if (way <= sees)
-                t->seen |= bit;
-            if (way > watches || !(t->seen & bit))
+                t->seen |= bits;
+            if (way > watches || !(t->seen & bits))
                 continue;
-            t->watched |= bit;
+            t->watched |= bits;
             if (t->building != NOWHERE)
-                m->buildings[t->building].known |= bit;
+                m->buildings[t->building].known |= bits;
         }
 }
 
@@ -164,12 +170,7 @@ Unit *match_unit(const Match *m, UnitId id) {
     return NULL;
 }
 
-UnitId match_place(Match *m, UnitType type, int player, int x, int y, uint8_t facing) {
-    if (x < 0 || y < 0 || x >= m->width || y >= m->height || (unsigned)type >= UNIT_TYPES)
-        return 0;
-    const int tile = y * m->width + x;
-    if (!can_enter(m, type, tile) || (m->tiles[tile].unit != NOWHERE && !unit_flies(type)))
-        return 0;
+Unit *match_unit_new(Match *m, UnitType type, int player, int tile, uint8_t facing) {
     int slot = 0;
     while (slot < m->unit_count && m->units[slot].id) slot++;
     if (slot == m->unit_count) {
@@ -179,14 +180,15 @@ UnitId match_place(Match *m, UnitType type, int player, int x, int y, uint8_t fa
         }
         m->unit_count++;
     }
+    const int32_t x = tile % m->width * TILE + TILE / 2, y = tile / m->width * TILE + TILE / 2;
     m->units[slot] = (Unit){.id = ++m->unit_number,
                             .type = type,
                             .player = player,
                             .hitpoints = unit_rules[type].hitpoints,
-                            .x = x * TILE + TILE / 2,
-                            .y = y * TILE + TILE / 2,
-                            .old_x = x * TILE + TILE / 2,
-                            .old_y = y * TILE + TILE / 2,
+                            .x = x,
+                            .y = y,
+                            .old_x = x,
+                            .old_y = y,
                             .facing = facing,
                             .turn_from = facing,
                             .turn_to = facing,
@@ -198,10 +200,20 @@ UnitId match_place(Match *m, UnitType type, int player, int x, int y, uint8_t fa
                             .next = NOWHERE,
                             .field = NOWHERE,
                             .goal = NOWHERE};
+    return m->units + slot;
+}
+
+UnitId match_place(Match *m, UnitType type, int player, int x, int y, uint8_t facing) {
+    if (x < 0 || y < 0 || x >= m->width || y >= m->height || (unsigned)type >= UNIT_TYPES)
+        return 0;
+    const int tile = y * m->width + x;
+    if (!can_enter(m, type, tile) || (m->tiles[tile].unit != NOWHERE && !unit_flies(type)))
+        return 0;
+    Unit *u = match_unit_new(m, type, player, tile, facing);
     if (!unit_flies(type))
-        m->tiles[tile].unit = slot;
-    unit_sees(m, m->units + slot);
-    return m->units[slot].id;
+        m->tiles[tile].unit = (int32_t)(u - m->units);
+    unit_sees(m, u);
+    return u->id;
 }
 
 void match_remove(Match *m, UnitId id) {
@@ -437,7 +449,7 @@ uint64_t match_sum(const Match *m) {
     for (int i = 0; i < m->worm_count; i++) {
         const Worm *w = m->worms + i;
         const int64_t values[] = {w->id, w->there, w->hitpoints, w->hunger, w->x, w->y, w->tile, w->next, w->goal,
-                                  w->elapsed, w->duration, w->rest, w->patience, w->prey};
+                                  w->elapsed, w->duration, w->rest, w->patience, w->full, w->prey};
         for (size_t k = 0; k < sizeof values / sizeof *values; k++)
             add(&sum, values[k]);
     }
@@ -458,7 +470,7 @@ uint64_t match_sum(const Match *m) {
     }
     for (int i = 0; i < m->player_count; i++) {
         const Player *p = m->players + i;
-        const int64_t values[] = {p->house, p->credits, p->start_credits, p->storage,
+        const int64_t values[] = {p->house, p->allies, p->credits, p->start_credits, p->storage,
                                   p->power_made, p->power_used, p->built};
         for (size_t k = 0; k < sizeof values / sizeof *values; k++)
             add(&sum, values[k]);
@@ -469,7 +481,7 @@ uint64_t match_sum(const Match *m) {
                                   b->level,    b->upgrading, b->repairing, b->upgrade, b->queue_count,
                                   b->repeat,   b->ready,    b->waiting, b->progress, b->paid,
                                   b->rest,     b->rally,    b->inside, b->pause, b->aim, b->reload, b->bare,
-                                  b->landed,   b->due, b->known, b->maker};
+                                  b->landed,   b->due, b->known, b->maker, b->shut, b->state, b->state_tick};
         for (size_t k = 0; k < sizeof values / sizeof *values; k++)
             add(&sum, values[k]);
         for (int k = 0; k < b->queue_count; k++)
@@ -484,7 +496,7 @@ uint64_t match_sum(const Match *m) {
                                   u->dock, u->mission,  u->target.kind, u->target.slot, u->target.id,
                                   u->post,     u->halted,   u->aim,        u->aim_to,    u->reload,
                                   u->second,   u->crushes,  u->deviation,  u->home,      u->fuse,
-                                  u->helps,    u->pause,    u->wild,       u->partner,   u->away,
+                                  u->helps,    u->pause,    u->wild,       u->visits,     u->partner,   u->away,
                                   u->alarm};
         for (size_t k = 0; k < sizeof values / sizeof *values; k++)
             add(&sum, values[k]);

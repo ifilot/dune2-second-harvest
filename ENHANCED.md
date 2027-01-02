@@ -1,7 +1,8 @@
 # Second Harvest: Enhanced
 
-Design document. Status: the first playable version is there: a match on a random
-map against one to three computer opponents, which can be won or lost.
+Design document. Status: it can be played: a match on a random
+map or on one of eight that were laid out by hand, with one to three computer players, each
+for itself or in teams, which can be won or lost.
 
 Points marked **(decided)** are settled. Points marked *(proposed)* are a
 starting point and can still change. The answers to the first questions are
@@ -92,7 +93,7 @@ it no longer feels like Dune 2.
 
 | Subject | Original | Enhanced |
 |---|---|---|
-| Alliances | All computer houses are allies against the human player; only the Fremen side with Atreides | Set per match: every house for itself, or teams |
+| Alliances | All computer houses are allies against the human player; only the Fremen side with Atreides | Set per match: every house for itself, or teams. Allies do not fight, see the same map, start beside each other, make way for each other and win and lose together; computers come to help an ally that is attacked nearby. Shells and explosions still hurt whoever is there. A small white diamond marks what belongs to an ally *(proposed)* |
 | Computer opponent | Repairs, rebuilds what it lost, produces units and sends the teams that the mission file describes | Builds a base, expands, harvests and attacks on its own |
 | Units | 102 places for all units together, shots and sandworms included, divided by type; a limit per house in the mission file | No fixed number; a cap per player as a match setting |
 | Buildings | 80 places for all houses together | No fixed number; a cap per player as a match setting |
@@ -109,9 +110,12 @@ it no longer feels like Dune 2.
 | Prices | Up to 2 percent less or more is taken, by rounding | Exactly the price |
 | Repairs | A palace is repaired for nothing, by rounding | Two fifths of the price for all hit points, for every building |
 | Without credits | Production, upgrades and repairs stop | They wait and go on by themselves |
-| New harvesters | A carryall brings them | They come out of the refinery |
+| New harvesters | A carryall brings the one of a new refinery, and another one when the player has none left. It comes from any edge of the map | The same, but from the nearest edge, so that it seldom flies over an enemy. That carryall leaves the map again. It can be shot down, and the harvester is lost with it *(proposed)* |
 | Harvesters | Often carried by a carryall | The same, when the way is longer than 6 tiles and one is free. They keep driving until it is there. Those that come from a refinery wait inside for it *(proposed)* |
-| Carryalls | Come with the mission; take units that call for one | Made by the hi-tech factory or bought at the starport. They work by themselves and take no orders: full harvesters to a refinery and back to their field, damaged vehicles to the repair facility. Between that they stay near their rally point. What one carries can get orders and is set down there *(proposed)* |
+| Carryalls | Come with the mission; take units that call for one | Made by the hi-tech factory or bought at the starport. They work by themselves and take no orders: full harvesters to a refinery and back to their field, damaged vehicles to the repair facility. Between that they stay near their rally point. What one carries can get orders and is set down there *(proposed)*. As in Classic one stops right above a vehicle and turns until it points the same way before it picks it up |
+| Who cannot get out of a building | A carryall fetches them, and when none is free one comes from outside | The same after three seconds, for everybody that a factory, the starport, the repair facility or a refinery holds. It takes them to the rally point, harvesters to their field, or else to the nearest free ground. The one from outside leaves the map again. Who can get out before it is there drives *(proposed)* |
+| Out of a factory | A finished unit comes out within a second | After a second, from the light, the heavy and the hi-tech factory. In that time a tank rolls out of the heavy factory, the lamp of the light one is green and the dome of the hi-tech one opens. The tank and the dome are twice as fast as in Classic, so that all of it is seen *(proposed)* |
+| Dome of the hi-tech factory, gate of the repair facility | Open step by step in 1.0. The files of 1.07 have lost those pictures: its dome stays closed and its gate opens at once | Open step by step, with the pictures of 1.0 *(proposed)* |
 | Ornithopters | The player cannot steer them: they attack whoever they find on the whole map | They take orders like other units. Without one they circle, and attack enemies within 8 tiles. With the H key they hunt by themselves until the next order, on the part of the map that has been seen: harvesters first, then buildings, and rather where no turrets are. How they attack is as in the original: two rockets, away and back *(proposed)* |
 | Rockets at aircraft | Go off where the aircraft was when they left, and hardly ever hit | Follow it, turn quicker and hit it *(proposed)* |
 | Who shoots at aircraft | Troopers, launchers and both turrets; the turrets at ornithopters from three times as far as at others | The same units, at their usual range. A turret does not have to turn first *(proposed)* |
@@ -139,7 +143,7 @@ it no longer feels like Dune 2.
 | Starport | The human player has one order at a time, in a screen of its own | A panel like that of a factory, with the price of the minute (40 to 160 percent, the same for everybody) and the stock, which all players share. What is ordered until the ship lands comes with it, 30 seconds after the first order. Until then it can be taken back for what was paid *(proposed)* |
 | Lost starport | What is on its way waits until there is another one | It is paid back |
 | Palace, Harkonnen | Some seconds to choose a target, or it goes somewhere | A click on the panel and one on the map or the small map; there is no hurry. Like in the original it can land up to 10 tiles away |
-| Palace, Atreides | Fremen, of a house of their own | Fremen in the colour of the player. They still take no orders |
+| Palace, Atreides | Fremen, of a house of their own, anywhere on the map | Fremen in the colour of the player. They still take no orders. They always come out of the sand, all five of them, and Space shows where. Sandworms leave them alone, and they the worms **(decided)** |
 | Palace, Ordos | A saboteur can enter a building or blow itself up beside it | It always blows itself up beside its target, which can also be a unit or a wall. It cannot go through walls |
 | Start | A construction yard or a base, as the mission file says | A construction yard, a tank, two quads and 2500 credits for everybody *(proposed)* |
 | Peace | None | Nobody can fire in the first minutes, as a match setting |
@@ -149,9 +153,9 @@ it no longer feels like Dune 2.
 | Explored ground | Stays visible, with all that happens on it | A choice for each match: the same, or it turns grey where nobody of the player is near now. Enemy units on grey ground are not seen, and their buildings only when they were seen before. It holds for the computer too. Everybody watches as far as they shoot, when that is farther than they see. Who loses sight of the target drives to where it was *(proposed)* |
 | Shots out of the fog | Every shot uncovers the tiles around where it was fired from | Only for the player whose unit or building is shot at *(proposed)* |
 | Sounds in the fog | Can be heard | Cannot be heard *(proposed)* |
-| Sandworms | Two at most, as the mission file says. They notice every unit on the whole map that the player has seen. One that has swallowed three, or has lost half of its 1000 hit points, does not come back | A choice for each match. One for each 2048 tiles of the map, so two on 64 by 64. They notice who stands or drives on sand within 20 tiles, whoever that is. One goes when it has swallowed three, when it has lost half of its hit points, or four minutes after the last one, and another comes 6 to 12 minutes later. None comes while nobody can fire. What they like best and how fast they are is as in the original *(proposed)* |
+| Sandworms | Two at most, as the mission file says. They notice every unit on the whole map that the player has seen. One that has swallowed three, or has lost half of its 1000 hit points, does not come back | A choice for each match. One for each 2048 tiles of the map, so two on 64 by 64. They notice who stands or drives on sand within 20 tiles, whoever that is. One goes when it has swallowed three, when it has lost half of its hit points, or four minutes after the last one, and another comes 6 to 12 minutes later. They come up in the middle half of the map when there is a place, more than 24 tiles from every building. One that has swallowed somebody goes for nobody for a minute, and without prey they keep away from the bases. None comes while nobody can fire. What they like best and how fast they are is as in the original *(proposed)* |
 | Who shoots at sandworms | Everybody but Atreides, when there is no other target | Everybody who stands guard, and turrets, when there is no other target. Who is on an attack does not stop for one *(proposed)* |
-| Harvesters and sandworms | Nothing happens before it is too late | A harvester feels a worm within 10 tiles. It warns its player, with a sign above it and the voice, and calls a free carryall, which brings it to a refinery when that is at least 6 tiles away. After that it goes to the nearest spice without a worm. One that is sent back stays. The Normal and Hard computer players also bring theirs home without a carryall *(proposed)* |
+| Harvesters and sandworms | Nothing happens before it is too late | A harvester feels a worm within 10 tiles. It warns its player, with a sign above it and the voice, and calls a free carryall, which brings it to a refinery when that is at least 6 tiles away. Whoever leaves a refinery, new ones too, goes to spice that is more than 22 tiles from every worm, if there is any. One that is sent back stays. The Normal and Hard computer players also bring theirs home without a carryall *(proposed)* |
 | Radar | The small map needs an outpost and enough power. Without them it shows only the buildings of the player. The game stands still while it goes on or off | The same, but the match goes on. A click on the small map works without it too, and the place of the last hit still blinks there. The pointer on it tells what is missing *(proposed)* |
 | Warnings of the voice | An enemy, a saboteur or a worm comes near | A missile, an attack on the base, a saboteur when it can be seen (once for each of them, with a text), and a worm that comes for a unit of the player |
 | Results | After a mission that was won: score, time, rank, and spice, units and buildings of the player and of the enemy. Then the Hall of Fame | After every match, won or lost, a line for each player, and what each of them lost. The score is that of the original: a hundredth of what the destroyed buildings cost, less that of the lost ones, of the own buildings and of the credits, and for the winner a point for each minute below 45. No rank and no Hall of Fame *(proposed)* |
@@ -166,9 +170,10 @@ it no longer feels like Dune 2.
 
 ### Match settings *(proposed)*
 
-* number of players, and for each: human or computer, house, team and
-  difficulty;
-* map: random (number and size) or a custom map;
+* number of opponents, and for each: house or any, team and difficulty. The player is
+  always in team 1. Several can play the same house, and each still has a colour of its own;
+* map: random (with a size), one of the eight in `src/native/maps`, or later a map of
+  the player's own;
 * starting credits, and whether a player starts with a base or only with a
   construction yard;
 * unit cap and building cap per player;
@@ -201,7 +206,12 @@ A skirmish map also needs things the original generator does not take care of:
 a starting place for each player, with enough rock to build on and spice within
 reach.
 
-Custom maps come after that. They need a file format and an editor.
+Eight maps are laid out by hand. Each is a text in `src/native/maps`, with a letter for
+every tile, four places to start, a name and a line about it;
+`tools/dune2_second_maps.py` says which letters there are and builds them into the
+program. The places are around the middle and equally good, two players begin across from
+each other, and allies get places near each other *(proposed)*. Maps of the player's own
+come after that, and need an editor.
 
 ### Computer opponent
 
@@ -231,7 +241,7 @@ The first step is there. The opponent looks at the match once a second. It
   first, then fights the defenders, the turrets and the other buildings, in this
   order.
 
-There are three difficulties, the same for all opponents of a match. They change
+There are three difficulties, one for each opponent. They change
 how well the computer plays, and give it nothing for free *(proposed)*:
 
 | | Easy | Normal | Hard |
@@ -247,8 +257,8 @@ how well the computer plays, and give it nothing for free *(proposed)*:
 | Between two attacks | at least 4 minutes | when it is ready | when it is ready |
 
 Of 112 matches of computers on maps of 64 by 64, each of at most an hour, Hard won
-82 against Normal and lost 21; Normal won 83 against Easy and lost 14. With ground
-that turns grey it was 75 and 26, and 85 and 16.
+75 against Normal and lost 27; Normal won 83 against Easy and lost 12. With ground
+that turns grey it was 84 and 19, and 87 and 12.
 
 The computer plays by the same rules as the player: the same costs, the same
 build times and only what it has scouted *(proposed)*. Anything it gets as an
@@ -298,7 +308,8 @@ could stay as a second choice later.
   harvester on spice it means harvest *(proposed)*. With Ctrl the units fight
   what they meet on the way *(proposed)*. The X key blows up a devastator, as
   its own order does in the original. The H key sends ornithopters to hunt by
-  themselves, as they do there. The C key and then a click with the left button
+  themselves, as they do there. The R key repairs the selected building, or stops that
+  *(proposed)*. The C key and then a click with the left button
   sends units on foot into an enemy building *(proposed)*.
 * **Left hand on the keys, right hand on the mouse (decided).** W, A, S and D
   scroll. The orders lie around them: Q and then a click with the left button

@@ -32,16 +32,23 @@ void unit_dot(const Match *m, const Unit *u, double fraction, int *x, int *y) {
     *y = whole((u->old_y + (u->y - u->old_y) * fraction) * TILE_DOTS / TILE + .5);
 }
 
-// That of its house; a second player with the same one gets that of one of the
-// three houses that nobody plays.
+// That of its house; the next players with the same one get those of the three
+// houses that nobody plays, so that no two of up to four are the same.
 int color_of(const Match *m, int player) {
     enum { PLAYED = 3, COLORS = 6 };
     if (player < 0 || player >= m->player_count)
         return player;
-    int color = (int)m->players[player].house;
-    for (int i = 0; i < player; i++)
-        color += m->players[i].house == m->players[player].house ? PLAYED : 0;
-    return color % COLORS;
+    unsigned taken = 0;
+    int color = 0;
+    for (int i = 0; i <= player; i++) {
+        color = (int)m->players[i].house;
+        if (taken >> color & 1)
+            color = (color + PLAYED) % COLORS;
+        for (int tries = 0; tries < PLAYED && taken >> color & 1; tries++)
+            color = PLAYED + (color + 1) % PLAYED;
+        taken |= 1u << color;
+    }
+    return color;
 }
 
 void paint_sprite(Surface s, const Art *art, int number, int x, int y, unsigned flip, int house) {
@@ -185,24 +192,45 @@ static void paint_mark(Surface s, const Unit *u, int x, int y, int around) {
     box(s, (Rect){x - BAR / 2 - 1, y - HALF + 1, left, 1}, color);
 }
 
-// The frames of the animations, from strudata.c; each is seen for BLINK ticks.
+// The animations of Classic, from strudata.c: the frames from when a building is in a state.
+// After the last one it goes on with the one numbered again.
+typedef struct {
+    uint8_t count, again, ticks;
+    uint8_t frames[7];
+} Film;
+
+static const Film *film_of(const Building *b) {
+    static const Film lamps = {2, 0, 30, {2, 3}}, outpost = {4, 0, 30, {2, 3, 4, 5}};
+    static const Film light = {7, 5, 30, {2, 5, 3, 4, 2, 5, 4}}; // its lamp is green when something is ready
+    static const Film comes = {4, 0, 30, {2, 5, 6, 7}}, docked = {2, 0, 30, {8, 9}};
+    // A tank rolls out, in the second that it takes to come out. In Classic that takes two,
+    // and seldom all of it is seen.
+    static const Film heavy = {4, 2, 15, {4, 5, 6, 7}};
+    // The dome: half open while something is made, and all of it to let it out.
+    static const Film making = {4, 2, 30, {7, 6, 5, 4}};
+    static const Film left = {6, 4, 60, {8, 9, 6, 5, 2, 3}}, mends = {2, 0, 60, {2, 3}}, mended = {5, 3, 60, {2, 5, 6, 9, 8}};
+    const BuildingState state = b->state;
+    switch (b->type) {
+    case BUILDING_OUTPOST: return &outpost;
+    case BUILDING_LIGHT_FACTORY: return state == BUILDING_READY ? &light : &lamps;
+    case BUILDING_HEAVY_FACTORY: return state == BUILDING_READY ? &heavy : &lamps;
+    case BUILDING_HI_TECH: return state == BUILDING_READY ? &heavy : state == BUILDING_BUSY ? &making : &lamps;
+    case BUILDING_STARPORT:
+    case BUILDING_REFINERY: return state == BUILDING_READY ? &docked : state == BUILDING_BUSY ? &comes : &lamps;
+    case BUILDING_REPAIR: return state == BUILDING_READY ? &mended : state == BUILDING_BUSY ? &mends : &left;
+    default: return &lamps;
+    }
+}
+
 static int frame_of(const Match *m, const Building *b, int frames) {
-    enum { BLINK = 30, FIRST = 2 };
-    const int time = (int)(m->tick / BLINK);
+    enum { FIRST = 2 };
     if (b->type == BUILDING_TURRET || b->type == BUILDING_ROCKET_TURRET)
         return FIRST + b->aim;
-    int frame = FIRST + time % 2;
-    if (b->type == BUILDING_OUTPOST)
-        frame = FIRST + time % 4;
-    else if (b->type == BUILDING_REFINERY && b->inside)
-        frame = 8 + time % 2;
-    else if (b->type == BUILDING_REPAIR)
-        frame = b->inside ? 8 + time % 2 : FIRST + time / 2 % 2;
-    else if (b->type == BUILDING_STARPORT && (b->landed || b->due)) // the ship is there, or on its way
-        frame = b->landed ? 8 + time % 2 : 4 + time % 4;
-    else if (b->type == BUILDING_HEAVY_FACTORY && b->ready)
-        frame = 4 + time % 4;
-    return frame < frames ? frame : frames - 1;
+    const Film *film = film_of(b);
+    int at = (int)((m->tick - b->state_tick) / film->ticks);
+    if (at >= film->count)
+        at = film->again + (at - film->again) % (film->count - film->again);
+    return film->frames[at] < frames ? film->frames[at] : frames - 1;
 }
 
 static bool is_wall(const Match *m, int tile) {
@@ -266,12 +294,63 @@ static void inner_corners(Surface s, Rect r, int color) {
     corners(s, (Rect){r.x + 1, r.y + 1, r.w - 2, r.h - 2}, r.h > TILE_DOTS ? 8 : 4, color);
 }
 
+enum { BADGE = 18, LOW_BADGE = 12 }; // the sides of the sign of a repair; the small one for a turret
+
 // Below the bars.
 Rect repair_sign(const Match *m, const Building *b) {
     if (b->hitpoints >= building_rules[b->type].hitpoints)
         return (Rect){0};
     const bool low = building_rules[b->type].height == 1;
-    return (Rect){b->tile % m->width * TILE_DOTS + (low ? 2 : 4), b->tile / m->width * TILE_DOTS + (low ? 4 : 11), 12, 12};
+    const int side = low ? LOW_BADGE : BADGE;
+    return (Rect){b->tile % m->width * TILE_DOTS + (low ? 2 : 4), b->tile / m->width * TILE_DOTS + (low ? 4 : 11), side, side};
+}
+
+// A wrench of steel on a round plate with an edge of gold, or of green while it repairs.
+// G g b: the edge, from light to dark; f: the plate; w l m d: the steel.
+static void paint_badge(Surface s, const Art *art, int x, int y, bool low, bool on) {
+    static const char *const large[BADGE] = {
+        "......KKKKKK......",
+        "....KKGGGGGGKK....",
+        "...KGGffffffggK...",
+        "..KGGffffffffggK..",
+        ".KGGfffffwwfffggK.",
+        ".KGfffffwlfffffgK.",
+        "KGffffffwlffflffbK",
+        "KGffffffwllflmffbK",
+        "KGffffffwllllmffbK",
+        "KGfffffwllmmdfffbK",
+        "KGffffwllmdfffffbK",
+        "KGfffwllmdffffffbK",
+        ".KgfwllmdffffffbK.",
+        ".KggllmdffffffbbK.",
+        "..KggmdffffffbbK..",
+        "...KggffffffbbK...",
+        "....KKbbbbbbKK....",
+        "......KKKKKK......"};
+    static const char *const little[LOW_BADGE] = {
+        "....KKKK....",
+        "..KKGGGGKK..",
+        ".KGGfwlfggK.",
+        ".KGfwlfffgK.",
+        "KGffwlfflfbK",
+        "KGffwlllmfbK",
+        "KGffwllmdfbK",
+        "KGfwlmdfffbK",
+        ".KwlmdfffbK.",
+        ".KlmdfffbbK.",
+        "..KKbbbbKK..",
+        "....KKKK...."};
+    static const char letters[] = "GgbfwlmdK";
+    static const uint8_t shades[2][sizeof letters - 1][3] = {
+        {{255, 214, 110}, {206, 142, 48}, {112, 66, 22}, {44, 48, 60}, {255, 255, 255}, {200, 206, 216}, {140, 146, 162}, {76, 80, 98}, {0, 0, 0}},
+        {{190, 240, 120}, {110, 180, 60}, {40, 90, 30}, {20, 56, 34}, {255, 255, 255}, {200, 206, 216}, {140, 146, 162}, {76, 80, 98}, {0, 0, 0}}};
+    int colors[sizeof letters - 1];
+    for (size_t i = 0; i < sizeof colors / sizeof *colors; i++)
+        colors[i] = like(art, shades[on][i][0], shades[on][i][1], shades[on][i][2]);
+    for (int row = 0; row < (low ? LOW_BADGE : BADGE); row++)
+        for (const char *at = low ? little[row] : large[row], *from = at; *at; at++)
+            if (*at != '.')
+                dot(s, x + (int)(at - from), y + row, colors[strchr(letters, *at) - letters]);
 }
 
 // How far the work in the buildings of the player is; green: ready to be placed.
@@ -290,8 +369,6 @@ static void paint_work(Surface s, const View *v, int left, int top) {
 
 // The corners, the hit points, the wrench and the rally point.
 static void paint_building_mark(Surface s, const View *v, const Building *b, int left, int top, int around) {
-    static const char *const wrench[9] = {"......#..", ".....##..", ".....##.#", ".....####", "....###..",
-                                          "...##....", "..##.....", ".##......", "##......."};
     const Match *m = v->match;
     const BuildingRule *rule = building_rules + b->type;
     const Rect all = own_tiles(m, b, left, top);
@@ -303,14 +380,8 @@ static void paint_building_mark(Surface s, const View *v, const Building *b, int
     if (b->player != v->player)
         return;
     const Rect sign = repair_sign(m, b);
-    if (sign.w) {
-        box(s, (Rect){sign.x - left, sign.y - top, sign.w, sign.h}, BLACK);
-        for (int row = 0; row < 9; row++)
-            for (int column = 0; column < 9; column++)
-                if (wrench[row][column] == '#')
-                    dot(s, sign.x - left + 2 + column, sign.y - top + 2 + row,
-                        b->repairing ? green : like(v->art, 255, 175, 85));
-    }
+    if (sign.w)
+        paint_badge(s, v->art, sign.x - left, sign.y - top, low, b->repairing);
     if (b->rally == NOWHERE)
         return;
     const int to_x = b->rally % m->width * TILE_DOTS + 8 - left, to_y = b->rally / m->width * TILE_DOTS + 9 - top;
@@ -498,6 +569,32 @@ static bool is_selected(const View *v, UnitId id) {
     return false;
 }
 
+// A small white diamond with a dark edge: it belongs to an ally.
+void paint_ally(Surface s, int x, int y, int color) {
+    enum { HALF = 2 };
+    for (int pass = 0; pass < 2; pass++)
+        for (int row = -HALF - 1; row <= HALF + 1; row++) {
+            const int wide = (pass ? HALF : HALF + 1) - abs(row);
+            if (wide >= 0)
+                box(s, (Rect){x - wide, y + row, 2 * wide + 1, 1}, pass ? color : BLACK);
+        }
+}
+
+bool is_ally(const View *v, int player) {
+    return !v->all && player >= 0 && player != v->player && !match_enemies(v->match, v->player, player);
+}
+
+static void paint_ally_buildings(Surface s, const View *v, int left, int top) {
+    enum { CORNER = 5 };
+    const Match *m = v->match;
+    const int color = like(v->art, 255, 255, 255);
+    for (int i = 0; i < m->building_count; i++) {
+        const Building *b = m->buildings + i;
+        if (b->id && is_ally(v, b->player) && view_knows(v, b))
+            paint_ally(s, b->tile % m->width * TILE_DOTS - left + CORNER, b->tile / m->width * TILE_DOTS - top + CORNER, color);
+    }
+}
+
 // It has a worm near, and says so.
 static void paint_alarm(Surface s, const Art *art, int x, int y) {
     enum { HIGH = 9 };
@@ -535,6 +632,8 @@ static void paint_units(const View *v, Surface s, double fraction, int left, int
                 paint_mark(s, u, x, y, light);
             else if (pointed.kind == TARGET_UNIT && pointed.id == u->id)
                 paint_mark(s, u, x, y, like(v->art, 255, 87, 70));
+            if (pass == MARKS && is_ally(v, u->player))
+                paint_ally(s, x, y - 13, like(v->art, 255, 255, 255));
             if (pass == MARKS && u->alarm && u->player == v->player && m->tick / 15 % 2)
                 paint_alarm(s, v->art, x, y);
         }
@@ -565,6 +664,7 @@ static void paint_map(View *v, double fraction) {
     const Target pointed = target_at_pointer(v);
     const int light = like(v->art, 190, 190, 190);
     paint_worms(v, s, fraction, left, top);
+    paint_ally_buildings(s, v, left, top);
     paint_units(v, s, fraction, left, top, false);
     paint_ships(v, s, fraction, left, top);
     paint_units(v, s, fraction, left, top, true);

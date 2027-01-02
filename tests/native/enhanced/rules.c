@@ -22,7 +22,7 @@ static bool consistent(const Match *m) {
         owned += m->tiles[i].unit != NOWHERE;
     for (int i = 0; i < m->unit_count; i++) {
         const Unit *u = m->units + i;
-        if (!u->id || unit_inside(u))
+        if (!u->id || unit_inside(u) || unit_flies(u->type))
             continue;
         const int there = m->tiles[u->tile].unit;
         CHECK(can_enter(m, u->type, u->tile));

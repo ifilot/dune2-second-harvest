@@ -81,8 +81,7 @@ static void scatter(Match *m, int most, int32_t *x, int32_t *y) {
 // ---- Targets ----
 
 bool match_enemies(const Match *m, int player, int other) {
-    (void)m;
-    return player != other && other != NOBODY;
+    return other != NOBODY && player != other && (player == NOBODY || !(m->players[player].allies >> other & 1));
 }
 
 static Unit *unit_of(const Match *m, Target t) {
@@ -239,8 +238,8 @@ Target choose_target(const Match *m, const Unit *u, int tiles_far) {
             best = (Target){TARGET_BUILDING, i, b->id};
         }
     }
-    // A worm when there is nobody else, for who stands guard.
-    for (int i = 0; i < m->worm_count && !best.kind && u->mission == MISSION_NONE && !unit_flies(u->type); i++) {
+    // A worm when there is nobody else, for who stands guard; but Fremen and worms leave each other alone.
+    for (int i = 0; i < m->worm_count && !best.kind && !u->wild && u->mission == MISSION_NONE && !unit_flies(u->type); i++) {
         const Worm *w = m->worms + i;
         const Target target = {TARGET_WORM, i, w->id};
         if (target_known(m, u->player, target) && can_hit(m, u->type, target) && distance(w->x - u->x, w->y - u->y) <= reach)
@@ -609,11 +608,11 @@ static void remember_hit(Match *m, int player, int by, int32_t tile) {
     m->players[player].hit_tick = m->tick;
 }
 
-// NOBODY for an explosion that nobody aimed; somebody who is gone since was an enemy.
+// NOBODY for an explosion that nobody aimed.
 static int player_of(const Match *m, Target source) {
     const Unit *u = unit_of(m, source);
     const Building *b = building_of(m, source);
-    return u ? u->player : b ? b->player : source.kind ? GONE : NOBODY;
+    return u ? u->player : b ? b->player : source.kind ? m->shooter : NOBODY;
 }
 
 // Back to its owner when nothing is left of the control over it.
@@ -631,7 +630,7 @@ void unit_recover(Match *m, Unit *u, int amount) {
 }
 
 static void deviate(Match *m, Unit *u, int player) {
-    if (u->deviation || u->player == player || u->work == WORK_ENTER || unit_inside(u) ||
+    if (u->deviation || !match_enemies(m, player, u->player) || u->work == WORK_ENTER || unit_inside(u) ||
         u->type == UNIT_CARRYALL || (unit_flies(u->type) && u->fuse) || (int)(match_random(m) & 255) >= CONTROL_CHANCE)
         return;
     remember_hit(m, u->player, player, u->tile);
@@ -831,27 +830,48 @@ static void missile_lands(Match *m, const Shot *s) {
         blast(m, BLAST_BARRAGE, s->to_x + places[i][0], s->to_y + places[i][1], POWER, s->source);
 }
 
-// Five of them somewhere on the map, where the most of it can be reached from.
-void palace_fremen(Match *m, const Building *b) {
-    enum { COUNT = 5, WITHIN = 32, TRIES = 200 }; // in 1/16 tile
-    const int player = b->player, region = search_largest(m);
-    int at = 0, tries = 0;
-    do
-        at = (int)(match_random(m) % (uint32_t)(m->width * m->height));
-    while (search_region(m, UNIT_TANK, at) != region && ++tries < TRIES);
-    for (int placed = 0, i = 0; placed < COUNT && i < TRIES; i++) {
-        int32_t x = at % m->width * TILE + TILE / 2, y = at / m->width * TILE + TILE / 2;
-        scatter(m, WITHIN, &x, &y);
-        const int tile = tile_of(m, x, y);
-        if (tile == NOWHERE || m->tiles[tile].ground == GROUND_BLOOM)
+// The free tiles of a kind around one, where they can leave.
+enum { FREMEN_WITHIN = 2, FREMEN_TILES = 25 };
+typedef enum { ON_SAND, ON_SPICE, ON_ANYTHING } Landing;
+
+static int fremen_tiles(Match *m, int around, Landing kind, int region, int tiles[FREMEN_TILES]) {
+    int count = 0;
+    for (int i = 0; i < FREMEN_TILES; i++) {
+        const int x = around % m->width + i % 5 - FREMEN_WITHIN, y = around / m->width + i / 5 - FREMEN_WITHIN, at = y * m->width + x;
+        if (x < 0 || y < 0 || x >= m->width || y >= m->height)
             continue;
+        const Ground ground = (Ground)m->tiles[at].ground;
+        if (m->tiles[at].unit != NOWHERE || ground == GROUND_BLOOM || !can_enter(m, UNIT_TROOPERS, at) ||
+            search_region(m, UNIT_TANK, at) != region)
+            continue;
+        if (kind == ON_ANYTHING || (worm_ground(ground) && (kind == ON_SPICE || !has_spice(m, at))))
+            tiles[count++] = at;
+    }
+    return count;
+}
+
+// Five of them out of the sand somewhere on the map, where the most of it can be reached
+// from. There is always room: after some tries by chance it looks at every tile, and only
+// on a map without sand they come somewhere else.
+void palace_fremen(Match *m, const Building *b) {
+    enum { COUNT = 5, TRIES = 200 };
+    const int player = b->player, region = search_largest(m), all = m->width * m->height;
+    int tiles[FREMEN_TILES], count = 0, at = 0;
+    for (Landing kind = ON_SAND; kind <= ON_ANYTHING && count < COUNT; kind++)
+        for (int i = 0; i < TRIES + all && count < COUNT; i++) {
+            at = i < TRIES ? (int)(match_random(m) % (uint32_t)all) : (at + 1) % all;
+            count = fremen_tiles(m, at, kind, region, tiles);
+        }
+    for (int placed = 0; placed < COUNT && count; placed++) {
+        const int pick = (int)(match_random(m) % (uint32_t)count), tile = tiles[pick];
+        tiles[pick] = tiles[--count];
         Unit *u = match_unit(m, match_place(m, match_random(m) & 3 ? UNIT_TROOPERS : UNIT_TROOPER, player,
                                             tile % m->width, tile / m->width, (uint8_t)match_random(m)));
-        if (!u)
-            continue;
-        u->wild = true;
-        placed++;
+        if (u)
+            u->wild = true;
     }
+    m->players[player].hit = at; // Space shows it
+    m->players[player].hit_tick = m->tick;
     player_notice(m, player, NOTICE_FREMEN);
 }
 
@@ -873,7 +893,7 @@ static void hunt(Match *m, Unit *u) {
     for (int i = 0; i < m->unit_count + m->building_count; i++) {
         const bool unit = i < m->unit_count;
         const Unit *other = m->units + i;
-        const Building *b = m->buildings + (i - m->unit_count);
+        const Building *b = unit ? NULL : m->buildings + (i - m->unit_count);
         if (unit ? !other->id || unit_flies(other->type) || unit_inside(other) || !match_enemies(m, u->player, other->player)
                  : !b->id || !match_enemies(m, u->player, b->player))
             continue;
@@ -978,7 +998,7 @@ static bool fly(Match *m, Shot *s) {
                           : tile->ground == GROUND_BUILDING ? m->buildings[tile->building].player
                                                             : NOBODY;
         if (tile->ground == GROUND_MOUNTAIN ||
-            (owner != NOBODY && !(owner == s->player && s->source.kind == TARGET_BUILDING))) {
+            (owner != NOBODY && !(!match_enemies(m, s->player, owner) && s->source.kind == TARGET_BUILDING))) {
             blast(m, (kind + s->power / 10) & 3, s->x, s->y, s->power, s->source);
             return false;
         }

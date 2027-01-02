@@ -19,11 +19,10 @@ void *decode_room(size_t size) {
     return room;
 }
 
-Span game_file(const char *name) {
+static Span file_in(FileSet set, const char *name) {
     int count;
-    const StoreFile *files = store_files(FILES_V107, &count);
-    need(files != NULL, store_missing(FILES_V107));
-    for (int i = 0; i < count; i++) {
+    const StoreFile *files = store_files(set, &count);
+    for (int i = 0; files && i < count; i++) {
         if (!strstr(files[i].name, ".PAK"))
             continue;
         Span found = pak_member((Span){files[i].data, files[i].size}, name);
@@ -31,6 +30,12 @@ Span game_file(const char *name) {
             return found;
     }
     return (Span){0};
+}
+
+Span game_file(const char *name) {
+    int count;
+    need(store_files(FILES_V107, &count) != NULL, store_missing(FILES_V107));
+    return file_in(FILES_V107, name);
 }
 
 static Span member(const char *name) {
@@ -87,6 +92,31 @@ static void turn_grey(Art *art) {
     }
 }
 
+// The dome of the hi-tech factory and the gate of the repair facility open step by step in
+// v1.0. In the files of v1.07 those pictures are gone, though its program still shows
+// their frames. So they come from v1.0, behind the other tiles.
+static void art_opening(Art *art, int tiles) {
+    static const struct { BuildingType type; uint8_t group; } opening[] = {{BUILDING_HI_TECH, 14}, {BUILDING_REPAIR, 22}};
+    const Span map = file_in(FILES_V100, "ICON.MAP"), icons = file_in(FILES_V100, "ICON.ICN");
+    if (!map.data || !icons.data)
+        return; // it does without them
+    int more, many[256];
+    uint8_t (*from)[TILE_DOTS * TILE_DOTS] = (void *)icn_decode(icons, &more), (*all)[TILE_DOTS * TILE_DOTS];
+    all = decode_room((size_t)(tiles + more) * sizeof *all);
+    memcpy(all, art->tiles, (size_t)tiles * sizeof *all);
+    memcpy(all + tiles, from, (size_t)more * sizeof *all);
+    art->tiles = all;
+    for (int k = 0; k < 2; k++) {
+        const BuildingType type = opening[k].type;
+        const int count = art->frames[type] * building_rules[type].width * building_rules[type].height;
+        need(icon_group(map, opening[k].group, many, 256) == count, "a building has another size");
+        for (int i = 0; i < count; i++) {
+            need(many[i] < more, "a tile is missing");
+            art->building[type][i] = tiles + many[i];
+        }
+    }
+}
+
 static void art_read(void *to) {
     Art *art = to;
     static const char *const sheets[] = {"MOUSE.SHP",  "BTTN.ENG",   "SHAPES.SHP",
@@ -138,6 +168,7 @@ static void art_read(void *to) {
             art->building[type][i] = many[i];
         }
     }
+    art_opening(art, tiles);
     const Span noise = member("STATIC.WSA");
     const Movie movie = wsa_head(noise);
     need(movie.width == RADAR_SIDE && movie.height == RADAR_SIDE, "the radar has another size");

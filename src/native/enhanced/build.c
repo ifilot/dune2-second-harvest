@@ -80,6 +80,7 @@ bool building_tile_open(const Match *m, BuildingType type, int x, int y) {
 // Units come out of a building on the free tile around it that is the nearest
 // to where they go.
 static Unit *come_out(Match *m, const Building *b, UnitType type);
+enum { SHUT = 3 * TICKS / 5 }; // rounds: who cannot get out for so long is fetched
 static void queue_take(Building *b, int at);
 
 // Something of the player next to a tile, also at a corner.
@@ -148,7 +149,8 @@ static BuildingId put_up(Match *m, BuildingType type, int player, int x, int y, 
                                     .level = building_first_level(type, m->players[player].house),
                                     .bare = bare && type != BUILDING_CONSTRUCTION_YARD, // cannot stand on slabs
                                     .rally = NOWHERE,
-                                    .maker = (uint8_t)m->players[player].house};
+                                    .maker = (uint8_t)m->players[player].house,
+                                    .state_tick = m->tick};
     for (int j = y; j < y + rule->height; j++)
         for (int i = x; i < x + rule->width; i++) {
             Tile *tile = m->tiles + j * m->width + i;
@@ -161,11 +163,8 @@ static BuildingId put_up(Match *m, BuildingType type, int player, int x, int y, 
     search_ground_changed(m);
     count_up(m, player);
     // A refinery comes with a harvester.
-    if (type == BUILDING_REFINERY) {
-        Unit *u = come_out(m, m->buildings + slot, UNIT_HARVESTER);
-        if (u)
-            u->work = WORK_HARVEST;
-    }
+    if (type == BUILDING_REFINERY)
+        carryall_brings(m, UNIT_HARVESTER, m->buildings + slot);
     return m->buildings[slot].id;
 }
 
@@ -230,7 +229,7 @@ void build_captured(Match *m, Building *b, int player) {
         unit_peaceful(u);
         unit_go(m, u, NOWHERE);
     }
-    b->known |= (uint16_t)(1u << player);
+    b->known |= m->players[player].allies;
     for (int j = y; j < y + rule->height; j++)
         for (int i = x; i < x + rule->width; i++)
             match_see(m, player, j * m->width + i, rule->sight);
@@ -725,8 +724,17 @@ static void unload(Match *m, Building *b) {
         return; // it comes for it
     uint8_t facing = 0;
     const int tile = building_exit(m, b, u->type, u->goal != NOWHERE ? u->goal : u->type == UNIT_HARVESTER ? u->field : b->rally, &facing);
-    if (tile == NOWHERE)
+    if (tile == NOWHERE) {
+        if (b->shut < SHUT) {
+            b->shut++;
+            return;
+        }
+        if (u->goal == NOWHERE && u->type != UNIT_HARVESTER && b->rally != NOWHERE)
+            unit_go(m, u, b->rally);
+        carryall_frees(m, u->id);
         return;
+    }
+    b->shut = 0;
     m->tiles[tile].unit = (int)(u - m->units);
     u->tile = tile;
     unit_sees(m, u);
@@ -744,6 +752,51 @@ static void unload(Match *m, Building *b) {
     u->work = u->goal == NOWHERE || has_spice(m, u->goal) ? WORK_HARVEST : WORK_NONE;
 }
 
+// Somebody is on the way to it.
+static bool awaits(const Match *m, const Building *b) {
+    for (int i = 0; i < m->unit_count; i++)
+        if (m->units[i].id && m->units[i].dock == b->id && m->units[i].work)
+            return true;
+    return false;
+}
+
+static BuildingState state_of(const Match *m, const Building *b) {
+    const Unit *u = match_unit(m, b->inside);
+    switch (b->type) {
+    case BUILDING_REFINERY: return u && u->work == WORK_UNLOAD ? BUILDING_READY : awaits(m, b) ? BUILDING_BUSY : BUILDING_IDLE;
+    case BUILDING_REPAIR:
+        return !u ? BUILDING_IDLE : u->work != WORK_UNLOAD || u->hitpoints < unit_rules[u->type].hitpoints ? BUILDING_BUSY : BUILDING_READY;
+    case BUILDING_STARPORT: return b->landed || u ? BUILDING_READY : b->due ? BUILDING_BUSY : BUILDING_IDLE;
+    default: return b->ready || u ? BUILDING_READY : b->queue_count ? BUILDING_BUSY : BUILDING_IDLE;
+    }
+}
+
+// Its picture can have somebody in it, who must not be seen beside it at the same time.
+void building_shows(const Match *m, Building *b) {
+    const BuildingState state = state_of(m, b);
+    if (state != b->state)
+        b->state = state, b->state_tick = m->tick;
+}
+
+// In Classic it takes up to a second until the script of a factory lets a unit out, and
+// that long it is seen in front of a heavy factory, the lamp of a light one is green, or the
+// dome of a hi-tech one opens.
+static bool opens(const Match *m, const Building *b) {
+    return (b->type == BUILDING_HEAVY_FACTORY || b->type == BUILDING_LIGHT_FACTORY || b->type == BUILDING_HI_TECH) && m->tick - b->state_tick < TICKS;
+}
+
+// A new unit without a way out waits in the building, until it is fetched or there is one.
+static void keep_inside(Match *m, Building *b) {
+    const BuildingRule *rule = rule_of(b);
+    Unit *u = match_unit_new(m, b->queue[0], b->player, b->tile + rule->height / 2 * m->width + rule->width / 2, 128);
+    u->work = WORK_UNLOAD;
+    u->dock = b->id;
+    unit_go(m, u, b->rally);
+    b->inside = u->id;
+    deployed(m, u);
+    queue_next(b);
+}
+
 void build_round(Match *m) {
     for (int i = 0; i < m->building_count; i++) {
         Building *b = m->buildings + i;
@@ -751,11 +804,18 @@ void build_round(Match *m) {
             continue;
         if (b->inside)
             unload(m, b);
-        if (!b->ready || b->type == BUILDING_CONSTRUCTION_YARD)
+        building_shows(m, b);
+        if (!b->ready || b->inside || b->type == BUILDING_CONSTRUCTION_YARD || opens(m, b))
             continue;
         Unit *u = come_out(m, b, b->queue[0]);
-        if (!u)
-            continue; // no room: it waits inside
+        if (!u) { // somebody may only be in the way
+            if (b->shut < SHUT)
+                b->shut++;
+            else
+                keep_inside(m, b);
+            continue;
+        }
+        b->shut = 0;
         deployed(m, u);
         if (b->rally != NOWHERE) {
             to_rally(m, b, u);
@@ -764,6 +824,7 @@ void build_round(Match *m) {
         } else if (u->type == UNIT_HARVESTER)
             u->work = WORK_HARVEST;
         queue_next(b);
+        building_shows(m, b);
     }
 }
 
@@ -777,12 +838,8 @@ void build_harvesters(Match *m) {
             const Building *b = m->buildings + i;
             if (!b->id || b->player != player || b->type != BUILDING_REFINERY)
                 continue;
-            Unit *u = come_out(m, b, UNIT_HARVESTER);
-            if (u) {
-                u->work = WORK_HARVEST;
-                deployed(m, u);
-            }
-            there = u;
+            deployed(m, carryall_brings(m, UNIT_HARVESTER, b));
+            there = true;
         }
     }
 }

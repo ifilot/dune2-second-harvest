@@ -157,8 +157,18 @@ static int building(const Art *art, const char *factory_picture, const char *yar
     CHECK(sign.x > trap->tile % m->width * TILE_DOTS && sign.y > trap->tile / m->width * TILE_DOTS);
     click(&v, MOUSE_LEFT, (int)((sign.x + sign.w / 2 - v.x) * v.zoom), (int)((sign.y + sign.h / 2 - v.y) * v.zoom), false);
     CHECK(trap->repairing && v.building == trap->id);
+    // R does the same, for what is selected and damaged.
+    view_repair(&v);
+    run(&d, &v, 2);
+    CHECK(!trap->repairing);
+    view_repair(&v);
+    run(&d, &v, 2);
+    CHECK(trap->repairing);
     run(&d, &v, 17 * WORK_TIME);
     CHECK(trap->hitpoints == 200 && !trap->repairing);
+    view_repair(&v); // it is whole
+    run(&d, &v, 2);
+    CHECK(!trap->repairing && !repair_sign(m, trap).w);
 
     // The yard: a silo is made, picked up, refused, put away and put down.
     b = of_player(m, BUILDING_CONSTRUCTION_YARD);
@@ -1041,6 +1051,15 @@ int main(int argc, char **argv) {
     char reason[STORE_REASON];
     static Art art;
     CHECK(argc > 1 && settings_link(argv[1], false, reason) && art_load(&art, reason));
+    // The dome and the gate open: closed, in between and open are three pictures.
+    static const struct { BuildingType type; int part, closed, half, open; } opening[] = {
+        {BUILDING_HI_TECH, 4, 2, 4, 6}, {BUILDING_REPAIR, 4, 2, 4, 6}, {BUILDING_REPAIR, 4, 4, 6, 8}};
+    for (int i = 0; i < 3; i++) {
+        const int *part = art.building[opening[i].type] + opening[i].part;
+        const uint8_t *closed = art.tiles[part[6 * opening[i].closed]], *half = art.tiles[part[6 * opening[i].half]],
+                      *open = art.tiles[part[6 * opening[i].open]];
+        CHECK(memcmp(closed, half, sizeof *art.tiles) && memcmp(half, open, sizeof *art.tiles) && memcmp(closed, open, sizeof *art.tiles));
+    }
     Demo d = demo_new(1234, 128, true);
     Match *m = d.match;
     m->peace = UINT32_MAX;
@@ -1051,7 +1070,7 @@ int main(int argc, char **argv) {
     view_wheel(&v, 1 - v.zoom);
     int all = 0;
     for (int i = 0; i < m->unit_count; i++)
-        all += m->units[i].player == DEMO_PLAYER;
+        all += m->units[i].player == DEMO_PLAYER && !unit_flies(m->units[i].type) && !unit_inside(m->units + i);
 
     // One, another one with Shift, the first one again: off.
     const Unit *one = m->units + ARMY_FIRST, *two = one + 1;

@@ -98,12 +98,22 @@ static Building *refinery(Match *m) {
     return match_building(m, match_build(m, BUILDING_REFINERY, 0, 20, 20));
 }
 
+// The harvester of a refinery comes by air; from when it has driven out of there.
+static Unit *brought(Match *m, const Building *b) {
+    Unit *u = NULL;
+    for (int i = 0; i < m->unit_count; i++)
+        if (m->units[i].type == UNIT_HARVESTER)
+            u = m->units + i;
+    while (u && (u->work == WORK_CARRIED || b->inside) && m->tick < 2000) match_tick(m);
+    return u && !unit_inside(u) ? u : NULL;
+}
+
 static bool unload_like(int load, int points, int ticks, int credits) {
     Match *m = flat(HOUSE_ATREIDES, GROUND_ROCK, 0, 1);
     Building *b = refinery(m);
-    CHECK(b && m->unit_count == 1 && m->units[0].type == UNIT_HARVESTER);
+    Unit *u = brought(m, b);
+    CHECK(u && !m->players[0].credits);
     b->hitpoints = points;
-    Unit *u = m->units;
     u->load = load;
     u->work = WORK_RETURN;
     while (!b->inside && m->tick < 5000) match_tick(m);
@@ -111,7 +121,7 @@ static bool unload_like(int load, int points, int ticks, int credits) {
     const int begin = (int)m->tick;
     while (b->inside && m->tick < 9000) match_tick(m);
     const int took = (int)m->tick - begin;
-    CHECK(!u->load && !unit_inside(u) && m->tiles[u->tile].unit == 0);
+    CHECK(!u->load && !unit_inside(u) && m->units + m->tiles[u->tile].unit == u);
     CHECK(m->players[0].credits == 7 * load && close_to(credits, 7 * load, 1));
     if (!close_to(took, ticks, ticks / 20 + 40))
         fprintf(stderr, "load %d, %d hit points: %d ticks, in Classic %d\n", load, points, took, ticks);
@@ -235,7 +245,7 @@ static bool queues(void) {
     run(m, 80 * WORK_TIME);
     CHECK(b->ready && !b->waiting && p->credits > 395 && p->credits <= 400);
     place(m, yard, 25, 25);
-    CHECK(m->unit_count == 1 && m->units[0].type == UNIT_HARVESTER);
+    CHECK(m->unit_count == 2 && m->units[0].type == UNIT_CARRYALL && m->units[0].visits && m->units[1].type == UNIT_HARVESTER);
     // The windtrap is lost: what needs it is not begun any more.
     b = match_building(m, yard);
     order(m, ORDER_QUEUE, yard, BUILDING_SLAB, 1);
@@ -270,7 +280,7 @@ static bool factories(void) {
     order(m, ORDER_QUEUE, id, UNIT_RAIDER_TRIKE, 1);
     order(m, ORDER_QUEUE, id, UNIT_QUAD, 1);
     order(m, ORDER_REPEAT, id, 0, 0);
-    run(m, 2 * (40 + 48) * WORK_TIME + 40 * WORK_TIME);
+    run(m, 2 * (40 + 48) * WORK_TIME + 40 * WORK_TIME + 5 * TICKS); // and a second for each until it is out
     CHECK(b->queue_count == 2 && b->queue[0] == UNIT_QUAD);
     int trikes = 0, quads = 0;
     for (int i = 0; i < m->unit_count; i++) {
@@ -283,19 +293,29 @@ static bool factories(void) {
     CHECK(!b->queue_count && m->unit_count == 7);
     for (int i = 0; i < m->unit_count; i++)
         CHECK(unit_goal_distance(m, m->units[i].tile, AT(40, 40)) <= 3);
-    // Walled in it keeps the unit until there is room.
+    // Walled in it keeps the unit, and a carryall fetches it; but it drives when there is a way
+    // before that.
     for (int y = 19; y <= 22; y++)
         for (int x = 19; x <= 24; x++)
             if (m->tiles[AT(x, y)].ground != GROUND_BUILDING)
                 m->tiles[AT(x, y)].ground = GROUND_WALL;
     search_ground_changed(m);
     order(m, ORDER_QUEUE, id, UNIT_QUAD, 2);
-    run(m, 120 * WORK_TIME);
-    CHECK(b->ready && b->queue_count == 2 && m->unit_count == 7);
+    for (int i = 0; i < 120 * WORK_TIME && !b->inside; i++) match_tick(m);
+    Unit *u = match_unit(m, b->inside);
+    CHECK(u && u->type == UNIT_QUAD && unit_inside(u) && b->queue_count == 1 && b->state == BUILDING_READY && b->shut >= 3 * TICKS / 5);
+    const UnitId out = u->id;
+    for (int i = 0; i < 10 && !match_unit(m, out)->partner; i++) match_tick(m);
+    CHECK(match_unit(m, out)->partner);
     m->tiles[AT(24, 22)].ground = GROUND_ROCK;
     search_ground_changed(m);
-    run(m, 5);
-    CHECK(m->unit_count == 8 && b->queue_count == 1);
+    run(m, 10);
+    u = match_unit(m, out);
+    CHECK(!b->inside && !unit_inside(u) && !u->dock && u->tile == AT(24, 22));
+    run(m, 20 * TICKS);
+    CHECK(!match_unit(m, out)->partner && m->unit_count == 9);
+    for (int i = 0; i < m->unit_count; i++)
+        CHECK(!m->units[i].visits); // it is gone again
     match_free(m);
     return true;
 }
@@ -344,7 +364,10 @@ static bool upkeep(void) {
     for (int i = 0; i < m->unit_count; i++)
         match_remove(m, m->units[i].id);
     run(m, HARVESTER_TIME);
-    CHECK(m->units[0].id && m->units[0].type == UNIT_HARVESTER);
+    int harvesters = 0;
+    for (int i = 0; i < m->unit_count; i++)
+        harvesters += m->units[i].id && m->units[i].type == UNIT_HARVESTER;
+    CHECK(harvesters == 1);
     match_free(m);
     return true;
 }
@@ -387,6 +410,8 @@ static bool harvesting(void) {
         for (int i = 0; i < 10 * 60 * TICKS; i++) {
             match_tick(m);
             visits += b->inside && b->inside != last;
+            // It is seen in the refinery from when it is in it, and not before.
+            CHECK((b->state == BUILDING_READY) == (b->inside && unit_inside(match_unit(m, b->inside))));
             last = b->inside;
         }
         for (int i = 0; i < SIDE * SIDE; i++)

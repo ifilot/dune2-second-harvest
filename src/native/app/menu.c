@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+// But for those of the match: menu_page and match_name.
 static const struct {
     MenuPage page;
     const char *name;   // NULL: that of the engine
@@ -20,27 +21,6 @@ static const struct {
                        [QUESTIONS_OFF] = {PAGE_CLASSIC, "OFF", NULL},
                        [CLASSIC_PLAY] = {PAGE_CLASSIC, "PLAY", NULL},
                        [CLASSIC_BACK] = {PAGE_CLASSIC, "BACK", NULL},
-                       [HOUSE_ITEMS] = {PAGE_ENHANCED, "HARKONNEN", NULL},
-                       [HOUSE_ITEMS + 1] = {PAGE_ENHANCED, "ATREIDES", NULL},
-                       [HOUSE_ITEMS + 2] = {PAGE_ENHANCED, "ORDOS", NULL},
-                       [OPPONENT_ITEMS] = {PAGE_ENHANCED, "1", NULL},
-                       [OPPONENT_ITEMS + 1] = {PAGE_ENHANCED, "2", NULL},
-                       [OPPONENT_ITEMS + 2] = {PAGE_ENHANCED, "3", NULL},
-                       [DIFFICULTY_ITEMS] = {PAGE_ENHANCED, "EASY", NULL},
-                       [DIFFICULTY_ITEMS + 1] = {PAGE_ENHANCED, "NORMAL", NULL},
-                       [DIFFICULTY_ITEMS + 2] = {PAGE_ENHANCED, "HARD", NULL},
-                       [SIDE_ITEMS] = {PAGE_ENHANCED, "64", NULL},
-                       [SIDE_ITEMS + 1] = {PAGE_ENHANCED, "96", NULL},
-                       [SIDE_ITEMS + 2] = {PAGE_ENHANCED, "128", NULL},
-                       [SIDE_ITEMS + 3] = {PAGE_ENHANCED, "256", NULL},
-                       [CREDIT_ITEMS] = {PAGE_ENHANCED, "1000", NULL},
-                       [CREDIT_ITEMS + 1] = {PAGE_ENHANCED, "2500", NULL},
-                       [CREDIT_ITEMS + 2] = {PAGE_ENHANCED, "5000", NULL},
-                       [CREDIT_ITEMS + 3] = {PAGE_ENHANCED, "10000", NULL},
-                       [FOG_ITEMS] = {PAGE_ENHANCED, "STAYS VISIBLE", NULL},
-                       [FOG_ITEMS + 1] = {PAGE_ENHANCED, "TURNS GREY", NULL},
-                       [WORM_ITEMS] = {PAGE_ENHANCED, "ON", NULL},
-                       [WORM_ITEMS + 1] = {PAGE_ENHANCED, "OFF", NULL},
                        [ENHANCED_PLAY] = {PAGE_ENHANCED, "PLAY", NULL},
                        [ENHANCED_LOAD] = {PAGE_ENHANCED, "LOAD", NULL},
                        [ENHANCED_BACK] = {PAGE_ENHANCED, "BACK", NULL},
@@ -66,24 +46,73 @@ const Engine *menu_engine(const Menu *m, MenuItem item) {
                                                             : find_engine(items[item].engine);
 }
 
-// The setting of the match that an item stands for, and its value; or NULL.
-static int *match_item(MenuItem item, int *value) {
-    static const int first[MATCH_SETTINGS + 1] = {HOUSE_ITEMS, OPPONENT_ITEMS, DIFFICULTY_ITEMS, SIDE_ITEMS, CREDIT_ITEMS, FOG_ITEMS, WORM_ITEMS, MATCH_END};
-    for (int which = 0; which < MATCH_SETTINGS; which++)
-        if ((int)item >= first[which] && (int)item < first[which + 1]) {
-            *value = match_choices[which][item - first[which]];
-            return match_setting(which);
-        }
-    return NULL;
+// The setting of the match that a field stands for, or -1.
+static int setting_of(MenuItem item) {
+    switch (item) {
+    case SIDE_ITEM: return MATCH_SIDE;
+    case HOUSE_ITEM: return MATCH_HOUSE;
+    case CREDIT_ITEM: return MATCH_CREDITS;
+    case FOG_ITEM: return MATCH_FOG;
+    case WORM_ITEM: return MATCH_WORMS;
+    default: break;
+    }
+    if (item < OTHER_ITEMS || item >= OTHER_ADD || (item - OTHER_ITEMS) % OTHER_EACH == OTHER_REMOVE)
+        return -1;
+    return MATCH_OTHER + 3 * ((item - OTHER_ITEMS) / OTHER_EACH) + (item - OTHER_ITEMS) % OTHER_EACH;
 }
 
-MenuPage menu_page(MenuItem item) { return items[item].page; }
+bool menu_field(MenuItem item) { return setting_of(item) >= 0; }
+
+bool menu_aside(MenuItem item) { return item >= HOUSE_ITEM && item <= ENHANCED_BACK; }
+
+bool menu_there(MenuItem item) {
+    if (item == SIDE_ITEM)
+        return !choices.map;
+    if (item == OTHER_ADD)
+        return choices.opponents < MATCH_OTHERS;
+    if (item < OTHER_ITEMS || item > OTHER_ADD)
+        return true;
+    const bool removes = (item - OTHER_ITEMS) % OTHER_EACH == OTHER_REMOVE;
+    return (item - OTHER_ITEMS) / OTHER_EACH < choices.opponents && !(removes && choices.opponents == 1);
+}
+
+static int place_of(int which) {
+    int place = 0;
+    while (match_choices[which][place] != *match_setting(which)) place++;
+    return place;
+}
+
+static bool is_map(MenuItem item) { return item >= MAP_ITEMS && item < SIDE_ITEM; }
+
+static const char *match_name(MenuItem item) {
+    static const char *const names[MATCH_OTHER + 3][MATCH_CHOICES] = {
+        [MATCH_HOUSE] = {"HARKONNEN", "ATREIDES", "ORDOS"},
+        [MATCH_SIDE] = {"64 BY 64", "96 BY 96", "128 BY 128", "256 BY 256"},
+        [MATCH_CREDITS] = {"1000", "2500", "5000", "10000"},
+        [MATCH_FOG] = {"STAYS VISIBLE", "TURNS GREY"},
+        [MATCH_WORMS] = {"ON", "OFF"},
+        [MATCH_OTHER] = {"ANY HOUSE", "HARKONNEN", "ATREIDES", "ORDOS"},
+        [MATCH_OTHER + 1] = {"EASY", "NORMAL", "HARD"},
+        [MATCH_OTHER + 2] = {"TEAM 1", "TEAM 2", "TEAM 3", "TEAM 4"}};
+    const int which = setting_of(item);
+    if (which >= 0)
+        return names[which < MATCH_OTHER ? which : MATCH_OTHER + (which - MATCH_OTHER) % 3][place_of(which)];
+    if (is_map(item))
+        return item == MAP_ITEMS ? "Random map" : maps[item - MAP_ITEMS - 1].name;
+    return item == OTHER_ADD ? "ADD AN OPPONENT" : "X";
+}
+
+MenuPage menu_page(MenuItem item) {
+    return item >= MATCH_FIRST && item < MATCH_END ? PAGE_ENHANCED : items[item].page;
+}
 
 bool menu_row(MenuItem item) { return item >= SAVED_FIRST && item < SAVED_BACK; }
 
 const char *menu_name(const Menu *m, MenuItem item) {
     if (menu_row(item))
         return *m->saved[item - SAVED_FIRST] ? m->saved[item - SAVED_FIRST] : "empty";
+    if (item >= MATCH_FIRST && item < MATCH_END)
+        return match_name(item);
     return items[item].name ? items[item].name : menu_engine(m, item)->name;
 }
 
@@ -102,16 +131,13 @@ bool menu_ready(const Menu *m, MenuItem item) {
 }
 
 bool menu_choice(MenuItem item) {
-    int value;
-    return items[item].engine || match_item(item, &value) || item == QUESTIONS_ON || item == QUESTIONS_OFF || item == FULL_ON ||
+    return items[item].engine || is_map(item) || item == QUESTIONS_ON || item == QUESTIONS_OFF || item == FULL_ON ||
            item == FULL_OFF;
 }
 
 bool menu_holds(const Menu *m, MenuItem item) {
-    int value;
-    const int *const setting = match_item(item, &value);
-    if (setting)
-        return *setting == value;
+    if (is_map(item))
+        return choices.map == (int)(item - MAP_ITEMS);
     switch (item) {
     case QUESTIONS_ON: return m->questions;
     case QUESTIONS_OFF: return !m->questions;
@@ -176,7 +202,8 @@ const char *menu_keys(const Menu *m) {
     case PAGE_FILES: return "Enter takes it   Ctrl+V pastes   Esc back";
     default:
         return m->item == CLASSIC_PLAY || m->item == ENHANCED_PLAY || menu_row(m->item) ? "Arrows move   Enter plays   Esc back"
-                                       : "Arrows move   Enter chooses   Esc back";
+               : menu_field(m->item) ? "Arrows move   Enter changes   Esc back"
+                                     : "Arrows move   Enter chooses   Esc back";
     }
 }
 
@@ -227,10 +254,38 @@ static void full_screen(Menu *m, bool full) {
     remember(m);
 }
 
+static bool any_enemy(void) {
+    for (int i = 0; i < choices.opponents; i++)
+        if (choices.others[i].team != 1)
+            return true;
+    return false;
+}
+
+static void match_choose(Menu *m) {
+    const int which = setting_of(m->item);
+    if (which >= 0) {
+        const int next = place_of(which) + 1;
+        *match_setting(which) = match_choices[which][next < MATCH_CHOICES && match_choices[which][next] >= 0 ? next : 0];
+    } else if (is_map(m->item))
+        choices.map = m->item - MAP_ITEMS;
+    else if (m->item == OTHER_ADD)
+        m->item = OTHER_ITEMS + OTHER_EACH * choices.opponents++;
+    else { // those below it move up, and it is the first to come back
+        const int other = (m->item - OTHER_ITEMS) / OTHER_EACH, last = --choices.opponents;
+        for (int i = other; i < last; i++)
+            for (int part = 0; part < 3; part++) {
+                int *const here = match_setting(MATCH_OTHER + 3 * i + part), *const below = match_setting(MATCH_OTHER + 3 * i + 3 + part);
+                const int value = *here;
+                *here = *below;
+                *below = value;
+            }
+        m->item = other < last ? OTHER_ITEMS + OTHER_EACH * other : OTHER_ADD;
+    }
+}
+
 static void choose(Menu *m) {
-    int value, *const setting = match_item(m->item, &value);
-    if (setting) {
-        *setting = value;
+    if (m->item >= MATCH_FIRST && m->item < MATCH_END) {
+        match_choose(m);
         remember(m);
         return;
     }
@@ -254,6 +309,8 @@ static void choose(Menu *m) {
     case ENHANCED_PLAY:
         if (*engine_missing(&enhanced))
             files_open(m, engine_missing(&enhanced));
+        else if (!any_enemy())
+            snprintf(m->message, sizeof m->message, "Everybody is in your team: there is nobody to fight.");
         else {
             choices.saved = 0;
             m->launch = &enhanced;
@@ -322,7 +379,7 @@ void menu_key(Menu *m, MenuKey key) {
 }
 
 void menu_point(Menu *m, MenuItem item, bool click) {
-    if (item == NO_ITEM || menu_page(item) != m->page)
+    if (item == NO_ITEM || menu_page(item) != m->page || !menu_there(item))
         return;
     if (m->item != item)
         *m->message = 0;

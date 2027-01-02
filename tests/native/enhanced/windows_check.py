@@ -35,7 +35,7 @@ BUILD = r'''here=$(cygpath -m "$PWD")
 cmake -S tree/src/native -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
     "-DCLASSIC100_TRANSLATED=$here/translated-v100" "-DCLASSIC107_TRANSLATED=$here/translated-v107"
 cmake --build build --target enhanced enhanced_rules_checks enhanced_view_checks \
-    enhanced_travel_checks enhanced_economy_checks enhanced_combat_checks enhanced_special_checks enhanced_air_checks enhanced_fog_checks enhanced_capture_checks enhanced_worm_checks enhanced_computer_checks \
+    enhanced_travel_checks enhanced_economy_checks enhanced_combat_checks enhanced_special_checks enhanced_air_checks enhanced_fog_checks enhanced_capture_checks enhanced_worm_checks enhanced_team_checks enhanced_maps_checks enhanced_computer_checks \
     enhanced_sounds_checks enhanced_saving_checks enhanced_pause_checks enhanced_music_checks
 mkdir -p program
 strip -o program/enhanced.exe build/enhanced.exe
@@ -87,6 +87,10 @@ def main():
                     'capture': pool.submit(run, there / 'enhanced_capture_checks.exe'),
                     'worm': pool.submit(run, there / 'enhanced_worm_checks.exe'),
                     'worm here': pool.submit(run, here / 'enhanced_worm_checks'),
+                    'team': pool.submit(run, there / 'enhanced_team_checks.exe'),
+                    'maps': pool.submit(run, there / 'enhanced_maps_checks.exe'),
+                    'maps here': pool.submit(run, here / 'enhanced_maps_checks'),
+                    'team here': pool.submit(run, here / 'enhanced_team_checks'),
                     'air': pool.submit(run, there / 'enhanced_air_checks.exe'),
                     'air here': pool.submit(run, here / 'enhanced_air_checks'),
                     'combat': pool.submit(run, there / 'enhanced_combat_checks.exe'),
@@ -114,7 +118,7 @@ def main():
             if status:
                 good = False
                 print('FAIL: %s: exit %d\n%s' % (name, status, text[-1500:]))
-        for name in ('crossing', 'match', 'air', 'worm', 'picture', 'saving', 'music'):
+        for name in ('crossing', 'match', 'air', 'worm', 'team', 'maps', 'picture', 'saving', 'music'):
             if results[name] != results[name + ' here']:
                 good = False
                 print('FAIL: %s: Windows\n%sLinux\n%s' % (name, results[name][1], results[name + ' here'][1]))

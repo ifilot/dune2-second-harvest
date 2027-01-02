@@ -1,5 +1,6 @@
 #define _XOPEN_SOURCE 700
 #include "settings.h"
+#include "maps.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,22 +10,35 @@
 #include <unistd.h>
 #endif
 
-enum { USUAL_HOUSE = 1, USUAL_OPPONENTS = 1, USUAL_DIFFICULTY = 1, USUAL_SIDE = 64, USUAL_CREDITS = 2500, USUAL_FOG = 0, USUAL_WORMS = 1 };
+enum { USUAL_HOUSE = 1, USUAL_OPPONENTS = 1, USUAL_DIFFICULTY = 1, ANY_HOUSE = 3, USUAL_SIDE = 64, USUAL_CREDITS = 2500, USUAL_FOG = 0, USUAL_WORMS = 1 };
 enum { USUAL_MUSIC = 8, USUAL_SOUND = 10, LOUDEST = 10 };
-Choices choices = {"", -1, -1, USUAL_HOUSE, USUAL_OPPONENTS, USUAL_DIFFICULTY, USUAL_SIDE, USUAL_CREDITS, USUAL_FOG, USUAL_WORMS, USUAL_MUSIC, USUAL_SOUND, false, false, 0};
-static const int usual[MATCH_SETTINGS] = {USUAL_HOUSE, USUAL_OPPONENTS, USUAL_DIFFICULTY, USUAL_SIDE, USUAL_CREDITS, USUAL_FOG, USUAL_WORMS};
+Choices choices = {.questions = -1, .full_screen = -1, .house = USUAL_HOUSE, .opponents = USUAL_OPPONENTS, .side = USUAL_SIDE,
+                   .credits = USUAL_CREDITS, .fog = USUAL_FOG, .worms = USUAL_WORMS, .music = USUAL_MUSIC, .sound = USUAL_SOUND,
+                   .others = {{ANY_HOUSE, USUAL_DIFFICULTY, 2}, {ANY_HOUSE, USUAL_DIFFICULTY, 3}, {ANY_HOUSE, USUAL_DIFFICULTY, 4}}};
+static const int usual[MATCH_SETTINGS] = {USUAL_HOUSE, USUAL_OPPONENTS, USUAL_SIDE, USUAL_CREDITS, USUAL_FOG, USUAL_WORMS,
+                                          ANY_HOUSE, USUAL_DIFFICULTY, 2, ANY_HOUSE, USUAL_DIFFICULTY, 3, ANY_HOUSE, USUAL_DIFFICULTY, 4};
 const int match_choices[MATCH_SETTINGS][MATCH_CHOICES] = {
-    {0, 1, 2, -1}, {1, 2, 3, -1}, {0, 1, 2, -1}, {64, 96, 128, 256}, {1000, 2500, 5000, 10000}, {0, 1, -1}, {1, 0, -1}};
-static const char *const match_names[MATCH_SETTINGS] = {"house", "opponents", "difficulty", "map", "credits", "explored", "sandworms"};
+    {0, 1, 2, -1}, {1, 2, 3, -1}, {64, 96, 128, 256}, {1000, 2500, 5000, 10000}, {0, 1, -1}, {1, 0, -1},
+#define OTHER {ANY_HOUSE, 0, 1, 2}, {0, 1, 2, -1}, {1, 2, 3, 4}
+    OTHER, OTHER, OTHER};
+static const char *const match_names[MATCH_SETTINGS] = {
+    "house", "opponents", "map", "credits", "explored", "sandworms",
+    "opponent 1 house", "opponent 1 difficulty", "opponent 1 team", "opponent 2 house", "opponent 2 difficulty", "opponent 2 team",
+    "opponent 3 house", "opponent 3 difficulty", "opponent 3 team"};
 // The values that are a word in the file.
 static const char *const words[MATCH_SETTINGS][MATCH_CHOICES] = {[MATCH_HOUSE] = {"harkonnen", "atreides", "ordos"},
-                                                     [MATCH_DIFFICULTY] = {"easy", "normal", "hard"},
+                                                     [MATCH_OTHER] = {"any", "harkonnen", "atreides", "ordos"}, {"easy", "normal", "hard"},
+                                                     [MATCH_OTHER + 3] = {"any", "harkonnen", "atreides", "ordos"}, {"easy", "normal", "hard"},
+                                                     [MATCH_OTHER + 6] = {"any", "harkonnen", "atreides", "ordos"}, {"easy", "normal", "hard"},
                                                      [MATCH_FOG] = {"visible", "grey"},
                                                      [MATCH_WORMS] = {"on", "off"}};
 
 int *match_setting(int which) {
-    int *const all[MATCH_SETTINGS] = {&choices.house, &choices.opponents, &choices.difficulty, &choices.side, &choices.credits, &choices.fog, &choices.worms};
-    return all[which];
+    int *const all[MATCH_OTHER] = {&choices.house, &choices.opponents, &choices.side, &choices.credits, &choices.fog, &choices.worms};
+    if (which < MATCH_OTHER)
+        return all[which];
+    const int other = (which - MATCH_OTHER) / 3, part = (which - MATCH_OTHER) % 3;
+    return part == 0 ? &choices.others[other].house : part == 1 ? &choices.others[other].difficulty : &choices.others[other].team;
 }
 // In use, and as remembered: --game does not change the second.
 static char folders[FILE_SETS][STORE_PATH], kept[FILE_SETS][STORE_PATH], file[STORE_PATH];
@@ -80,6 +94,11 @@ static void choice(const char *line) {
         choices.coins = !strcmp(value, "coins");
     if ((value = value_of(line, "text")))
         choices.text = !strcmp(value, "on");
+    if ((value = value_of(line, "landscape")))
+        choices.map = map_find(value) + 1;
+    for (int i = 0; i < 3 && (value = value_of(line, "difficulty")); i++)
+        for (int k = 0; k < MATCH_OTHERS && !strcmp(value, words[MATCH_OTHER + 1][i]); k++)
+            choices.others[k].difficulty = i;
     for (int which = 0; which < MATCH_SETTINGS; which++) {
         if (!(value = value_of(line, match_names[which])))
             continue;
@@ -159,6 +178,8 @@ bool settings_save(void) {
         fprintf(f, "questions = %s\n", choices.questions ? "on" : "off");
     if (choices.full_screen >= 0)
         fprintf(f, "full screen = %s\n", choices.full_screen ? "on" : "off");
+    if (choices.map)
+        fprintf(f, "landscape = %s\n", maps[choices.map - 1].id);
     for (int which = 0; which < MATCH_SETTINGS; which++) {
         const int value = *match_setting(which);
         if (value == usual[which])

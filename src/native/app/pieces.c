@@ -41,6 +41,16 @@ static const uint8_t own[4 * TITLE] = {
     RGB(STONE + 2, 40, 32, 24),
     RGB(STONE + 3, 220, 200, 160),
     RGB(OWN_TITLE, 190, 24, 16),
+    RGB(HOUSE_COLORS, 214, 40, 28),
+    RGB(HOUSE_COLORS + 1, 72, 116, 232),
+    RGB(HOUSE_COLORS + 2, 64, 190, 64),
+    RGB(LAND_COLORS, 214, 146, 74),
+    RGB(LAND_COLORS + 1, 192, 124, 58),
+    RGB(LAND_COLORS + 2, 104, 96, 78),
+    RGB(LAND_COLORS + 3, 64, 56, 46),
+    RGB(LAND_COLORS + 4, 204, 92, 34),
+    RGB(LAND_COLORS + 5, 160, 56, 16),
+    RGB(WHITE_MARK, 255, 255, 255),
 #undef RGB
 };
 
@@ -84,6 +94,14 @@ void piece_plaque(Surface s, Rect b, Style style, bool pressed) {
 void piece_item(Surface s, Rect b, PieceKind kind, unsigned state, const char *name, int size) {
     const bool here = state & ITEM_HERE, ready = state & ITEM_READY, held = state & ITEM_HELD;
     const bool choice = kind == PIECE_CHOICE;
+    if (kind == PIECE_LINE) {
+        if (held)
+            box(s, b, BRIGHT);
+        if (here)
+            frame(s, b, RING, RING);
+        piece_letters(s, b.x + 7, b.y + (b.h - 7) / 2, size, 0, held ? BRIGHT + 3 : here ? TEXT : STONE + 3, name);
+        return;
+    }
     Style style = STYLE(GOLD);
     if (kind != PIECE_BUTTON)
         style = STYLE(STONE);

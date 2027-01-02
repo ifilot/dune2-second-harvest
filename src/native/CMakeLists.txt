@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(dune2_native VERSION 0.3.0 LANGUAGES C)
+project(dune2_native VERSION 0.4.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -39,12 +39,22 @@ add_custom_command(OUTPUT classic107plus.inc
     DEPENDS "${root}/tools/dune2_classic107plus.py" patches/classic107plus.json
     VERBATIM)
 
+# The maps of Enhanced (app/maps.c), in the order of the menu.
+set(maps "")
+foreach(map four-corners canyons basin divide crossroads islands spiral desert)
+    list(APPEND maps "${CMAKE_CURRENT_SOURCE_DIR}/maps/${map}.map")
+endforeach()
+add_custom_command(OUTPUT maps.inc
+    COMMAND Python3::Interpreter "${root}/tools/dune2_second_maps.py" maps.inc ${maps}
+    DEPENDS "${root}/tools/dune2_second_maps.py" ${maps}
+    VERBATIM)
+
 # Nuked OPL3 is in the sound library of the engines.
 install(FILES vendor/nuked-opl3/LICENSE DESTINATION . RENAME LICENSE-Nuked-OPL3.txt)
 # The player's files and settings, for any program. No file of the game takes
 # part in the build: they are read when the program runs.
-add_library(dune_files STATIC ui/surface.c app/pieces.c app/title.c app/settings.c app/saved.c app/store.c app/patches.c app/rules.c
-    v100-v107.inc v107-v100.inc classic107plus.inc)
+add_library(dune_files STATIC ui/surface.c app/pieces.c app/title.c app/settings.c app/maps.c app/saved.c app/store.c app/patches.c app/rules.c
+    v100-v107.inc v107-v100.inc classic107plus.inc maps.inc)
 target_include_directories(dune_files PUBLIC . PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 # The launcher without its window.
 add_library(dune_core STATIC app/menu.c app/look.c app/blur.c app/engines.c)
@@ -184,7 +194,7 @@ if(BUILD_TESTING)
     add_game_test(menu menu_checks)
     add_test(NAME reject_engine COMMAND dune2 --engine missing)
     set_tests_properties(reject_engine PROPERTIES WILL_FAIL TRUE)
-    foreach(name rules view travel economy combat special air fog capture worm computer sounds saving pause music)
+    foreach(name rules view travel economy combat special air fog capture worm team maps computer sounds saving pause music)
         add_executable(enhanced_${name}_checks "${root}/tests/native/enhanced/${name}.c")
         target_link_libraries(enhanced_${name}_checks PRIVATE enhanced_view)
     endforeach()
@@ -197,6 +207,8 @@ if(BUILD_TESTING)
     add_test(NAME enhanced_fog COMMAND enhanced_fog_checks)
     add_test(NAME enhanced_capture COMMAND enhanced_capture_checks)
     add_test(NAME enhanced_worm COMMAND enhanced_worm_checks)
+    add_test(NAME enhanced_team COMMAND enhanced_team_checks)
+    add_test(NAME enhanced_maps COMMAND enhanced_maps_checks)
     add_test(NAME enhanced_computer COMMAND enhanced_computer_checks)
     add_test(NAME enhanced_saving COMMAND enhanced_saving_checks)
     add_test(NAME enhanced_pause COMMAND enhanced_pause_checks)

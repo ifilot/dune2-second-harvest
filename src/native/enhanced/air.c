@@ -8,7 +8,6 @@
 #include <stdlib.h>
 
 enum {
-    HOVER = 32,          // so close it is above a place, in 1/256 tile
     GLIDE = 128,         // from here on it moves without turning
     GLIDE_STEP = 8,      // in a tick
     SLOWEST = 25,        // of 255
@@ -24,6 +23,8 @@ enum {
     SEES = 8,            // tiles in which one without an order finds a target
     LEASH = 14,          // tiles from its post that it follows it
 };
+
+enum { ANY_WAY = -1, SOUTH = 128 }; // how a carryall has to hang above a place
 
 static int distance(int32_t dx, int32_t dy) {
     dx = abs(dx);
@@ -61,13 +62,16 @@ static int turn(Unit *u, uint8_t to) { // gives what is left of it
     return abs((int8_t)(to - u->facing));
 }
 
-// To a place, and slower and slower until it is above it.
-static void glide(Match *m, Unit *u, int32_t x, int32_t y) {
+// To a place, and slower and slower until it is right above it. facing: how it has to hang
+// there, or ANY_WAY.
+static void glide(Match *m, Unit *u, int32_t x, int32_t y, int facing) {
     const int32_t dx = x - u->x, dy = y - u->y;
     const int way = distance(dx, dy);
     if (way < GLIDE) {
         u->x += dx > GLIDE_STEP ? GLIDE_STEP : dx < -GLIDE_STEP ? -GLIDE_STEP : dx;
         u->y += dy > GLIDE_STEP ? GLIDE_STEP : dy < -GLIDE_STEP ? -GLIDE_STEP : dy;
+        if (facing != ANY_WAY)
+            turn(u, (uint8_t)facing);
         return;
     }
     const int off = turn(u, heading_to(dx, dy)), speed = way / 8 > 255 ? 255 : way / 8 < SLOWEST ? SLOWEST : way / 8;
@@ -91,37 +95,61 @@ static Unit *partner_of(const Match *m, const Unit *u) {
     return other && other->partner == u->id ? other : NULL;
 }
 
-// Where it has to go for somebody: NULL when that one is not in its way.
-static void fetch_place(const Match *m, const Unit *other, int32_t *x, int32_t *y) {
+// Where it has to be for somebody. As in Classic it turns above them until it points the same
+// way, and above a building to the south.
+static int fetch_place(const Match *m, const Unit *other, int32_t *x, int32_t *y) {
     const Building *b = other->work == WORK_UNLOAD ? match_building(m, other->dock) : NULL;
     *x = other->x;
     *y = other->y;
     if (b)
         building_middle(m, b, x, y);
+    return b ? SOUTH : other->facing;
+}
+
+static bool above(const Unit *u, int32_t x, int32_t y, int facing) {
+    return u->x == x && u->y == y && (facing == ANY_WAY || u->facing == facing);
+}
+
+// The nearest tile at the edge of the map.
+static int32_t edge_near(const Match *m, int tile) {
+    const int x = tile % m->width, y = tile / m->width, right = m->width - 1 - x, bottom = m->height - 1 - y;
+    const int aside = x < right ? x : right, along = y < bottom ? y : bottom;
+    return aside < along ? y * m->width + (x < right ? 0 : m->width - 1) : (y < bottom ? 0 : m->height - 1) * m->width + x;
+}
+
+static void straight_to(Match *m, Unit *u, int32_t tile) {
+    turn(u, heading_to(middle_x(m, tile) - u->x, middle_y(m, tile) - u->y));
+    go_on(m, u, 255);
 }
 
 static void carry(Match *m, Unit *u) {
     const Unit *other = partner_of(m, u);
+    if (!other && u->visits) {
+        straight_to(m, u, edge_near(m, u->tile));
+        return;
+    }
     if (!other) {
         circle(m, u);
         return;
     }
     int32_t x, y;
+    int facing = ANY_WAY;
     const Building *b = other->work == WORK_CARRIED ? match_building(m, other->dock) : NULL;
     if (other->work != WORK_CARRIED)
-        fetch_place(m, other, &x, &y);
-    else if (b)
+        facing = fetch_place(m, other, &x, &y);
+    else if (b) {
         building_middle(m, b, &x, &y);
-    else if (u->goal != NOWHERE)
+        facing = SOUTH;
+    } else if (u->goal != NOWHERE)
         x = middle_x(m, u->goal), y = middle_y(m, u->goal);
     else {
         circle(m, u);
         return;
     }
-    glide(m, u, x, y);
+    glide(m, u, x, y, facing);
 }
 
-static bool idle(const Unit *u) { return u->id && u->type == UNIT_CARRYALL && !u->partner && !u->fuse; }
+static bool idle(const Unit *u) { return u->id && u->type == UNIT_CARRYALL && !u->partner && !u->fuse && !u->visits; }
 
 static void part(Match *m, Unit *u) {
     Unit *other = partner_of(m, u);
@@ -136,12 +164,7 @@ bool carryall_near(const Match *m, const Unit *u) {
     return carryall && distance(carryall->x - u->x, carryall->y - u->y) < WAIT_FOR * TILE;
 }
 
-bool carryall_call(Match *m, Unit *u, int32_t to) {
-    if (u->partner && partner_of(m, u))
-        return true;
-    u->partner = 0;
-    if (to == NOWHERE || unit_goal_distance(m, u->tile, to) < WORTH_IT)
-        return false;
+static bool nearest_comes(Match *m, Unit *u) {
     Unit *best = NULL;
     int least = 0;
     for (int i = 0; i < m->unit_count; i++) {
@@ -155,6 +178,48 @@ bool carryall_call(Match *m, Unit *u, int32_t to) {
     best->partner = u->id;
     u->partner = best->id;
     return true;
+}
+
+bool carryall_call(Match *m, Unit *u, int32_t to) {
+    if (u->partner && partner_of(m, u))
+        return true;
+    u->partner = 0;
+    return to != NOWHERE && unit_goal_distance(m, u->tile, to) >= WORTH_IT && nearest_comes(m, u);
+}
+
+// As in the original, where it comes from any edge: from the nearest one it seldom
+// flies over an enemy.
+static UnitId visitor(Match *m, int player, int to) {
+    const int32_t from = edge_near(m, to);
+    const uint8_t facing = heading_to(middle_x(m, to) - middle_x(m, from), middle_y(m, to) - middle_y(m, from));
+    Unit *u = match_unit_new(m, UNIT_CARRYALL, player, from, facing);
+    u->visits = true;
+    return u->id;
+}
+
+// Also in the original one comes from outside when none is free.
+void carryall_frees(Match *m, UnitId id) {
+    Unit *other = match_unit(m, id);
+    if (!other || (other->partner && partner_of(m, other)) || nearest_comes(m, other))
+        return;
+    const UnitId by = visitor(m, other->player, other->tile);
+    other = match_unit(m, id); // there may be more room for units now
+    other->partner = by;
+    match_unit(m, by)->partner = id;
+}
+
+Unit *carryall_brings(Match *m, UnitType type, const Building *b) {
+    const UnitId id = visitor(m, b->player, b->tile);
+    Unit *u = match_unit(m, id);
+    const int32_t from = u->tile;
+    const uint8_t facing = u->facing;
+    Unit *other = match_unit_new(m, type, b->player, from, facing);
+    u = match_unit(m, id);
+    u->partner = other->id;
+    other->partner = id;
+    other->work = WORK_CARRIED;
+    other->dock = b->id;
+    return other;
 }
 
 // Somebody comes to it by air already.
@@ -196,10 +261,12 @@ static void lift(Match *m, Unit *u, Unit *other) {
     } else if (m->tiles[other->tile].unit == slot)
         m->tiles[other->tile].unit = NOWHERE;
     unit_peaceful(other);
-    unit_go(m, other, NOWHERE);
+    unit_go(m, other, b ? other->goal : NOWHERE); // where it wanted to go from there
     other->elapsed = other->duration;
     other->work = WORK_CARRIED;
     u->goal = NOWHERE;
+    if (b)
+        building_shows(m, b);
 }
 
 static bool may_land(Match *m, const Unit *other, int tile, int region) {
@@ -229,6 +296,7 @@ static void set_down(Match *m, Unit *u, Unit *other, Building *b) {
     if (b) {
         b->inside = other->id;
         other->work = WORK_UNLOAD;
+        building_shows(m, b);
     } else {
         m->tiles[u->goal].unit = (int32_t)(other - m->units);
         other->tile = u->goal;
@@ -254,21 +322,27 @@ static void decide_carryall(Match *m, Unit *u) {
     if (!other) {
         u->partner = 0;
         u->goal = NOWHERE;
+        if (u->visits) {
+            if (edge_near(m, u->tile) == u->tile)
+                match_remove(m, u->id);
+            return;
+        }
         if ((m->tick / 5 + (uint32_t)(u - m->units)) % (LOOK_TIME / 5) == 0)
             find_work(m, u);
         return;
     }
     int32_t x, y;
     if (other->work != WORK_CARRIED) {
-        const bool waits = other->work == WORK_UNLOAD && other->goal == NOWHERE;
+        const Building *in = other->work == WORK_UNLOAD ? match_building(m, other->dock) : NULL;
+        const bool waits = in && (other->goal == NOWHERE || building_exit(m, in, other->type, other->goal, NULL) == NOWHERE);
         if (other->player != u->player || (other->work != WORK_RETURN && !waits) || !match_building(m, other->dock)) {
             part(m, u); // it goes by itself, or somewhere else
             return;
         }
-        fetch_place(m, other, &x, &y);
+        const int facing = fetch_place(m, other, &x, &y);
         if (!waits && carryall_near(m, other) && other->goal != NOWHERE)
             unit_go(m, other, NOWHERE);
-        if (other->next == NOWHERE && distance(x - u->x, y - u->y) < HOVER)
+        if (other->next == NOWHERE && above(u, x, y, facing))
             lift(m, u, other);
         return;
     }
@@ -282,14 +356,14 @@ static void decide_carryall(Match *m, Unit *u) {
     }
     if (b) {
         building_middle(m, b, &x, &y);
-        if (!b->inside && distance(x - u->x, y - u->y) < HOVER)
+        if (!b->inside && above(u, x, y, SOUTH))
             set_down(m, u, other, b);
         return;
     }
     // Where it stands now may be taken when it gets there.
     if (u->goal == NOWHERE || m->tiles[u->goal].unit != NOWHERE || !can_enter(m, other->type, u->goal))
         u->goal = landing(m, other, other->goal != NOWHERE ? other->goal : other->field != NOWHERE ? other->field : u->tile);
-    if (u->goal != NOWHERE && way_to(m, u, u->goal) < HOVER)
+    if (u->goal != NOWHERE && above(u, middle_x(m, u->goal), middle_y(m, u->goal), ANY_WAY))
         set_down(m, u, other, NULL);
 }
 
@@ -405,10 +479,9 @@ void fly_unit(Match *m, Unit *u) {
         carry(m, u);
     else if (u->target.kind && target_open(m, u->player, u->target))
         attack(m, u);
-    else if (u->goal != NOWHERE) {
-        turn(u, heading_to(middle_x(m, u->goal) - u->x, middle_y(m, u->goal) - u->y));
-        go_on(m, u, 255);
-    } else
+    else if (u->goal != NOWHERE)
+        straight_to(m, u, u->goal);
+    else
         circle(m, u);
     const int32_t before = u->tile;
     u->tile = u->y / TILE * m->width + u->x / TILE;

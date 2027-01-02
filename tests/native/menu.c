@@ -148,7 +148,9 @@ int main(void) {
     menu_open(&m, true, "");
     CHECK(m.page == PAGE_TOP && m.item == TOP_CLASSIC && m.version == find_engine("classic100"));
     bool places[MENU_ITEMS] = {0}, reached[MENU_ITEMS] = {0};
-    for (MenuPage page = PAGE_TOP; page < PAGE_FILES; page++) {
+    for (int round = 0; round < 2 * PAGE_FILES; round++) {
+        const MenuPage page = round % PAGE_FILES;
+        choices.opponents = round < PAGE_FILES ? 3 : 2; // with 3 there is no item for one more
         m.page = page;
         for (int y = 0; y < LOOK_HEIGHT; y++)
             for (int x = 0; x < LOOK_WIDTH; x++) {
@@ -181,6 +183,7 @@ int main(void) {
               (LOOK_WIDTH - 24) / 6);
         CHECK(*menu_keys(&m) && drawn(&m));
     }
+    choices.opponents = 1;
     // What is said about a version has room in its line and in its panel.
     for (int i = 0; i < engine_count; i++) {
         const Engine *e = engines + i;
@@ -271,31 +274,72 @@ int main(void) {
     const Engine *version = m.version;
     press(&m, TOP_ENHANCED);
     CHECK(m.page == PAGE_ENHANCED && m.item == ENHANCED_PLAY && !m.launch && drawn(&m));
-    CHECK(menu_holds(&m, HOUSE_ITEMS + 1) && menu_holds(&m, OPPONENT_ITEMS) &&
-          menu_holds(&m, DIFFICULTY_ITEMS + 1) && menu_holds(&m, SIDE_ITEMS) && menu_holds(&m, CREDIT_ITEMS + 1) && menu_holds(&m, FOG_ITEMS) && menu_holds(&m, WORM_ITEMS));
-    int rows = 0;
-    for (MenuItem i = MATCH_FIRST; i < MATCH_END; i++) {
+    CHECK(menu_holds(&m, MAP_ITEMS) && !strcmp(menu_name(&m, MAP_ITEMS), "Random map") && !strcmp(menu_name(&m, HOUSE_ITEM), "ATREIDES") &&
+          !strcmp(menu_name(&m, SIDE_ITEM), "64 BY 64") && !strcmp(menu_name(&m, CREDIT_ITEM), "2500") &&
+          !strcmp(menu_name(&m, FOG_ITEM), "STAYS VISIBLE") && !strcmp(menu_name(&m, WORM_ITEM), "ON"));
+    CHECK(menu_there(OTHER_ITEMS) && !menu_there(OTHER_ITEMS + OTHER_REMOVE) && !menu_there(OTHER_ITEMS + OTHER_EACH) && menu_there(OTHER_ADD));
+    CHECK(!strcmp(menu_name(&m, OTHER_ITEMS), "ANY HOUSE") && !strcmp(menu_name(&m, OTHER_ITEMS + OTHER_DIFFICULTY), "NORMAL") &&
+          !strcmp(menu_name(&m, OTHER_ITEMS + OTHER_TEAM), "TEAM 2"));
+    // From one panel to the other and back.
+    at(&m, MAP_ITEMS + 2);
+    menu_key(&m, KEY_RIGHT);
+    CHECK(menu_aside(m.item));
+    menu_key(&m, KEY_DOWN);
+    menu_key(&m, KEY_UP);
+    CHECK(menu_aside(m.item));
+    for (int i = 0; i < 4; i++)
+        menu_key(&m, KEY_LEFT);
+    CHECK(!menu_aside(m.item));
+    // One of the maps is held; only a random one has a size to choose.
+    for (MenuItem i = MAP_ITEMS + MAP_COUNT; i >= MAP_ITEMS; i--) {
         press(&m, i);
-        CHECK(menu_choice(i) && menu_holds(&m, i) && !m.launch && m.page == PAGE_ENHANCED);
-        int held = 0; // one of each row
+        int held = 0;
         for (MenuItem k = MATCH_FIRST; k < MATCH_END; k++)
             held += menu_holds(&m, k);
-        CHECK(held == MATCH_SETTINGS && drawn(&m));
-        // The name on the button is the value behind it.
-        if (i >= DIFFICULTY_ITEMS && i < SIDE_ITEMS)
-            CHECK(choices.difficulty == (int)(i - DIFFICULTY_ITEMS));
-        else if (i >= WORM_ITEMS)
-            CHECK(choices.worms == (i == WORM_ITEMS) && !strcmp(menu_name(&m, i), choices.worms ? "ON" : "OFF"));
-        else if (i >= FOG_ITEMS)
-            CHECK(choices.fog == (int)(i - FOG_ITEMS) && !strcmp(menu_name(&m, i), choices.fog ? "TURNS GREY" : "STAYS VISIBLE"));
-        else if (i >= OPPONENT_ITEMS)
-            CHECK(atoi(menu_name(&m, i)) == *match_setting(i < SIDE_ITEMS     ? MATCH_OPPONENTS
-                                                           : i < CREDIT_ITEMS ? MATCH_SIDE
-                                                                              : MATCH_CREDITS));
-        rows++;
+        CHECK(held == 1 && menu_holds(&m, i) && choices.map == (int)(i - MAP_ITEMS) && menu_there(SIDE_ITEM) == !choices.map && drawn(&m));
+        CHECK(!choices.map || (!strcmp(menu_name(&m, i), maps[choices.map - 1].name) && strlen(maps[choices.map - 1].about) <= 88));
     }
-    CHECK(rows == 21 && choices.fog == 1 && !choices.worms && choices.house == 2 && choices.difficulty == 2 && choices.opponents == 3 && choices.side == 256 &&
-          choices.credits == 10000);
+    // Opponents come and go; the settings of the others stay with them.
+    press(&m, OTHER_ADD);
+    CHECK(choices.opponents == 2 && m.item == OTHER_ITEMS + OTHER_EACH && drawn(&m));
+    press(&m, OTHER_ADD);
+    CHECK(choices.opponents == 3 && m.item == OTHER_ITEMS + 2 * OTHER_EACH && !menu_there(OTHER_ADD) && drawn(&m));
+    press(&m, OTHER_ITEMS + OTHER_EACH); // the second is Harkonnen now
+    press(&m, OTHER_ITEMS + OTHER_REMOVE);
+    CHECK(choices.opponents == 2 && choices.others[0].house == 0 && choices.others[0].team == 3 && choices.others[1].team == 4 &&
+          m.item == OTHER_ITEMS && drawn(&m));
+    press(&m, OTHER_ITEMS + OTHER_EACH + OTHER_REMOVE);
+    CHECK(choices.opponents == 1 && m.item == OTHER_ADD);
+    press(&m, OTHER_ITEMS + OTHER_REMOVE); // the last one stays
+    CHECK(choices.opponents == 1);
+    press(&m, OTHER_ADD);
+    press(&m, OTHER_ADD);
+    CHECK(choices.others[0].team == 3 && choices.others[1].team == 4 && choices.others[2].team == 2);
+    // Each field goes through all its values, back to where it was.
+    int fields = 0;
+    for (MenuItem i = MATCH_FIRST; i < MATCH_END; i++) {
+        if (!menu_field(i))
+            continue;
+        char before[24];
+        snprintf(before, sizeof before, "%s", menu_name(&m, i));
+        int values = 0;
+        do {
+            press(&m, i);
+            values++;
+            CHECK(!menu_choice(i) && !m.launch && m.page == PAGE_ENHANCED && m.item == i && drawn(&m) && values <= MATCH_CHOICES);
+        } while (strcmp(before, menu_name(&m, i)));
+        CHECK(values == (i == SIDE_ITEM || i == CREDIT_ITEM ? 4 : i == FOG_ITEM || i == WORM_ITEM ? 2
+                         : i > HOUSE_ITEM && i < OTHER_ADD && (i - OTHER_ITEMS) % OTHER_EACH != OTHER_DIFFICULTY ? 4 : 3));
+        fields++;
+    }
+    CHECK(fields == 5 + 3 * MATCH_OTHERS);
+    // Nobody to fight.
+    for (int i = 0; i < MATCH_OTHERS; i++)
+        while (choices.others[i].team != 1)
+            press(&m, OTHER_ITEMS + OTHER_EACH * i + OTHER_TEAM);
+    press(&m, ENHANCED_PLAY);
+    CHECK(!m.launch && *m.message && drawn(&m));
+    press(&m, OTHER_ITEMS + OTHER_TEAM);
     press(&m, ENHANCED_PLAY);
     CHECK(m.launch == find_engine("enhanced") && m.launch == &enhanced && m.version == version &&
           m.page == PAGE_ENHANCED);
@@ -324,6 +368,12 @@ int main(void) {
     press(&m, ENHANCED_LOAD);
     CHECK(m.item == SAVED_FIRST + 2 && menu_ready(&m, SAVED_FIRST + 2) && drawn(&m));
     CHECK(!strncmp(menu_name(&m, SAVED_FIRST + 2), "3   Ordos against 3, normal   map 256   1:02:05   20", 52));
+    SavedHead mixed = head;
+    mixed.difficulty = 3;
+    mixed.teams = true;
+    char line[SAVED_TEXT];
+    CHECK(saved_write(folder, 6, &mixed, (const uint8_t *)"12345", 5) && saved_line(folder, 6, line));
+    CHECK(!strncmp(line, "6   Ordos in teams, mixed   map 256", 35) && !remove("menu-matches/enhanced/match-6.save"));
     CHECK(strlen(menu_name(&m, SAVED_FIRST + 2)) * 6 < 440 - 8 - 5 * 6); // look.c, ROW_WIDTH
     press(&m, SAVED_FIRST + 4);
     CHECK(!m.launch && *m.message && m.page == PAGE_SAVED && drawn(&m));

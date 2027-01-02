@@ -29,8 +29,34 @@ static Match *flat(House house, int credits, uint32_t seed) {
     return m;
 }
 
+// Whoever is picked up or set down is right below the carryall, and points the same way.
+static int lifted, landed, aslant;
+static void line_up(Match *m) {
+    enum { MOST = 64 };
+    Work before[MOST] = {0};
+    UnitId ids[MOST] = {0};
+    for (int i = 0; i < m->unit_count && i < MOST; i++)
+        ids[i] = m->units[i].id, before[i] = m->units[i].work;
+    match_tick(m);
+    for (int i = 0; i < m->unit_count && i < MOST; i++) {
+        const Unit *u = m->units + i;
+        const bool was = before[i] == WORK_CARRIED, is = u->work == WORK_CARRIED;
+        if (!u->id || u->id != ids[i] || was == is)
+            continue;
+        for (int k = 0; k < m->unit_count; k++) {
+            const Unit *by = m->units + k;
+            if (!is && by->id && by->type == UNIT_CARRYALL && by->x == u->x && by->y == u->y)
+                landed++;
+            if (is && before[i] != WORK_UNLOAD && by->id == u->partner) {
+                lifted++;
+                aslant += by->x != u->x || by->y != u->y || by->facing != u->facing;
+            }
+        }
+    }
+}
+
 static void run(Match *m, int ticks) {
-    while (ticks--) match_tick(m);
+    while (ticks--) line_up(m);
 }
 
 static Building *put(Match *m, BuildingType type, int player, int x, int y) {
@@ -124,7 +150,7 @@ static int32_t credits_after(bool carryall, int minutes, int *loads) {
     int32_t all = 0;
     bool had = false;
     for (int i = 0; i < minutes * 60 * SECOND; i++) {
-        match_tick(m);
+        line_up(m);
         all += m->players[0].credits; // nothing is lost when the storage is full
         m->players[0].credits = 0;
         bool has = false;
@@ -144,8 +170,9 @@ static int32_t credits_after(bool carryall, int minutes, int *loads) {
 static bool harvests(void) {
     int loads, none;
     const int32_t driven = credits_after(false, 15, &none), carried = credits_after(true, 15, &loads);
+    // The first flight is the one that brings the harvester.
     printf("spice from far away in 15 minutes: %d credits, with a carryall %d in %d flights\n", (int)driven, (int)carried, loads);
-    CHECK(!none && loads >= 4 && driven > 0 && carried > driven * 5 / 4);
+    CHECK(none == 1 && loads >= 5 && driven > 0 && carried > driven * 5 / 4);
     return true;
 }
 
@@ -385,7 +412,14 @@ static bool made(void) {
             if (m->tiles[AT(x, y)].building == NOWHERE)
                 m->tiles[AT(x, y)].ground = GROUND_WALL;
     order(m, ORDER_QUEUE, b, UNIT_CARRYALL, 1, 0);
-    run(m, 90 * SECOND);
+    // The dome has a second to open before it takes off.
+    for (int i = 0; i < 90 * SECOND && !b->ready; i++) match_tick(m);
+    CHECK(b->ready && !m->unit_count);
+    run(m, SECOND - 10);
+    CHECK(b->state == BUILDING_READY && !m->unit_count);
+    run(m, 20);
+    CHECK(b->state == BUILDING_IDLE && m->unit_count == 1);
+    run(m, 30 * SECOND);
     CHECK(m->unit_count == 1 && m->units[0].type == UNIT_CARRYALL && way(m->units, 40, 40) < 8);
     put(m, BUILDING_IX, 0, 10, 5);
     b->level = 1;
@@ -491,8 +525,160 @@ static bool clicks(void) {
     return true;
 }
 
+static Unit *first(const Match *m, UnitType type) {
+    for (int i = 0; i < m->unit_count; i++)
+        if (m->units[i].id && m->units[i].type == type)
+            return m->units + i;
+    return NULL;
+}
+
+// A new harvester comes from the nearest edge, into its refinery, and who brought it leaves.
+static bool brings(void) {
+    Match *m = flat(HOUSE_ATREIDES, 0, 12);
+    put(m, BUILDING_CONSTRUCTION_YARD, 0, 50, 20);
+    spice(m, 40, 30, 6);
+    for (int again = 0; again < 2; again++) {
+        Building *b = again ? NULL : put(m, BUILDING_REFINERY, 0, 52, 20);
+        for (int i = 0; i < m->building_count && !b; i++)
+            b = m->buildings[i].type == BUILDING_REFINERY ? m->buildings + i : NULL;
+        for (int i = 0; i <= HARVESTER_TIME && !first(m, UNIT_HARVESTER); i++)
+            match_tick(m);
+        Unit *u = first(m, UNIT_HARVESTER);
+        const Unit *by = first(m, UNIT_CARRYALL);
+        CHECK(b && u && by && by->visits && u->work == WORK_CARRIED && !u->load && by->x / TILE >= SIDE - 2 && by->y / TILE == 20);
+        for (int i = 0; i < 10 * SECOND && u->work == WORK_CARRIED; i++) {
+            match_tick(m);
+            CHECK(by->x / TILE >= 51); // not over the whole map
+        }
+        CHECK(u->work == WORK_UNLOAD && b->inside == u->id);
+        run(m, 10 * SECOND);
+        CHECK(!first(m, UNIT_CARRYALL) && u->work == WORK_HARVEST && !unit_inside(u) && !b->inside);
+        match_remove(m, u->id); // nobody with a refinery is without one for long
+    }
+    // Nobody else is fetched by it, and the player has no carryall through it.
+    for (int i = 0; i <= HARVESTER_TIME && !first(m, UNIT_HARVESTER); i++)
+        match_tick(m);
+    Unit *u = first(m, UNIT_HARVESTER);
+    CHECK(u && u->work == WORK_CARRIED);
+    const UnitId other = match_place(m, UNIT_HARVESTER, 0, 20, 50, 0);
+    match_unit(m, other)->load = FULL_LOAD;
+    match_unit(m, other)->work = WORK_RETURN;
+    run(m, 5 * SECOND);
+    CHECK(!match_unit(m, other)->partner && !first(m, UNIT_CARRYALL));
+    match_free(m);
+    // Without its refinery the harvester is set down where there is a place.
+    m = flat(HOUSE_ATREIDES, 0, 13);
+    put(m, BUILDING_CONSTRUCTION_YARD, 0, 30, 20);
+    const BuildingId gone = put(m, BUILDING_REFINERY, 0, 32, 20)->id;
+    run(m, 10);
+    match_demolish(m, gone);
+    run(m, 20 * SECOND);
+    u = first(m, UNIT_HARVESTER);
+    CHECK(u && !unit_inside(u) && m->units + m->tiles[u->tile].unit == u && !first(m, UNIT_CARRYALL));
+    match_free(m);
+    // Shot down, both are lost, and another one comes.
+    m = flat(HOUSE_ATREIDES, 0, 14);
+    put(m, BUILDING_CONSTRUCTION_YARD, 0, 30, 20);
+    put(m, BUILDING_REFINERY, 0, 32, 20);
+    run(m, 10);
+    aircraft_hit(m, first(m, UNIT_CARRYALL), 1);
+    CHECK(!first(m, UNIT_HARVESTER));
+    run(m, HARVESTER_TIME + 10 * SECOND);
+    CHECK(first(m, UNIT_HARVESTER) && !first(m, UNIT_CARRYALL));
+    match_free(m);
+    return true;
+}
+
+static void wall_in(Match *m, const Building *b, Ground ground) {
+    const BuildingRule *rule = building_rules + b->type;
+    for (int y = b->tile / SIDE - 1; y <= b->tile / SIDE + rule->height; y++)
+        for (int x = b->tile % SIDE - 1; x <= b->tile % SIDE + rule->width; x++)
+            if (m->tiles[AT(x, y)].ground != GROUND_BUILDING)
+                m->tiles[AT(x, y)].ground = (uint8_t)ground;
+    search_ground_changed(m);
+}
+
+// Nobody stays locked in: a carryall fetches them, and one from outside when there is none.
+static bool frees(bool carryall, BuildingType type, UnitType made, bool rally) {
+    Match *m = flat(HOUSE_ATREIDES, 9000, 15);
+    put(m, BUILDING_CONSTRUCTION_YARD, 0, 10, 10);
+    put(m, BUILDING_WINDTRAP, 0, 12, 10);
+    put(m, BUILDING_WINDTRAP, 0, 10, 12);
+    Building *b = put(m, type, 0, 14, 10);
+    CHECK(b);
+    if (made == UNIT_HARVESTER)
+        spice(m, 40, 40, 6);
+    for (int i = 0; i < SIDE * SIDE; i++)
+        m->tiles[i].seen = 1;
+    const UnitId own = carryall ? match_place(m, UNIT_CARRYALL, 0, 20, 20, 0) : 0;
+    wall_in(m, b, type == BUILDING_BARRACKS ? GROUND_WALL : GROUND_MOUNTAIN); // soldiers climb
+    if (rally)
+        match_order(m, &(Order){.kind = ORDER_RALLY, .building = b->id, .tile = AT(40, 20)});
+    if (type == BUILDING_REPAIR) { // brought there by hand
+        Unit *u = match_unit(m, match_place(m, made, 0, 30, 30, 0));
+        m->tiles[u->tile].unit = NOWHERE;
+        u->tile = b->tile;
+        u->hitpoints /= 2;
+        u->work = WORK_UNLOAD;
+        u->dock = b->id;
+        b->inside = u->id;
+    } else if (type == BUILDING_STARPORT) {
+        b->queue = match_room(NULL, 2, sizeof *b->queue);
+        b->prices = match_room(NULL, 2, sizeof *b->prices);
+        b->queue[0] = b->queue[1] = made;
+        b->queue_count = b->queue_room = b->landed = 2;
+        b->ready = true;
+    } else if (type != BUILDING_REFINERY)
+        order(m, ORDER_QUEUE, b, made, 1, NOWHERE);
+    bool visited = false, carried = false;
+    int ticks = 0;
+    const Unit *u = NULL;
+    for (; ticks < 3 * 60 * SECOND; ticks++) {
+        match_tick(m);
+        int there = 0;
+        for (int i = 0; i < m->unit_count; i++) {
+            visited |= m->units[i].id && m->units[i].visits && type != BUILDING_REFINERY;
+            if (m->units[i].id && m->units[i].type == made) {
+                u = m->units + i;
+                there += !unit_inside(u);
+                carried |= u->work == WORK_CARRIED;
+            }
+        }
+        if (there == (type == BUILDING_STARPORT ? 2 : 1))
+            break;
+    }
+    CHECK(u && carried && !b->inside && !b->ready);
+    // With two to fetch, the second does not wait for the one that has the first.
+    CHECK(type == BUILDING_REFINERY || visited == (!carryall || type == BUILDING_STARPORT));
+    CHECK(m->units + m->tiles[u->tile].unit == u && u->hitpoints == unit_rules[made].hitpoints);
+    run(m, 20 * SECOND);
+    CHECK(!rally || way(u, 40, 20) <= 2);
+    CHECK(made != UNIT_HARVESTER || u->work == WORK_HARVEST);
+    for (int i = 0; i < m->unit_count; i++)
+        CHECK(!m->units[i].id || !m->units[i].visits);
+    CHECK(!own || (match_unit(m, own) && !match_unit(m, own)->partner));
+    match_free(m);
+    return true;
+}
+
+static bool frees_all(void) {
+    bool good = true;
+    for (int i = 0; i < 4; i++) {
+        good &= frees(i & 1, BUILDING_HEAVY_FACTORY, UNIT_TANK, i & 2);
+        good &= frees(i & 1, BUILDING_LIGHT_FACTORY, UNIT_TRIKE, i & 2);
+        good &= frees(i & 1, BUILDING_BARRACKS, UNIT_SOLDIER, i & 2);
+        good &= frees(i & 1, BUILDING_REPAIR, UNIT_TANK, i & 2);
+        good &= frees(i & 1, BUILDING_STARPORT, UNIT_TANK, i & 2);
+    }
+    good &= frees(false, BUILDING_REFINERY, UNIT_HARVESTER, false);
+    good &= frees(true, BUILDING_REFINERY, UNIT_HARVESTER, false);
+    return good;
+}
+
 int main(void) {
     bool good = flies();
+    good &= frees_all();
+    good &= brings();
     good &= harvests();
     good &= carries();
     good &= attacks();
@@ -501,6 +687,8 @@ int main(void) {
     good &= made();
     good &= saves();
     good &= clicks();
+    printf("%d are picked up on the ground, %d of them aslant; %d are set down\n", lifted, aslant, landed);
+    good &= lifted >= 8 && landed >= 8 && !aslant;
     puts(good ? "PASS" : "FAIL");
     return !good;
 }

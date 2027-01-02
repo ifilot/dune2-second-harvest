@@ -1,4 +1,5 @@
 #include "play.h"
+#include "app/maps.h"
 #include "app/saved.h"
 #include "app/settings.h"
 #include "layers.h"
@@ -24,11 +25,12 @@ typedef struct {
     Art art;
     HostPlace *place;
     bool ready;   // the pictures are there, and stay for the next time
+    int map;      // from 1 on, or 0: a landscape of the seed
     uint32_t seed;
     int side, speed;
     House house;
     int opponents;
-    Difficulty difficulty;
+    Side others[OPPONENTS_MOST];
     int32_t credits;
     bool fades;   // see Match
     bool worms;   // there are some
@@ -57,20 +59,43 @@ static const House played[] = {HOUSE_HARKONNEN, HOUSE_ATREIDES, HOUSE_ORDOS};
 static const char *const house_names[] = {"Harkonnen", "Atreides", "Ordos"};
 enum { PLAYED = sizeof played / sizeof *played };
 
+bool play_enemies(const Side *others, int opponents) {
+    for (int i = 0; i < opponents; i++)
+        if (others[i].team != YOUR_TEAM)
+            return true;
+    return false;
+}
+
 // Some landscapes have no place for everybody: the next one then.
 static void new_match(Program *p) {
     Skirmish next = {0};
+    Side sides[OPPONENTS_MOST + 1] = {{p->house, p->others[0].difficulty, YOUR_TEAM}}; // difficulty: for watched
+    memcpy(sides + 1, p->others, sizeof p->others);
+    _Static_assert((int)MAP_STARTS == (int)MAP_PLACES, "the places of a map");
+    const MapInfo *map = p->map ? maps + p->map - 1 : NULL;
+    uint8_t *land = NULL;
+    if (map) {
+        static const uint8_t grounds[LANDS] = {[LAND_SAND] = GROUND_SAND, [LAND_DUNE] = GROUND_DUNE, [LAND_ROCK] = GROUND_ROCK,
+                                               [LAND_MOUNTAIN] = GROUND_MOUNTAIN, [LAND_SPICE] = GROUND_SPICE,
+                                               [LAND_THICK_SPICE] = GROUND_THICK_SPICE};
+        p->side = map->side;
+        land = match_room(NULL, (size_t)p->side * p->side, 1);
+        for (int i = 0; i < p->side * p->side; i++)
+            land[i] = grounds[map_land(map, i)];
+    }
     for (int tries = 0; tries < 20 && !next.match; tries++, p->seed += !next.match)
         next = skirmish_new(&(SkirmishSetup){.seed = p->seed,
                                              .side = p->side,
-                                             .house = p->house,
+                                             .land = land,
+                                             .places = map ? map->starts : NULL,
                                              .players = p->opponents + 1,
                                              .watched = p->watched,
-                                             .difficulty = p->difficulty,
+                                             .sides = sides,
                                              .credits = p->credits,
                                              .fades = p->fades,
                                              .worms = p->worms,
                                              .peace = START_PEACE});
+    free(land);
     if (!next.match)
         match_fail("no map of this size has room for the players");
     skirmish_free(&p->game);
@@ -111,26 +136,33 @@ static void show_note(Program *p, const char *text) {
 // What belongs to the match and is not in Skirmish.
 static bool record_program(Program *p, Record *r) {
     enum { SIDE_MOST = 1024 };
+    const int map = (int)record_within(r, p->map, 0, MAP_COUNT);
     const uint32_t seed = (uint32_t)record_number(r, p->seed);
     const int side = (int)record_within(r, p->side, MAP_LEAST, SIDE_MOST);
     const int speed = (int)record_within(r, p->speed, 1, SPEED_MOST);
     const int house = (int)record_within(r, p->house, 0, HOUSES - 1);
     const int opponents = (int)record_within(r, p->opponents, 1, OPPONENTS_MOST);
-    const int difficulty = (int)record_within(r, p->difficulty, 0, DIFFICULTIES - 1);
+    Side others[OPPONENTS_MOST];
+    for (int i = 0; i < OPPONENTS_MOST; i++) {
+        others[i].house = (House)record_within(r, p->others[i].house, 0, HOUSES);
+        others[i].difficulty = (Difficulty)record_within(r, p->others[i].difficulty, 0, DIFFICULTIES - 1);
+        others[i].team = (int)record_within(r, p->others[i].team, YOUR_TEAM, OPPONENTS_MOST + 1);
+    }
     const int32_t credits = (int32_t)record_within(r, p->credits, 0, INT32_MAX);
     const int result = (int)record_within(r, p->result, MATCH_ON, MATCH_LOST);
     Results results = p->results;
     record_results(r, &results);
-    if (r->bad || (results.tick != 0) != (result != MATCH_ON) || (results.count && results.count != opponents + 1))
+    if (r->bad || (results.tick != 0) != (result != MATCH_ON) || (results.count && results.count != opponents + 1) || !play_enemies(others, opponents))
         return false;
     p->results = results;
     p->shows = 0;
+    p->map = map;
     p->seed = seed;
     p->side = side;
     p->speed = speed;
     p->house = (House)house;
     p->opponents = opponents;
-    p->difficulty = (Difficulty)difficulty;
+    memcpy(p->others, others, sizeof others);
     p->credits = credits;
     p->result = (Result)result;
     return true;
@@ -144,8 +176,28 @@ static void say(Program *p, bool good, const char *text) {
         show_note(p, text);
 }
 
+// The same for all of them, or DIFFICULTIES.
+static int difficulty_of(const Program *p) {
+    for (int i = 1; i < p->opponents; i++)
+        if (p->others[i].difficulty != p->others[0].difficulty)
+            return DIFFICULTIES;
+    return (int)p->others[0].difficulty;
+}
+
+// Somebody is not alone.
+static bool in_teams(const Program *p) {
+    for (int i = 0; i < p->opponents; i++)
+        for (int k = 0; k < i; k++)
+            if (p->others[i].team == p->others[k].team)
+                return true;
+    for (int i = 0; i < p->opponents; i++)
+        if (p->others[i].team == YOUR_TEAM)
+            return true;
+    return false;
+}
+
 static void save_match(Program *p, int place) {
-    const SavedHead head = {.house = p->house, .opponents = p->opponents, .difficulty = p->difficulty, .side = p->side,
+    const SavedHead head = {.house = p->house, .opponents = p->opponents, .teams = in_teams(p), .difficulty = difficulty_of(p), .side = p->side,
                             .seconds = p->game.match->tick / TICKS, .when = (int64_t)time(NULL)};
     char text[STORE_REASON];
     Record r = {0};
@@ -195,7 +247,7 @@ static bool load_match(Program *p, int place) {
     return true;
 }
 
-static const char *const difficulties[DIFFICULTIES] = {"easy", "normal", "hard"};
+static const char *const difficulties[DIFFICULTIES + 1] = {"easy", "normal", "hard", "mixed"};
 
 static const char *banner(const Program *p) {
     return p->menu.page != PAUSE_OFF ? NULL
@@ -209,6 +261,29 @@ static const char *house_name(House house) {
         if (played[i] == house)
             return house_names[i];
     return "";
+}
+
+// Whose match it is: "Atreides against 3, normal", "Atreides with 1 against 2, mixed".
+static const char *who(const Program *p) {
+    static char text[64];
+    char with[16] = "";
+    int allies = 0;
+    for (int i = 0; i < p->opponents; i++)
+        allies += p->others[i].team == YOUR_TEAM;
+    if (allies)
+        snprintf(with, sizeof with, " with %d", allies);
+    snprintf(text, sizeof text, "%s%s against %d%s, %s", house_name(p->house), with, p->opponents - allies,
+             !allies && in_teams(p) ? " in teams" : "", difficulties[difficulty_of(p)]);
+    return text;
+}
+
+static const char *where(const Program *p) {
+    static char text[40];
+    if (p->map)
+        snprintf(text, sizeof text, "%s", maps[p->map - 1].name);
+    else
+        snprintf(text, sizeof text, "map %d by %d", p->side, p->side);
+    return text;
 }
 
 // ---- The menu ----
@@ -477,6 +552,8 @@ static void keyboard(GLFWwindow *window, int key, int scancode, int action, int 
         view_capture(v);
     else if (letter == 'h')
         view_hunt(v);
+    else if (letter == 'r')
+        view_repair(v);
     else if (letter == 'p' || key == GLFW_KEY_PAUSE)
         p->pause = !p->pause;
     else if (letter == 'n' && p->result != MATCH_ON) // as the banner says
@@ -583,8 +660,7 @@ static void run(GLFWwindow *window, Program *p) {
         ears_listen(&p->ears, &p->view, speaker_speaking(), &heard);
         heard.tick = tick_of(pause_grows(&p->menu) ? SOUND_CREDIT_UP : heard.tick);
         speaker_play(&heard);
-        snprintf(status, sizeof status, "%s against %d, %s   map %d by %d   %u:%02u   speed %d%s", house_name(p->house),
-                 p->opponents, difficulties[p->difficulty], p->side, p->side, (unsigned)p->game.match->tick / (60 * TICKS),
+        snprintf(status, sizeof status, "%s   %s   %u:%02u   speed %d%s", who(p), where(p), (unsigned)p->game.match->tick / (60 * TICKS),
                  (unsigned)p->game.match->tick / TICKS % 60, p->speed, p->pause ? ", paused" : "");
         p->view.line = status;
         p->view.text = choices.text && !open; // the menu says it below
@@ -667,7 +743,7 @@ static bool try_window(GLFWwindow *window, Program *p) {
     glfwGetFramebufferSize(window, &w, &h);
     view_size(&p->view, w, h);
     new_match(p);
-    printf("%s against %d, %s, map %d, %d credits%s%s\n", house_name(p->house), p->opponents, difficulties[p->difficulty], p->side,
+    printf("%s, %s, %d credits%s%s\n", who(p), where(p),
            (int)p->game.match->players[0].credits, p->fades ? ", explored map grey" : "", p->worms ? "" : ", no sandworms");
     view_select_all(&p->view);
     for (size_t i = 0; i < sizeof zooms / sizeof *zooms; i++) {
@@ -694,11 +770,12 @@ static bool try_window(GLFWwindow *window, Program *p) {
 
 static Program *begin(const PlaySetup *setup) {
     static Program p;
+    p.map = setup->map;
     p.seed = setup->seed;
     p.side = setup->side;
     p.house = setup->house;
     p.opponents = setup->opponents;
-    p.difficulty = setup->difficulty;
+    memcpy(p.others, setup->others, sizeof p.others);
     p.credits = setup->credits;
     p.fades = setup->fades;
     p.worms = setup->worms;
@@ -728,7 +805,8 @@ static void end(Program *p) {
 }
 
 PlaySetup play_usual(void) {
-    return (PlaySetup){.seed = (uint32_t)time(NULL) % 100000, .side = 64, .house = HOUSE_ATREIDES, .opponents = 1, .difficulty = NORMAL,
+    return (PlaySetup){.seed = (uint32_t)time(NULL) % 100000, .side = 64, .house = HOUSE_ATREIDES, .opponents = 1,
+                       .others = {{HOUSES, NORMAL, 2}, {HOUSES, NORMAL, 3}, {HOUSES, NORMAL, 4}},
                        .credits = START_CREDITS, .worms = true, .saves = "."};
 }
 
@@ -781,7 +859,10 @@ int enhanced_host_play(const HostCall *call) {
     PlaySetup setup = play_usual();
     setup.house = played[choices.house];
     setup.opponents = choices.opponents;
-    setup.difficulty = (Difficulty)choices.difficulty;
+    for (int i = 0; i < OPPONENTS_MOST; i++)
+        setup.others[i] = (Side){choices.others[i].house < PLAYED ? played[choices.others[i].house] : HOUSES,
+                                 (Difficulty)choices.others[i].difficulty, choices.others[i].team};
+    setup.map = choices.map;
     setup.side = choices.side;
     setup.credits = choices.credits;
     setup.fades = choices.fog;

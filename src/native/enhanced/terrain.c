@@ -293,6 +293,15 @@ Ground terrain_ground(int image) {
     return image < THICK_IMAGE ? GROUND_SPICE : GROUND_THICK_SPICE;
 }
 
+void terrain_lay(Match *m, const uint8_t *land) {
+    for (int y = 0; y < m->height; y++)
+        for (int x = 0; x < m->width; x++) {
+            Tile *tile = m->tiles + y * m->width + x;
+            tile->image = image_of(land, m->width, m->height, x, y);
+            tile->ground = (uint8_t)terrain_ground(tile->image);
+        }
+}
+
 void terrain_generate(Match *m, uint32_t seed, const int32_t *starts, int count) {
     const int width = m->width, height = m->height, columns = width / SQUARE, rows = height / SQUARE;
     uint32_t state = seed;
@@ -305,12 +314,7 @@ void terrain_generate(Match *m, uint32_t seed, const int32_t *starts, int count)
     grounds_choose(land, m, starts, count, &state);
     spice_spread(land, width, height, &state);
     starts_spice(land, m, starts, count);
-    for (int y = 0; y < height; y++)
-        for (int x = 0; x < width; x++) {
-            Tile *tile = m->tiles + y * width + x;
-            tile->image = image_of(land, width, height, x, y);
-            tile->ground = (uint8_t)terrain_ground(tile->image);
-        }
+    terrain_lay(m, land);
     free(land);
 }
 

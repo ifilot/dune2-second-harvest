@@ -9,6 +9,7 @@ enum {
     LESS = 32,    // so often on average that costs the tile some of it
     ALARM = 10,   // tiles from a worm: a harvester feels it
     QUIET = 14,   // and here it is over
+    SAFE = 22,    // and here a worm does not notice who comes (worm.c)
     CROWDED = 20, // tiles that it would drive further for each one on its way to a refinery
 };
 
@@ -161,17 +162,24 @@ void harvest_alarms(Match *m) {
     }
 }
 
+// The field where it was, or when there is none the nearest; but another one when a worm is
+// so near to that that it would notice whoever comes there.
 int32_t harvest_field(const Match *m, const Unit *u) {
-    if (u->field == NOWHERE || worm_way(m, u->field) > QUIET)
+    if (u->field != NOWHERE && worm_way(m, u->field) > SAFE)
         return u->field;
-    int32_t best = NOWHERE;
-    int least = 0;
+    int32_t best = NOWHERE, any = NOWHERE;
+    int least = 0, least_any = 0;
     for (int i = 0; i < m->width * m->height; i++) {
-        const int way = has_spice(m, i) && tile_seen(m, u->player, i) ? unit_goal_distance(m, u->tile, i) : 0;
-        if (way && (best == NOWHERE || way < least) && worm_way(m, i) > QUIET)
+        if (!has_spice(m, i) || !tile_seen(m, u->player, i))
+            continue;
+        const int way = unit_goal_distance(m, u->tile, i);
+        if (any == NOWHERE || way < least_any)
+            any = i, least_any = way;
+        if ((best == NOWHERE || way < least) && worm_way(m, i) > SAFE)
             best = i, least = way;
     }
-    return best == NOWHERE ? u->field : best;
+    // For one without a field, NOWHERE is the nearest by the way that it has to drive.
+    return best == NOWHERE || (u->field == NOWHERE && best == any) ? u->field : best;
 }
 
 void harvest_unit(Match *m, Unit *u) {
@@ -182,7 +190,13 @@ void harvest_unit(Match *m, Unit *u) {
     switch (u->work) {
     case WORK_HARVEST: gather(m, u); break;
     case WORK_RETURN: go_back(m, u); break;
-    case WORK_ENTER: u->work = WORK_UNLOAD; break;
+    case WORK_ENTER: {
+        u->work = WORK_UNLOAD;
+        Building *b = match_building(m, u->dock);
+        if (b)
+            building_shows(m, b);
+        break;
+    }
     case WORK_NONE:
     case WORK_UNLOAD:
     case WORK_CARRIED: break;

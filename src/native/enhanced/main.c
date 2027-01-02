@@ -1,6 +1,7 @@
 // Enhanced by itself, for work on it: a program beside the launcher, with
 // options for the match and for the checks. The launcher starts the same
 // (play.h) from its menu.
+#include "app/maps.h"
 #include "app/settings.h"
 #include "match.h"
 #include "platform/display.h"
@@ -13,17 +14,21 @@
 static void error(int code, const char *what) { fprintf(stderr, "GLFW %d: %s\n", code, what); }
 
 static const char usage[] =
-    "enhanced [--game DIR] [--map NUMBER] [--side N] [--house NAME]\n"
+    "enhanced [--game DIR] [--map NUMBER] [--side N] [--land NAME] [--house NAME]\n"
     "         [--opponents N] [--difficulty NAME] [--grey] [--watch]\n"
-    "         [--full-screen] [--mute] [--saves DIR]\n"
+    "         [--opponent N HOUSE DIFFICULTY TEAM] [--full-screen] [--mute]\n"
+    "         [--saves DIR]\n"
     "  --game DIR   the folder of Dune II, this time only. Without it the one\n"
     "               in second-harvest.cfg beside the program; or drop the\n"
     "               folder on the window\n"
     "  --map        the number of the landscape\n"
+    "  --land NAME  one of the maps in src/native/maps instead, by its file\n"
     "  --side       of the map in tiles, a multiple of 4 from 32 on\n"
     "  --house      harkonnen, atreides or ordos\n"
     "  --opponents  1 to 3 of them\n"
-    "  --difficulty easy, normal or hard\n"
+    "  --difficulty easy, normal or hard, for all of them\n"
+    "  --opponent   one of them by itself: 1 to 3, its house or any, how well\n"
+    "               it plays, and its team, 1 (yours) to 4\n"
     "  --grey       explored ground turns grey where nobody of yours is\n"
     "  --no-worms   no sandworms\n"
     "  --watch      the computer plays for you too\n"
@@ -32,6 +37,12 @@ static const char usage[] =
     "  --picture FILE [--ticks N] [--size WIDTHxHEIGHT] [--zoom N]\n"
     "               no window: the picture after so many ticks, PPM\n"
     "  --try        a hidden window: does OpenGL show what it should?\n";
+
+static House house_of(const char *name) {
+    return *name == 'h' ? HOUSE_HARKONNEN : *name == 'o' ? HOUSE_ORDOS : !strcmp(name, "any") ? HOUSES : HOUSE_ATREIDES;
+}
+
+static Difficulty difficulty_of(const char *name) { return *name == 'e' ? EASY : *name == 'h' ? HARD : NORMAL; }
 
 int main(int argc, char **argv) {
     static char message[STORE_REASON];
@@ -47,6 +58,8 @@ int main(int argc, char **argv) {
             linked = settings_link(value, false, message);
         else if (!strcmp(word, "--map"))
             p.seed = (uint32_t)strtoul(value, NULL, 10);
+        else if (!strcmp(word, "--land") && map_find(value) >= 0)
+            p.map = map_find(value) + 1;
         else if (!strcmp(word, "--side"))
             p.side = atoi(value);
         else if (!strcmp(word, "--saves"))
@@ -54,9 +67,15 @@ int main(int argc, char **argv) {
         else if (!strcmp(word, "--opponents"))
             p.opponents = atoi(value);
         else if (!strcmp(word, "--difficulty"))
-            p.difficulty = *value == 'e' ? EASY : *value == 'h' ? HARD : NORMAL;
+            for (int k = 0; k < OPPONENTS_MOST; k++)
+                p.others[k].difficulty = difficulty_of(value);
+        else if (!strcmp(word, "--opponent") && i + 3 < argc && atoi(value) >= 1 && atoi(value) <= OPPONENTS_MOST &&
+                 atoi(argv[i + 3]) >= YOUR_TEAM && atoi(argv[i + 3]) <= OPPONENTS_MOST + 1) {
+            p.others[atoi(value) - 1] = (Side){house_of(argv[i + 1]), difficulty_of(argv[i + 2]), atoi(argv[i + 3])};
+            i += 3;
+        }
         else if (!strcmp(word, "--house"))
-            p.house = *value == 'h' ? HOUSE_HARKONNEN : *value == 'o' ? HOUSE_ORDOS : HOUSE_ATREIDES;
+            p.house = *value == 'a' ? HOUSE_ATREIDES : house_of(value);
         else if (!strcmp(word, "--picture"))
             file = value;
         else if (!strcmp(word, "--ticks"))
@@ -85,6 +104,10 @@ int main(int argc, char **argv) {
     }
     if (p.opponents < 1 || p.opponents > OPPONENTS_MOST) {
         fprintf(stderr, "--opponents takes 1 to %d\n", OPPONENTS_MOST);
+        return 2;
+    }
+    if (!play_enemies(p.others, p.opponents)) {
+        fprintf(stderr, "All of them are in your team: there is nobody to fight\n");
         return 2;
     }
     if (p.side < MAP_LEAST || p.side % 4 || p.side > 1024) {

@@ -41,8 +41,8 @@ int64_t record_within(Record *r, int64_t value, int64_t least, int64_t most) {
 #define COUNT(place) WITHIN(place, 0, r->reads ? (int64_t)(r->size - r->at) : INT32_MAX)
 
 // Who adds something to one of these has to write it here too.
-_Static_assert(sizeof(void *) != 8 || (sizeof(Unit) == 160 && sizeof(Building) == 112 && sizeof(Shot) == 76 &&
-                                       sizeof(Blast) == 24 && sizeof(Worm) == 72 && sizeof(Player) == 68 && sizeof(Tile) == 16 &&
+_Static_assert(sizeof(void *) != 8 || (sizeof(Unit) == 160 && sizeof(Building) == 120 && sizeof(Shot) == 76 &&
+                                       sizeof(Blast) == 24 && sizeof(Worm) == 76 && sizeof(Player) == 72 && sizeof(Tile) == 16 &&
                                        sizeof(Computer) == 160),
                "record.c does not know all of it");
 
@@ -74,6 +74,8 @@ static void tally(Record *r, Tally *t) {
 
 static void player(Record *r, const Match *m, Player *p) {
     WITHIN(p->house, 0, HOUSES - 1);
+    WITHIN(p->allies, 1, (1 << m->player_count) - 1);
+    NUMBER(p->beaten);
     NUMBER(p->credits);
     NUMBER(p->start_credits);
     NUMBER(p->storage);
@@ -126,6 +128,7 @@ static void unit(Record *r, const Match *m, Unit *u) {
     WITHIN(u->post, NOWHERE, last);
     NUMBER(u->helps);
     NUMBER(u->wild);
+    NUMBER(u->visits);
     NUMBER(u->halted);
     WITHIN(u->aim, 0, 255);
     WITHIN(u->aim_to, 0, 255);
@@ -179,6 +182,9 @@ static void building(Record *r, const Match *m, Building *b) {
     WITHIN(b->rally, NOWHERE, m->width * m->height - 1);
     NUMBER(b->inside);
     NUMBER(b->pause);
+    NUMBER(b->shut);
+    WITHIN(b->state, BUILDING_IDLE, BUILDING_READY);
+    NUMBER(b->state_tick);
     WITHIN(b->aim, 0, 7);
     NUMBER(b->reload);
     WITHIN(b->known, 0, (1 << m->player_count) - 1);
@@ -238,6 +244,7 @@ static void worm(Record *r, const Match *m, Worm *w) {
     WITHIN(w->duration, w->next == NOWHERE ? 0 : 1, INT32_MAX);
     WITHIN(w->elapsed, 0, w->duration);
     WITHIN(w->patience, 1, INT32_MAX);
+    WITHIN(w->full, 0, INT32_MAX);
     NUMBER(w->prey);
 }
 
@@ -303,6 +310,11 @@ static void match(Record *r, Match *m) {
     }
     for (int i = 0; i < m->player_count; i++)
         player(r, m, m->players + i);
+    for (int i = 0; i < m->player_count * m->player_count; i++) { // an ally has all the others too
+        const int a = i / m->player_count, b = i % m->player_count;
+        if (m->players[a].allies >> b & 1 ? m->players[a].allies != m->players[b].allies : a == b)
+            r->bad = true;
+    }
     for (int i = 0; i < m->width * m->height && !r->bad; i++)
         tile(r, m, m->tiles + i);
     for (int i = 0; i < m->unit_count && !r->bad; i++)

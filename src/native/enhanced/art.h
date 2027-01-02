@@ -1,5 +1,5 @@
 // The pictures of the game that Enhanced shows. They come from the files of the
-// player (app/store.h), of version 1.07, and nothing of them is in the program.
+// player (app/store.h), of version 1.07 but for two buildings, and nothing of them is in the program.
 #pragma once
 #include "app/store.h"
 #include "assets/decode.h"

@@ -9,8 +9,6 @@
 
 // A tile number is y * width + x; NOWHERE is none.
 enum { NOWHERE = -1, NOBODY = -1 };
-// As the player who did something: an enemy who is not there any more. Match.shooter knows who.
-enum { GONE = -2 };
 // The sides of a map are multiples of 4, from MAP_LEAST on. There is no
 // largest one; what a tile number can hold is far away.
 enum { MAP_LEAST = 32 };
@@ -86,6 +84,7 @@ typedef struct {
     bool helps;          // defends a building, not itself
     bool wild;           // Fremen: nobody gives it orders, it hunts for its player
     bool halted;         // on its way to the post, to fight
+    bool visits;         // a carryall that only brings something: it leaves the map after that
     uint8_t aim, aim_to; // of its weapon
     int32_t reload;      // ticks until the next shot
     bool second;         // that is the second of two
@@ -98,6 +97,10 @@ typedef struct {
     uint8_t alarm;       // a harvester near a worm: ALARM_TOLD, or ALARM_FETCHED once it has called a carryall
     uint16_t warned;     // who has been told that this saboteur comes, a bit for each player
 } Unit;
+
+// What a building is at, as in Classic: its picture follows from it, and when a factory lets
+// its unit out.
+typedef enum { BUILDING_IDLE, BUILDING_BUSY, BUILDING_READY } BuildingState;
 
 typedef struct {
     BuildingId id; // 0: the slot is free
@@ -125,15 +128,18 @@ typedef struct {
     int32_t paid;     // for the first
     int32_t rest;     // of a credit, of the repair
     int32_t rally;    // where its units go, or NOWHERE
-    UnitId inside;    // a harvester, or who is repaired
+    UnitId inside;    // a harvester, who is repaired, or a new unit for which there is no way out
     int32_t pause;    // rounds until it takes more from it
+    int32_t shut;     // rounds in which somebody could not get out
+    BuildingState state;
+    uint32_t state_tick; // since when
     uint8_t aim;      // of a turret, one of eight directions
     int32_t reload;   // ticks until it does something again
     uint16_t known;   // who has seen it, a bit for each player
     uint8_t maker;    // the House that built it: a factory makes the units of that one, whoever has it
 } Building;
 
-typedef enum { NOTICE_NONE, NOTICE_DELIVERY, NOTICE_PALACE, NOTICE_FREMEN, NOTICE_MISSILE, NOTICE_SABOTEUR } Notice;
+typedef enum { NOTICE_NONE, NOTICE_DELIVERY, NOTICE_PALACE, NOTICE_FREMEN, NOTICE_BEATEN, NOTICE_MISSILE, NOTICE_SABOTEUR } Notice;
 
 // What a player has done so far, for the results; nothing in the match depends on it.
 typedef struct {
@@ -145,6 +151,8 @@ typedef struct {
 
 typedef struct {
     House house;
+    uint16_t allies; // its team, a bit for each player, its own too: they see the same and do not fight
+    bool beaten;     // no building is left, but an ally has some
     int32_t credits;
     int32_t start_credits; // may be kept without storage until there is enough
     int32_t storage, power_made, power_used;
@@ -192,6 +200,7 @@ typedef struct {
     int32_t elapsed, duration;
     int32_t rest;         // ticks until it does something, or until it comes
     int32_t patience;     // ticks that it stays without swallowing anybody
+    int32_t full;         // ticks after a meal in which it goes for nobody
     UnitId prey;
 } Worm;
 
@@ -252,7 +261,7 @@ typedef struct Match {
     // which their prices follow (build.c).
     int32_t stock[UNIT_TYPES];
     uint32_t market;
-    int shooter;          // whose shot or saboteur does its damage at this moment
+    int shooter;          // whose shot or saboteur does its damage at this moment; who fired it may be gone
     int decided;          // the slot at which the next round of decisions starts
     Search *search;
 } Match;
@@ -270,6 +279,8 @@ typedef struct {
     const int32_t *starts;
     uint32_t peace; // ticks from the start in which nobody shoots
     bool new_spice; // blooms come up when half of it is gone
+    const int *teams;    // who has the same number is in one team; NULL: everybody alone
+    const uint8_t *land; // the Ground of each tile, in place of the landscape of the seed; or NULL
 } MatchSetup;
 
 // Places for them, spread over the map.
@@ -283,6 +294,8 @@ uint64_t match_sum(const Match *m);
 
 // Puts a unit on the map; 0 when the tile is closed to it or taken.
 UnitId match_place(Match *m, UnitType type, int player, int x, int y, uint8_t facing);
+// One that is not on a tile yet: somebody carries it, or it flies.
+Unit *match_unit_new(Match *m, UnitType type, int player, int tile, uint8_t facing);
 void match_remove(Match *m, UnitId id);
 Unit *match_unit(const Match *m, UnitId id); // or NULL
 
@@ -364,6 +377,8 @@ void match_noise(Match *m, Noise noise); // now
 void match_lost(Match *m, Noise noise);  // the same for a unit or a building that is lost: it is counted
 
 void terrain_generate(Match *m, uint32_t seed, const int32_t *starts, int count); // terrain.c
+// That of a map: sand, dunes, rock, mountains, spice and thick spice; the edges are made here.
+void terrain_lay(Match *m, const uint8_t *land);
 Ground terrain_ground(int image);
 bool has_spice(const Match *m, int tile);
 void terrain_less_spice(Match *m, int tile); // a step
@@ -411,6 +426,7 @@ void build_captured(Match *m, Building *b, int player);
 bool player_radar(const Match *m, int player); // an outpost and enough power: the small map shows all
 void order_building(Match *m, const Order *order); // build.c
 void order_deploy(Match *m, Unit *u);
+void building_shows(const Match *m, Building *b); // at once, when somebody has come into it or left it
 void build_round(Match *m); // finished units come out, harvesters are emptied
 void build_work(Match *m);  // a step of production, upgrades and repair
 void build_wear(Match *m);
@@ -440,6 +456,8 @@ void decide_aircraft(Match *m, Unit *u);  // what it does next
 void aircraft_go(Match *m, Unit *const *units, int count, int tile, bool fights); // around a tile
 Target thopter_prey(const Match *m, int player, int from); // what is best to attack for who is there
 void aircraft_hit(Match *m, Unit *u, int by); // nothing is left of it: it comes down
+Unit *carryall_brings(Match *m, UnitType type, const Building *b); // a new unit from the edge of the map into it
+void carryall_frees(Match *m, UnitId id); // it comes for somebody in a building without a way out
 bool carryall_near(const Match *m, const Unit *u); // the one that fetches it: it waits for that
 bool carryall_call(Match *m, Unit *u, int32_t to); // somebody in a building goes on by air, if one is free
 

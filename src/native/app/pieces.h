@@ -29,6 +29,9 @@ enum {
     DIM = BRIGHT + 4,
     STONE = DIM + 4,
     OWN_TITLE = STONE + 4,
+    HOUSE_COLORS, // Harkonnen, Atreides, Ordos
+    LAND_COLORS = HOUSE_COLORS + 3, // by Land (maps.h)
+    WHITE_MARK = LAND_COLORS + 6,
     TITLE // and what follows: the colours of the game's title
 };
 #define STYLE(first) ((Style){(first), (first) + 1, (first) + 2, (first) + 3})
@@ -55,7 +58,8 @@ int piece_paragraph(Surface s, int x, int y, int columns, int color, const char 
 void piece_folder(char *out, size_t room, int columns, const char *folder);
 
 // ROW: a line of stone, as of a saved match. CHOICE: one of a row, of which one is held.
-typedef enum { PIECE_BUTTON, PIECE_ROW, PIECE_CHOICE } PieceKind;
+// LINE: the same in a list on a dark ground.
+typedef enum { PIECE_BUTTON, PIECE_ROW, PIECE_CHOICE, PIECE_LINE } PieceKind;
 enum { ITEM_HERE = 1, ITEM_READY = 2, ITEM_HELD = 4 };
 void piece_item(Surface s, Rect b, PieceKind kind, unsigned state, const char *name, int size);
 // where and path on the left, the keys on the right; or what there is to say.

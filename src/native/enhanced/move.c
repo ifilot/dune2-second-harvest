@@ -181,7 +181,7 @@ static void blocked(Match *m, Unit *u, Unit *other, int direction) {
         }
         if (u->waited % PATIENCE == 1)
             u->path_known = false; // around it
-        else if (u->waited > PATIENCE && other->player == u->player)
+        else if (u->waited > PATIENCE && !match_enemies(m, u->player, other->player))
             make_room(m, other, direction);
     } else {
         bool against = other->next == NOWHERE && other->path_count &&

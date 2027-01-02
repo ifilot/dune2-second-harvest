@@ -17,7 +17,7 @@
 // The file: this name, the version, the numbers of the head, a sum of all that
 // follows and of the head, and the match. All of it with the lowest byte first.
 static const char name[8] = "SH-MATCH";
-enum { VERSION_AT = 8, HEAD_AT = 12, SUM_AT = 40, HEAD = 48, FILE_MOST = 1 << 28 };
+enum { VERSION_AT = 8, HEAD_AT = 12, SUM_AT = 44, HEAD = 52, FILE_MOST = 1 << 28 };
 enum { PATH = STORE_PATH + 64 };
 
 static void put(uint8_t *to, int bytes, uint64_t value) {
@@ -63,7 +63,7 @@ static const char *head_of(FILE *f, uint8_t head[HEAD]) {
 
 bool saved_line(const char *folder, int place, char line[SAVED_TEXT]) {
     static const char *const houses[] = {"Harkonnen", "Atreides", "Ordos"};
-    static const char *const difficulties[] = {"easy", "normal", "hard"};
+    static const char *const difficulties[] = {"easy", "normal", "hard", "mixed"};
     char path[PATH], when[32] = "";
     uint8_t head[HEAD];
     path_of(folder, place, path);
@@ -76,7 +76,7 @@ bool saved_line(const char *folder, int place, char line[SAVED_TEXT]) {
     fclose(f);
     const uint32_t house = (uint32_t)get(head + HEAD_AT, 4), difficulty = (uint32_t)get(head + HEAD_AT + 24, 4);
     const uint32_t seconds = (uint32_t)get(head + HEAD_AT + 12, 4);
-    if (!wrong && (house > 2 || difficulty > 2))
+    if (!wrong && (house > 2 || difficulty > 3))
         wrong = damaged;
     if (wrong) {
         snprintf(line, SAVED_TEXT, "%d   %s", place, wrong);
@@ -86,8 +86,10 @@ bool saved_line(const char *folder, int place, char line[SAVED_TEXT]) {
     const struct tm *day = localtime(&saved);
     if (day)
         strftime(when, sizeof when, "%Y-%m-%d %H:%M", day);
-    snprintf(line, SAVED_TEXT, "%d   %s against %u, %s   map %u   %u:%02u:%02u   %s", place, houses[house],
-             (unsigned)get(head + HEAD_AT + 4, 4), difficulties[difficulty], (unsigned)get(head + HEAD_AT + 8, 4), seconds / 3600,
+    char against[24] = "in teams";
+    if (!get(head + HEAD_AT + 28, 4))
+        snprintf(against, sizeof against, "against %u", (unsigned)get(head + HEAD_AT + 4, 4));
+    snprintf(line, SAVED_TEXT, "%d   %s %s, %s   map %u   %u:%02u:%02u   %s", place, houses[house], against, difficulties[difficulty], (unsigned)get(head + HEAD_AT + 8, 4), seconds / 3600,
              seconds / 60 % 60, seconds % 60, when);
     return true;
 }
@@ -129,6 +131,7 @@ bool saved_write(const char *folder, int place, const SavedHead *h, const uint8_
     put(head + HEAD_AT + 12, 4, h->seconds);
     put(head + HEAD_AT + 16, 8, (uint64_t)h->when);
     put(head + HEAD_AT + 24, 4, (uint64_t)h->difficulty);
+    put(head + HEAD_AT + 28, 4, h->teams);
     put(head + SUM_AT, 8, sum_of(head, data, size));
     path_of(folder, place, path);
     snprintf(part, sizeof part, "%s.new", path);

@@ -71,7 +71,7 @@ static Counts count_all(const Computer *c, const Match *m) {
             (b->type == BUILDING_CONSTRUCTION_YARD ? n.buildings : n.units)[b->queue[k]]++;
     }
     for (int i = 0; i < m->unit_count; i++)
-        if (m->units[i].id && m->units[i].player == c->player && !m->units[i].wild)
+        if (m->units[i].id && m->units[i].player == c->player && !m->units[i].wild && !m->units[i].visits)
             n.units[m->units[i].type]++;
     for (int i = 0; i < UNIT_TYPES; i++)
         n.army += unit_rules[i].weapon.shot && !unit_flies(i) ? n.units[i] : 0;
@@ -636,17 +636,23 @@ static void advance(const Computer *c, Match *m, const UnitId *ids, int count, i
         match_order(m, &(Order){.kind = ORDER_ADVANCE, .player = c->player, .tile = tile, .units = ids, .count = count});
 }
 
-// The enemy that is the nearest to one of its buildings, or NOWHERE.
-static int32_t intruder(const Computer *c, const Match *m) {
+// The enemy that is the nearest to one of its buildings, or NOWHERE. of_allies: to one of
+// an ally that is near enough to come to its help.
+static int32_t intruder(const Computer *c, const Match *m, bool of_allies) {
+    enum { HELP = 48 };
+    const uint16_t allies = m->players[c->player].allies & (uint16_t)~(1u << c->player);
+    if (of_allies && !allies)
+        return NOWHERE;
     int32_t found = NOWHERE;
     int least = ALARM + 1;
     for (int i = 0; i < m->unit_count; i++) {
         const Unit *u = m->units + i;
-        if (!sees(c, m, u) || unit_flies(u->type) || !match_enemies(m, c->player, u->player))
+        if (!sees(c, m, u) || unit_flies(u->type) || !match_enemies(m, c->player, u->player) ||
+            (of_allies && unit_goal_distance(m, c->home, u->tile) > HELP))
             continue;
         for (int k = 0; k < m->building_count; k++) {
             const Building *b = m->buildings + k;
-            const int way = b->id && b->player == c->player ? unit_goal_distance(m, middle_tile(m, b), u->tile) : least;
+            const int way = b->id && (of_allies ? allies >> b->player & 1 : b->player == c->player) ? unit_goal_distance(m, middle_tile(m, b), u->tile) : least;
             if (way < least)
                 found = u->tile, least = way;
         }
@@ -770,7 +776,8 @@ static bool in_the_way(const Match *m, const Unit *u) {
 
 static void run_army(Computer *c, Match *m) {
     UnitId *ids = match_room(NULL, m->unit_count, sizeof *ids);
-    const int32_t danger = m->tick > m->peace ? intruder(c, m) : NOWHERE;
+    const int32_t danger = m->tick > m->peace ? intruder(c, m, false) : NOWHERE;
+    const int32_t help = m->tick > m->peace && danger == NOWHERE ? intruder(c, m, true) : NOWHERE;
     int count = 0, worth = 0;
     for (int i = 0; i < m->unit_count; i++) {
         const Unit *u = m->units + i;
@@ -778,12 +785,14 @@ static void run_army(Computer *c, Match *m) {
             continue;
         if (unit_goal_distance(m, u->tile, c->rally) <= 2 * GATHERED)
             worth += unit_rules[u->type].cost;
-        if (rests(u) && (danger != NOWHERE || unit_goal_distance(m, u->tile, c->rally) > GATHERED || in_the_way(m, u)))
+        if (rests(u) && (danger != NOWHERE || help != NOWHERE || unit_goal_distance(m, u->tile, c->rally) > GATHERED || in_the_way(m, u)))
             ids[count++] = u->id;
     }
     const uint32_t now = m->tick / SECOND;
     if (danger != NOWHERE)
         advance(c, m, ids, count, danger);
+    else if (help != NOWHERE)
+        advance(c, m, ids, count, help);
     else if (now % 10 == 0)
         advance(c, m, ids, count, c->rally);
     const Style *s = style(c);

@@ -15,10 +15,12 @@ enum {
     REACH = TILE / 2,           // so close it swallows
     REST = TICKS,               // after that
     WAIT = 5 * TICKS,           // where it came to without prey
+    FULL = 60 * TICKS,          // and so long it goes for nobody, but back to the middle
     PATIENCE = 4 * 60 * TICKS,  // since the last one: then it goes
     AWAY = 6 * 60 * TICKS,      // until the next one comes, at least; and at most twice that
     AGAIN = 10 * TICKS,         // when there was no place for it
-    FROM_BUILDINGS = 12, FROM_UNITS = 8, // tiles, where one comes up
+    FROM_BUILDINGS = 24,        // tiles, where one comes up and goes without prey: farther than it notices
+    FROM_UNITS = 12,            // where it comes up: farther than a harvester feels it
     ROOM = 150,                 // tiles of sand around it, at least
 };
 
@@ -45,14 +47,24 @@ void worms_begin(Match *m) {
         m->worms[i].rest = (int32_t)(m->peace + match_random(m) % AWAY);
 }
 
-// Somewhere in the sand, not beside anybody.
+static bool far_from_buildings(const Match *m, int tile) {
+    for (int i = 0; i < m->building_count; i++)
+        if (m->buildings[i].id && unit_goal_distance(m, m->buildings[i].tile, tile) <= FROM_BUILDINGS)
+            return false;
+    return true;
+}
+
+// Somewhere in the sand, in the middle of the map when there is a place, and not
+// near anybody.
 static void come(Match *m, Worm *w) {
-    enum { TRIES = 20 };
+    enum { TRIES = 40, IN_THE_MIDDLE = 30 };
     for (int tries = 0; tries < TRIES; tries++) {
-        const int tile = (int)(match_random(m) % (uint32_t)(m->width * m->height));
-        bool good = worm_ground(m->tiles[tile].ground);
-        for (int i = 0; i < m->building_count && good; i++)
-            good = !m->buildings[i].id || unit_goal_distance(m, m->buildings[i].tile, tile) > FROM_BUILDINGS;
+        const bool middle = tries < IN_THE_MIDDLE; // half as wide and half as high as the map
+        const uint32_t width = (uint32_t)(middle ? m->width / 2 : m->width), height = (uint32_t)(middle ? m->height / 2 : m->height);
+        const int x0 = middle ? m->width / 4 : 0, y0 = middle ? m->height / 4 : 0;
+        const int column = x0 + (int)(match_random(m) % width), row = y0 + (int)(match_random(m) % height);
+        const int tile = row * m->width + column;
+        bool good = worm_ground(m->tiles[tile].ground) && far_from_buildings(m, tile);
         for (int i = 0; i < m->unit_count && good; i++)
             good = !m->units[i].id || unit_goal_distance(m, m->units[i].tile, tile) > FROM_UNITS;
         if (!good || search_sand(m, tile, NOTICES) < ROOM)
@@ -66,8 +78,26 @@ static void come(Match *m, Worm *w) {
     w->rest = AGAIN;
 }
 
+// Where one without prey goes, out of the sand that was just searched: not too near to
+// where it is, and not to a base.
+static int32_t stroll(Match *m, int count) {
+    enum { TRIES = 8 };
+    int32_t best = NOWHERE;
+    int least = 0;
+    for (int i = 0; i < TRIES; i++) {
+        const int32_t tile = search_sand_tile(m, count / 2 + (int)(match_random(m) % (uint32_t)(count - count / 2)));
+        if (far_from_buildings(m, tile))
+            return tile;
+        const int way = unit_goal_distance(m, tile, m->height / 2 * m->width + m->width / 2);
+        if (best == NOWHERE || way < least)
+            best = tile, least = way;
+    }
+    return best;
+}
+
+// Somebody it can go for. Fremen know how to walk in the desert.
 static bool in_the_sand(const Match *m, const Unit *u) {
-    return u->id && !unit_flies(u->type) && !unit_inside(u) && worm_ground(m->tiles[u->tile].ground);
+    return u->id && !u->wild && !unit_flies(u->type) && !unit_inside(u) && worm_ground(m->tiles[u->tile].ground);
 }
 
 // What somebody so many tiles away is worth to it.
@@ -101,6 +131,8 @@ static void swallow(Match *m, Worm *w, const Unit *u) {
     w->prey = 0;
     w->rest = REST;
     w->patience = PATIENCE;
+    w->full = FULL;
+    w->goal = NOWHERE;
     if (!--w->hunger)
         go_away(m, w);
 }
@@ -117,7 +149,7 @@ static void decide(Match *m, Worm *w) {
     const int count = search_sand(m, w->tile, NOTICES);
     int most = 0;
     prey = NULL;
-    for (int i = 0; i < m->unit_count; i++) {
+    for (int i = 0; i < m->unit_count && !w->full; i++) {
         const Unit *u = m->units + i;
         const int way = in_the_sand(m, u) ? search_sand_way(m, ahead(m, u)) : -1;
         if (way >= 0 && worth(u, way) > most)
@@ -131,8 +163,8 @@ static void decide(Match *m, Worm *w) {
     } else if (w->goal == w->tile) {
         w->goal = NOWHERE;
         w->rest = WAIT;
-    } else if (count > 1 && (w->goal == NOWHERE || search_sand_way(m, w->goal) < 0)) // not too near
-        w->goal = search_sand_tile(m, count / 2 + (int)(match_random(m) % (uint32_t)(count - count / 2)));
+    } else if (count > 1 && (w->goal == NOWHERE || search_sand_way(m, w->goal) < 0))
+        w->goal = stroll(m, count);
     w->prey = prey ? prey->id : 0;
     if (w->goal == NOWHERE || w->goal == w->tile)
         return;
@@ -171,6 +203,7 @@ void worms_tick(Match *m) {
         Worm *w = m->worms + i;
         if (w->there)
             move(m, w);
+        w->full -= w->full > 0;
         if (w->rest) {
             w->rest--;
             continue;

@@ -118,7 +118,7 @@ bool view_knows(const View *v, const Building *b) { return v->all || building_se
 
 // A carryall of the player watches nothing itself.
 bool view_sees_unit(const View *v, const Unit *u) {
-    return (u->player == v->player ? view_sees : view_watches)(v, u->y / TILE * v->match->width + u->x / TILE);
+    return (!match_enemies(v->match, v->player, u->player) ? view_sees : view_watches)(v, u->y / TILE * v->match->width + u->x / TILE);
 }
 
 bool view_sees_worm(const View *v, const Worm *w) { return w->there && view_watches(v, w->tile); }
@@ -493,6 +493,12 @@ static bool building_pressed(View *v, bool right, int32_t tile, bool small) {
         return false;
     building_order(v, (Order){.kind = ORDER_REPAIR, .on = !b->repairing});
     return true;
+}
+
+void view_repair(View *v) {
+    const Building *b = match_building(v->match, v->building);
+    if (b && b->player == v->player && repair_sign(v->match, b).w)
+        building_order(v, (Order){.kind = ORDER_REPAIR, .on = !b->repairing});
 }
 
 void view_stop(View *v) { order(v, ORDER_STOP, NOWHERE, (Target){0}); }

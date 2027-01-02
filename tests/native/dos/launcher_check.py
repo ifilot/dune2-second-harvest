@@ -468,27 +468,32 @@ key Enter
 wait 2
 picture saved.ppm
 key Escape
-key Left
-key Up
-key Right
-key Enter
-key Right
-key Right
-key Enter
-key Left
-key Left
-key Left
 key Up
 key Enter
 key Up
 key Enter
 key Up
 key Enter
+key Enter
+key Enter
+key Up
+key Enter
 key Right
+key Enter
+key Enter
 key Right
+key Enter
 key Enter
 key Up
 key Left
+key Enter
+key Enter
+key Left
+key Up
+key Enter
+key Enter
+key Left
+key Down
 key Enter
 key Escape
 key Enter
@@ -598,7 +603,7 @@ def check_rehearsed(side, place, exe, game, *before, **environment):
     picture = lambda name: pictures.get(name + '.ppm')
     check(None not in map(picture, PICTURES) and len(set(map(picture, PICTURES))) == len(PICTURES),
           'menu, %s: the pages do not differ' % side)
-    check('Harkonnen against 2, easy, map 64, 1000 credits, explored map grey, no sandworms\n' in text, 'menu, %s: Enhanced plays another match\n%s' % (side, text[-1500:]))
+    check('Harkonnen with 1 against 1, easy, Four Corners, 1000 credits, explored map grey, no sandworms\n' in text, 'menu, %s: Enhanced plays another match\n%s' % (side, text[-1500:]))
     check(text.count('the window is off by') == 4, 'menu, %s: Enhanced was not in the window\n%s' % (side, text[-1500:]))
     for name, same in ('back-0', 'match'), ('back-1', 'classic'), ('back-2', 'chosen'), ('back-3', 'chosen'), ('back-4', 'play-plus'):
         check(picture(name) == picture(same), 'menu, %s: %s is not %s' % (side, name, same))
@@ -610,9 +615,10 @@ def check_rehearsed(side, place, exe, game, *before, **environment):
     check(len(one) == len(two) > 700000 and .05 < moved < .99, 'menu, %s: %.2f of the battle has moved' % (side, moved))
     check(re.findall('^full screen: .*', text, re.M) == ['full screen: on'], 'menu, %s: the screen\n%s' % (side, text))
     settings = (place / 'second-harvest.cfg').read_text(encoding='utf-8').splitlines()
-    check(len(settings) == 10 and settings[0].startswith('v1.0 = ') and
-          settings[1:] == ['engine = classic107plus', 'questions = off', 'full screen = on', 'house = harkonnen',
-                           'opponents = 2', 'difficulty = easy', 'credits = 1000', 'explored = grey', 'sandworms = off'],
+    check(len(settings) == 13 and settings[0].startswith('v1.0 = ') and
+          settings[1:] == ['engine = classic107plus', 'questions = off', 'full screen = on', 'landscape = four-corners', 'house = harkonnen',
+                           'opponents = 2', 'credits = 1000', 'explored = grey', 'sandworms = off',
+                           'opponent 1 difficulty = easy', 'opponent 2 difficulty = easy', 'opponent 2 team = 1'],
           'menu, %s: remembered %s' % (side, settings))
     status, more, after = rehearse(place, exe, game, *before, script=AGAIN, **environment)
     check(status == 0 and re.findall('^full screen: .*', more, re.M) == ['full screen: on', 'full screen: off'],

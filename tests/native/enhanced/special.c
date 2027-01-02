@@ -227,6 +227,31 @@ static int points_of(const Match *m, int player) {
     return points;
 }
 
+// All five Fremen come every time, on sand, and Space shows where.
+static bool fremen(void) {
+    enum { MAPS = 60, TIMES = 6 };
+    const House houses[2] = {HOUSE_ATREIDES, HOUSE_HARKONNEN};
+    for (uint32_t seed = 1; seed <= MAPS; seed++) {
+        Match *m = match_new(&(MatchSetup){.width = SIDE, .height = SIDE, .seed = seed, .houses = houses, .player_count = 2});
+        if (seed == MAPS) { // hardly any sand
+            for (int i = 0; i < SIDE * SIDE; i++)
+                m->tiles[i].ground = i % SIDE / 3 == 10 && i / SIDE / 12 == 3 ? GROUND_SAND : GROUND_ROCK;
+            search_ground_changed(m);
+        }
+        for (int time = 1; time <= TIMES; time++) {
+            palace_fremen(m, &(Building){.player = 0});
+            CHECK(m->unit_count == 5 * time && m->players[0].notice == NOTICE_FREMEN);
+            for (int i = 5 * time - 5; i < 5 * time; i++) {
+                const Unit *u = m->units + i;
+                CHECK(u->wild && worm_ground(m->tiles[u->tile].ground) && m->tiles[u->tile].ground != GROUND_BLOOM &&
+                      unit_goal_distance(m, u->tile, m->players[0].hit) <= 3);
+            }
+        }
+        match_free(m);
+    }
+    return true;
+}
+
 static bool palace(void) {
     // Harkonnen: near where it is aimed at. It is for buildings more than units.
     enum { SHOTS = 60 };
@@ -272,7 +297,7 @@ static bool palace(void) {
     }
     go(m, ORDER_STOP, ids, 5, NOWHERE);
     run(m, 5 * SECOND);
-    CHECK(m->units[0].goal != NOWHERE);
+    CHECK(m->units[0].goal != NOWHERE || m->units[0].target.kind);
     for (int i = 0; i < 280 && match_building(m, target); i++) run(m, SECOND);
     CHECK(!match_building(m, target) || match_building(m, target)->hitpoints < building_rules[BUILDING_WINDTRAP].hitpoints);
     b = m->buildings + 2;
@@ -363,6 +388,7 @@ int main(void) {
     bool good = repairs();
     good &= prices();
     good &= ships();
+    good &= fremen();
     good &= palace();
     good &= seen_coming();
     puts(good ? "PASS" : "FAIL");

@@ -261,6 +261,15 @@ static void paint_small_map(View *v, Surface s) {
             box(s, (Rect){r.x + m->units[i].x / TILE * r.w / m->width,
                           r.y + m->units[i].y / TILE * r.h / m->height, 2, 2},
                 SMALL_HOUSE + color_of(m, m->units[i].player));
+    // In the middle of the base of each ally.
+    for (int player = 0; v->radar && player < m->player_count; player++) {
+        int64_t x = 0, y = 0, count = 0;
+        for (int i = 0; is_ally(v, player) && i < m->building_count; i++)
+            if (m->buildings[i].id && m->buildings[i].player == player)
+                x += m->buildings[i].tile % m->width, y += m->buildings[i].tile / m->width, count++;
+        if (count)
+            paint_ally(s, r.x + (int)(x * r.w / m->width / count), r.y + (int)(y * r.h / m->height / count), WHITE);
+    }
     for (int i = 0; v->radar && i < m->worm_count; i++)
         if (view_sees_worm(v, m->worms + i))
             box(s, (Rect){r.x + m->worms[i].x / TILE * r.w / m->width, r.y + m->worms[i].y / TILE * r.h / m->height, 2, 2}, WHITE);
@@ -578,7 +587,8 @@ static const char *notice(const View *v) {
     enum { SEEN = 6 * TICKS };
     static const char *const texts[] = {[NOTICE_DELIVERY] = "The ship has landed at the starport",
                                         [NOTICE_PALACE] = "The weapon of the palace is ready",
-                                        [NOTICE_FREMEN] = "The Fremen have come to help",
+                                        [NOTICE_FREMEN] = "The Fremen have come to help.  Space shows where",
+                                        [NOTICE_BEATEN] = "Your base is gone. The match goes on as long as an ally has one",
                                         [NOTICE_MISSILE] = "A missile is on its way!",
                                         [NOTICE_SABOTEUR] = "A saboteur is coming!  Space shows where"};
     const Player *p = v->match->players + v->player;

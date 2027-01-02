@@ -11,7 +11,8 @@ One program to play *Dune II: The Building of a Dynasty* (Westwood Studios,
   Classic with the DOS game.
 - **Enhanced** is a new game with the units, buildings, houses and rules of
   Dune II, in an engine of its own: skirmish on large maps against one to three
-  computer opponents, zoom, selecting several units, production queues. It is in
+  computer players, each for itself or in teams, on random maps or on one of eight that
+  were laid out by hand, with zoom, selecting several units and production queues. It is in
   development; [CHANGELOG.md](CHANGELOG.md) lists what is new in each version, and
   [ENHANCED.md](ENHANCED.md) is the design.
 

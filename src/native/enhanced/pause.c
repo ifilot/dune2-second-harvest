@@ -19,7 +19,7 @@ const HelpLine *pause_help(int *count) {
         {"Building", "when it is ready, click its picture and then the map"},
         {"Infantry", "right button: goes into an enemy building with little left and takes it"},
         {"C, then left", "goes into a stronger one, and only damages it; right takes it back"},
-        {"Damaged", "select it and click the wrench; vehicles: right button on a repair facility"},
+        {"Damaged", "select it: R or the wrench; vehicles: right button on a repair facility"},
         {"Starport", "is paid at once, at the price of the minute, and comes with a ship"},
         {"Palace", "has a weapon that takes some minutes; click its picture when it is ready"},
         {"Aircraft", "carryalls work by themselves; troopers, launchers and turrets hit aircraft"},
@@ -29,8 +29,8 @@ const HelpLine *pause_help(int *count) {
         {"E  F  X  H", "stop; deploy an MCV on rock; blow up devastators; ornithopters hunt"},
         {"Ctrl+1..9", "keeps a group; 1..9 selects it, twice goes there; Ctrl+A selects all"},
         {"Small map", "needs an outpost and enough power; else it shows only your buildings"},
-        {"Space", "goes to where you were hit last"},
-        {"P   +   -", "pause, faster, slower"},
+        {"Diamond", "a small white one is on all that belongs to an ally"},
+        {"P + - Space", "pause, faster, slower; to where you were hit last"},
         {"F1  F2", "this help; text about the match and what is selected"},
         {"F5  F9  F11", "save, load, full screen"}};
     *count = sizeof help / sizeof *help;
@@ -369,7 +369,8 @@ static void results(const Pause *p, Surface s, Point by, const View *v, uint8_t 
         for (int i = 0; i < r->count; i++) {
             const int y = top + GROUP_HEAD + i * LINE;
             const int32_t value = (int32_t)(value_of(r, group, i) * grown(p, group) + .5);
-            snprintf(text, sizeof text, i == v->player && !v->all ? "You, %s" : "%s", house_name(r->lines[i].house));
+            const bool ally = v->match && !v->all && !match_enemies(v->match, v->player, i);
+            snprintf(text, sizeof text, "%s%s", !ally ? "" : i == v->player ? "You, " : "Ally, ", house_name(r->lines[i].house));
             piece_words(s, by.x + IN, y, i == v->player && !v->all ? HARVEST : TEXT, text);
             box(s, (Rect){by.x + BAR, y, BAR_WIDTH, 7}, STONE + 2);
             box(s, (Rect){by.x + BAR, y, (int)((int64_t)BAR_WIDTH * value / most), 7}, v->art && v->match ? PLAYER + i : BRIGHT);
@@ -421,7 +422,7 @@ void pause_paint(const Pause *p, View *v) {
                 piece_item(s, moved(items[i].place, by), items[i].kind,
                            (pass ? ITEM_HERE : 0) | (items[i].ready ? ITEM_READY : 0) | (items[i].held ? ITEM_HELD : 0),
                            items[i].name, 1);
-    piece_bar(s, p->note, p->page == PAUSE_HELP ? "You win when no other player has a building left" : v->line ? v->line : "", "",
+    piece_bar(s, p->note, p->page == PAUSE_HELP ? "You win when no enemy has a building left" : v->line ? v->line : "", "",
               p->page == PAUSE_SAVE || p->page == PAUSE_LOAD ? "1 to 8 choose a place   Esc back"
               : p->page == PAUSE_HELP                        ? "Esc back"
                                                              : "Arrows move   Enter chooses   Esc back");

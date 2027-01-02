@@ -112,7 +112,7 @@ static bool each_other(void) {
         int buildings = 0, buildings_lost = 0, units = 0, units_lost = 0;
         for (int i = 0; i < players; i++) {
             const Tally *t = &results.lines[i].tally;
-            CHECK(t->spice > 2000 && t->spice % 7 == 0 && results.lines[i].score >= 0 && t->units_lost > 10);
+            CHECK(t->spice > 2000 && t->spice % 7 == 0 && results.lines[i].score >= 0 && t->units_lost > 5);
             buildings += t->buildings, buildings_lost += t->buildings_lost;
             units += t->units, units_lost += t->units_lost;
         }

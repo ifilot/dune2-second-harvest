@@ -3,7 +3,9 @@
 // game. It uses nothing of the game, because it comes before its files.
 #pragma once
 #include "engines.h"
+#include "maps.h"
 #include "saved.h"
+#include "settings.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -23,16 +25,22 @@ typedef enum {
     QUESTIONS_OFF,
     CLASSIC_PLAY,
     CLASSIC_BACK,
-    // Enhanced: the match, a row for each of match_choices (settings.h)
+    // Enhanced: a list of maps, a random one first; and fields that go on to their next
+    // value when they are chosen
     MATCH_FIRST,
-    HOUSE_ITEMS = MATCH_FIRST,
-    OPPONENT_ITEMS = HOUSE_ITEMS + 3,
-    DIFFICULTY_ITEMS = OPPONENT_ITEMS + 3,
-    SIDE_ITEMS = DIFFICULTY_ITEMS + 3,
-    CREDIT_ITEMS = SIDE_ITEMS + 4,
-    FOG_ITEMS = CREDIT_ITEMS + 4,
-    WORM_ITEMS = FOG_ITEMS + 2,
-    MATCH_END = WORM_ITEMS + 2,
+    MAP_ITEMS = MATCH_FIRST,
+    SIDE_ITEM = MAP_ITEMS + 1 + MAP_COUNT, // of a random map
+    HOUSE_ITEM,
+    OTHER_ITEMS, // for each opponent: house, difficulty, team, and away with it
+    OTHER_DIFFICULTY = 1,
+    OTHER_TEAM,
+    OTHER_REMOVE,
+    OTHER_EACH,
+    OTHER_ADD = OTHER_ITEMS + OTHER_EACH * MATCH_OTHERS, // one more of them
+    CREDIT_ITEM,
+    FOG_ITEM,
+    WORM_ITEM,
+    MATCH_END,
     ENHANCED_PLAY = MATCH_END,
     ENHANCED_LOAD,
     ENHANCED_BACK,
@@ -71,6 +79,9 @@ typedef struct {
 // the folder.
 void menu_open(Menu *m, bool linked, const char *message);
 MenuPage menu_page(MenuItem item); // the page it stands on
+bool menu_there(MenuItem item);    // false for what has no use now, as an opponent that does not play
+bool menu_field(MenuItem item);    // its name is the value of a setting, which it changes
+bool menu_aside(MenuItem item);    // in the panel on the right
 const char *menu_name(const Menu *m, MenuItem item);
 // False for what cannot be had now. Choosing Classic without the files of the
 // game asks for them.
